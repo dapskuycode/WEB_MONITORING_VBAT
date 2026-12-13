@@ -29,11 +29,19 @@ Route::get('/home', function () {
     if ($user && $user->isInstructor()) {
         return redirect()->route('admin.content');
     }
+    // App users (students, teknisi, ...) have no web panel.
+    if ($user && ! $user->isSuperAdmin()) {
+        session()->forget('url.intended');
+
+        return redirect()->route('student.app');
+    }
 
     return redirect()->route('dashboard');
 })->middleware('auth')->name('home.redirect');
 
 Route::middleware(['auth'])->group(function () {
+    Route::view('student-app', 'pages.student-app')->name('student.app');
+
     Route::middleware(['role:super_admin,instructor'])->group(function () {
         Route::get('admin/lms/reviews', GradeReview::class)->name('admin.lms.reviews');
         Route::get('admin/lms/preview/{id}', [LmsPreviewController::class, 'show'])->name('admin.lms.preview');

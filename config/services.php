@@ -32,6 +32,11 @@ return [
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
     ],
 
+    'vbat_app' => [
+        'play_store_url' => env('VBAT_PLAY_STORE_URL'),
+        'app_store_url' => env('VBAT_APP_STORE_URL'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

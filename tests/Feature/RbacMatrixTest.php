@@ -18,7 +18,7 @@ use Tests\TestCase;
  *   Actor       | Route Admin        | Route Sponsor       | Route Public
  *   ----------- | ------------------ | ------------------- | -------------
  *   Guest       | 302 -> login       | 302 -> login        | 200
- *   Student     | 403                | 403                 | 200
+ *   Student     | 403                | 403                 | 302 -> student app page
  *   Sponsor     | 403                | 200                 | 200
  *   Admin/Owner | 200                | 200                 | 200
  *
@@ -39,7 +39,9 @@ final class RbacMatrixTest extends TestCase
     public function test_public_route_accessible_to_student(): void
     {
         $student = $this->makeUser('student');
-        $this->actingAs($student)->get('/')->assertOk();
+        $this->actingAs($student)->get('/')->assertRedirect(route('home.redirect'));
+        $this->actingAs($student)->get(route('home.redirect'))->assertRedirect(route('student.app'));
+        $this->actingAs($student)->get(route('student.app'))->assertOk();
     }
 
     // ---- Admin Routes ----

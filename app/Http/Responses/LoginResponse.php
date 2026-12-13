@@ -30,6 +30,13 @@ class LoginResponse implements LoginResponseContract
             return redirect()->route('admin.content');
         }
 
+        // App users (students, teknisi, ...) have no web panel.
+        if ($user && ! $user->isSuperAdmin()) {
+            session()->forget('url.intended');
+
+            return redirect()->route('student.app');
+        }
+
         $intended = session()->pull('url.intended');
         if (is_string($intended) && ! in_array(parse_url($intended, PHP_URL_PATH), ['/', '/login', ''], true)) {
             return redirect()->to($intended);
