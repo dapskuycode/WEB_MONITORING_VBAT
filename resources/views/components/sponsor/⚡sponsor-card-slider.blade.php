@@ -163,8 +163,22 @@ new class extends Component
 
         if ($this->editingId) {
             $camp = Campaign::where('sponsor_id', $this->sponsor->id)->findOrFail($this->editingId);
-            $camp->update($data);
-            $this->successMessage = 'Pengajuan promo Card Slider berhasil diperbarui!';
+            $camp->fill($data);
+            $reset = $camp->markForReReviewIfContentChanged();
+            $camp->save();
+            if ($reset) {
+                app(\App\Services\AdminNotificationService::class)->notify(
+                    type: 'campaign.resubmitted',
+                    title: 'Campaign resubmitted for review',
+                    body: "Campaign #{$camp->id} ({$camp->title}) content changed and awaits re-approval.",
+                    actorType: 'sponsor',
+                    actorId: $camp->sponsor_id,
+                    targetType: 'campaign',
+                    targetId: $camp->id,
+                    deepLink: "/admin/campaigns/{$camp->id}",
+                );
+            }
+            $this->successMessage = $reset ? 'Perubahan dikirim ulang dan menunggu persetujuan admin.' : 'Pengajuan promo Card Slider berhasil diperbarui!';
         } else {
             $data['status'] = 'pending';
             Campaign::create($data);
