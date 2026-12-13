@@ -1,0 +1,76 @@
+<?php
+
+namespace Tests\Feature\Api;
+
+use App\Models\SponsorProduct;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class WishlistTrackerIdentityTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $firstUser;
+
+    private User $victim;
+
+    private User $attacker;
+
+    private SponsorProduct $product;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Created first so it owns id 1, the old fallback identity.
+        $this->firstUser = User::factory()->create(['role' => 'super_admin']);
+        $this->victim = User::factory()->create(['role' => 'student']);
+        $this->attacker = User::factory()->create(['role' => 'student']);
+        $this->product = SponsorProduct::factory()->create();
+    }
+
+    public function test_guest_cannot_read_or_toggle_wishlist(): void
+    {
+        $this->getJson('/api/v1/wishlist/user?user_id='.$this->victim->id)->assertUnauthorized();
+        $this->postJson('/api/v1/wishlist/toggle', ['product_id' => $this->product->id, 'email' => $this->victim->email])->assertUnauthorized();
+        $this->assertDatabaseCount('user_wishlists', 0);
+    }
+
+    public function test_token_user_wins_over_payload_identity(): void
+    {
+        Sanctum::actingAs($this->attacker);
+        $this->postJson('/api/v1/wishlist/toggle', ['product_id' => $this->product->id, 'user_id' => $this->victim->id, 'email' => $this->victim->email])->assertOk();
+        $this->assertDatabaseHas('user_wishlists', ['user_id' => $this->attacker->id]);
+        $this->assertDatabaseMissing('user_wishlists', ['user_id' => $this->victim->id]);
+        $this->getJson('/api/v1/wishlist/user?user_id='.$this->victim->id)->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_no_fallback_to_user_1(): void
+    {
+        $this->assertSame(1, $this->firstUser->id);
+
+        $this->postJson('/api/v1/wishlist/toggle', ['product_id' => $this->product->id])->assertUnauthorized();
+        $this->postJson('/api/v1/track', ['event_type' => 'wishlist', 'product_id' => $this->product->id])->assertOk();
+
+        Sanctum::actingAs($this->attacker);
+        $this->postJson('/api/v1/wishlist/toggle', ['product_id' => $this->product->id])->assertOk();
+
+        $this->assertDatabaseMissing('user_wishlists', ['user_id' => 1]);
+        $this->assertDatabaseMissing('campaign_logs', ['user_id' => 1]);
+    }
+
+    public function test_track_ignores_payload_identity(): void
+    {
+        $this->postJson('/api/v1/track', ['event_type' => 'click', 'product_id' => $this->product->id, 'user_id' => $this->victim->id])->assertOk();
+        $this->assertDatabaseHas('campaign_logs', ['user_id' => null, 'event_type' => 'click']);
+    }
+
+    public function test_track_uses_token_user_over_payload_identity(): void
+    {
+        Sanctum::actingAs($this->attacker);
+        $this->postJson('/api/v1/track', ['event_type' => 'click', 'product_id' => $this->product->id, 'user_id' => $this->victim->id, 'email' => $this->victim->email])->assertOk();
+        $this->assertDatabaseHas('campaign_logs', ['user_id' => $this->attacker->id, 'event_type' => 'click']);
+        $this->assertDatabaseMissing('campaign_logs', ['user_id' => $this->victim->id]);
+    }
+}

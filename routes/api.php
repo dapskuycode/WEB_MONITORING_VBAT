@@ -41,12 +41,12 @@ Route::prefix('v1')->group(function () {
     // Aktivasi Membership KTA dari Mobile: wajib login; aktivasi hanya lewat transaksi terverifikasi
     Route::post('/membership/activate', [MembershipController::class, 'activate'])->middleware('auth:sanctum');
 
-    // Log Tracker & Wishlist (Mendukung auth:sanctum maupun email/user_id fallback / anonymous)
+    // Tracker stays public (anonymous allowed); identity comes only from the token, never the payload.
     Route::post('/track', [TrackerApiController::class, 'logInteraction']);
-    Route::post('/wishlist/toggle', [TrackerApiController::class, 'toggleWishlist']);
-    Route::get('/wishlist/user', [TrackerApiController::class, 'getUserWishlist']);
-    
+
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/wishlist/toggle', [TrackerApiController::class, 'toggleWishlist']);
+        Route::get('/wishlist/user', [TrackerApiController::class, 'getUserWishlist']);
         Route::post('/auth/logout', [AuthApiController::class, 'logout']);
         Route::get('/auth/me', [AuthApiController::class, 'me']);
         Route::get('/auth/profile/status', [\App\Http\Controllers\Api\OAuthController::class, 'checkProfileStatus']);
