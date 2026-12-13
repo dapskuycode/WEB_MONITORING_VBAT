@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', [
             LmsRequestCorrelation::class,
         ]);
+        // Logged-in users hitting guest pages go through role routing, not /dashboard (BUG-005).
+        $middleware->redirectUsersTo('/home');
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);

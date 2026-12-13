@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Fortify\Features;
 use Tests\TestCase;
 
 /**
@@ -57,6 +58,32 @@ final class StudentWebLandingTest extends TestCase
 
         $this->actingAs($student)->get('/')->assertRedirect(route('home.redirect'));
         $this->actingAs($student)->get('/home')->assertRedirect(route('student.app'));
+    }
+
+    public function test_student_registration_lands_on_student_app(): void
+    {
+        $this->skipUnlessFortifyHas(Features::registration());
+
+        $this->post(route('register.store'), [
+            'name' => 'Siswa Baru',
+            'email' => 'siswa_baru@vbat.id',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect(route('home.redirect', absolute: false));
+
+        $this->get(route('home.redirect'))->assertRedirect(route('student.app'));
+    }
+
+    public function test_other_app_roles_hitting_home_land_on_student_app(): void
+    {
+        foreach (['teknisi', 'unknown_role'] as $role) {
+            $this->actingAs($this->makeUser($role))->get('/home')->assertRedirect(route('student.app'));
+        }
+    }
+
+    public function test_logged_in_student_visiting_guest_page_is_routed_by_role(): void
+    {
+        $this->actingAs($this->makeUser('student'))->get(route('login'))->assertRedirect('/home');
     }
 
     public function test_admin_sponsor_instructor_redirects_unchanged(): void
