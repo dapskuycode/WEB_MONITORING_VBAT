@@ -139,6 +139,21 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->assertSame('revoked', $entitlement->fresh()->status);
     }
 
+    public function test_transaction_status_lookup_fails_clearly_without_server_key(): void
+    {
+        config(['services.midtrans.server_key' => null]);
+        Http::fake();
+
+        try {
+            app(MidtransService::class)->getTransactionStatus(self::ORDER_ID);
+            $this->fail('Expected getTransactionStatus to throw without a server key.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('server key is not configured', $e->getMessage());
+        }
+
+        Http::assertNothingSent();
+    }
+
     /** BUG-030: the relation must use payment_package_id, not the guessed package_id. */
     public function test_transaction_package_relation_and_endpoints_return_the_package(): void
     {
