@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\LmsBatch11Controller;
 use App\Http\Controllers\Api\LmsDocumentController;
 use App\Http\Controllers\Api\LmsGradeController;
 use App\Http\Controllers\Api\LmsImportController;
+use App\Http\Controllers\Api\LmsMaterialCompletionController;
 use App\Http\Controllers\Api\LmsOrderController;
 use App\Http\Controllers\Api\LmsOutcomeController;
 use App\Http\Controllers\Api\MediaServeController;
@@ -113,6 +114,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/lms/notifications/resolve-deep-link', [LmsBatch11Controller::class, 'resolveDeepLink']);
         Route::post('/lms/materials/{id}/reading', [LmsDocumentController::class, 'start'])->whereNumber('id')->middleware('throttle:lms-reading');
         Route::post('/lms/reading/{id}/events', [LmsDocumentController::class, 'event'])->whereUuid('id')->middleware('throttle:lms-reading');
+        Route::get('/lms/materials/{id}/content', [LmsMaterialCompletionController::class, 'content'])->whereNumber('id')->middleware('throttle:lms-reading');
+        Route::post('/lms/materials/{id}/complete', [LmsMaterialCompletionController::class, 'complete'])->whereNumber('id')->middleware('throttle:lms-reading');
         Route::get('/lms/quizzes/{id}', [StudentQuizController::class, 'show'])->whereNumber('id')->middleware('throttle:lms-quiz-read');
         Route::post('/lms/quizzes/{id}/attempts', [StudentQuizController::class, 'start'])->whereNumber('id')->middleware('throttle:lms-quiz-write');
         Route::get('/lms/attempts/{id}', [StudentQuizController::class, 'read'])->whereNumber('id')->middleware('throttle:lms-quiz-read');
