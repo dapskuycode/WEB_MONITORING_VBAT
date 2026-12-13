@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AnalyticsEvent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class AnalyticsEventService
@@ -199,10 +200,19 @@ class AnalyticsEventService
     }
 
     /**
-     * Export events to CSV.
+     * Export events to CSV on the private `local` disk.
+     *
+     * @return string Generated file name (analytics_{uuid}.csv) under exports/.
      */
     public function exportToCsv(string $from, string $to, ?string $eventType = null): string
     {
+        foreach ([$from, $to] as $date) {
+            $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+            if (! $parsed || $parsed->format('Y-m-d') !== $date) {
+                throw new \InvalidArgumentException("Invalid date: {$date}");
+            }
+        }
+
         $query = AnalyticsEvent::betweenDates($from, $to);
 
         if ($eventType) {
@@ -211,12 +221,8 @@ class AnalyticsEventService
 
         $events = $query->orderBy('created_at')->get();
 
-        $filename = storage_path("app/public/exports/analytics_{$from}_{$to}.csv");
-        if (! is_dir(dirname($filename))) {
-            mkdir(dirname($filename), 0755, true);
-        }
-
-        $handle = fopen($filename, 'w');
+        $filename = 'analytics_'.Str::uuid().'.csv';
+        $handle = fopen('php://temp', 'w+');
         fputcsv($handle, ['id', 'event_type', 'actor_id', 'session_id', 'target_type', 'target_id', 'context', 'ip_address', 'created_at']);
 
         foreach ($events as $event) {
@@ -233,6 +239,8 @@ class AnalyticsEventService
             ]);
         }
 
+        rewind($handle);
+        Storage::disk('local')->put("exports/{$filename}", $handle);
         fclose($handle);
 
         return $filename;
