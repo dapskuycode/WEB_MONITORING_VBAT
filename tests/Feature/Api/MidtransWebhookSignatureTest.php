@@ -154,6 +154,61 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->assertSame('revoked', \App\Models\Entitlement::sole()->status);
     }
 
+    public function test_late_settlement_does_not_overwrite_refund_committed_before_the_row_lock(): void
+    {
+        config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
+        $transaction = $this->pendingTransaction();
+
+        // Simulate a racing refund: it commits right after the unlocked pre-check read the row as pending.
+        $raced = false;
+        PaymentTransaction::retrieved(function (PaymentTransaction $t) use (&$raced) {
+            if (! $raced && $t->status === 'pending') {
+                $raced = true;
+                \Illuminate\Support\Facades\DB::table('payment_transactions')->where('id', $t->id)->update(['status' => 'refund']);
+            }
+        });
+
+        $this->sendStatus('settlement')->assertOk()->assertJson(['message' => 'Already processed']);
+
+        $this->assertTrue($raced);
+        $this->assertSame('refund', $transaction->fresh()->status);
+        $this->assertDatabaseCount('entitlements', 0);
+        $this->assertSame('processed', WebhookLog::sole()->status);
+    }
+
+    public function test_refund_revokes_only_entitlements_of_the_refunded_order(): void
+    {
+        config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
+        $transaction = $this->pendingTransaction();
+        $other = \App\Models\Entitlement::create([
+            'user_id' => $transaction->user_id,
+            'package_type' => 'android',
+            'status' => 'active',
+            'source' => 'purchase',
+            'transaction_reference' => 'VBAT-20261201-OTHERORD',
+        ]);
+
+        $this->sendStatus('settlement')->assertOk();
+        $this->sendStatus('refund')->assertOk();
+
+        $this->assertSame('revoked', \App\Models\Entitlement::where('transaction_reference', self::ORDER_ID)->sole()->status);
+        $this->assertSame('active', $other->fresh()->status);
+        $this->assertTrue(\App\Models\Entitlement::hasAccess($transaction->user_id, 'android'));
+    }
+
+    public function test_chargeback_replay_is_ignored(): void
+    {
+        config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
+        $transaction = $this->pendingTransaction();
+
+        $this->sendStatus('settlement')->assertOk();
+        $this->sendStatus('chargeback')->assertOk()->assertJson(['message' => 'Webhook processed']);
+        $this->sendStatus('chargeback')->assertOk()->assertJson(['message' => 'Already processed']);
+
+        $this->assertSame('refund', $transaction->fresh()->status);
+        $this->assertSame('revoked', \App\Models\Entitlement::sole()->status);
+    }
+
     public function test_repeated_settlement_and_late_non_reversal_statuses_are_ignored(): void
     {
         config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);

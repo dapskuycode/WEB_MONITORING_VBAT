@@ -66,22 +66,19 @@ class WebhookController extends Controller
 
             $transactionStatus = $payload['transaction_status'] ?? '';
             $fraudStatus = $payload['fraud_status'] ?? 'accept';
-            $isReversal = in_array($transactionStatus, ['refund', 'chargeback'], true);
 
-            // Idempotency: refund is terminal; a settled transaction only accepts a reversal (BUG-031).
-            if ($transaction->status === 'refund' || ($transaction->status === 'settlement' && !$isReversal)) {
-                $webhookLog->update([
-                    'status' => 'processed',
-                    'processed_at' => now(),
-                ]);
-                Log::info('Midtrans webhook replay ignored (already processed)', ['order_id' => $orderId]);
-                return response()->json(['message' => 'Already processed'], 200);
+            if ($this->isIgnoredTransition($transaction->status, $transactionStatus)) {
+                return $this->alreadyProcessed($webhookLog, $orderId);
             }
 
             // Process transaction status
-            DB::transaction(function () use ($transaction, $transactionStatus, $fraudStatus, $payload, $webhookLog) {
-                // Serialize concurrent notifications for one order so the entitlement exists-check cannot race.
+            $processed = DB::transaction(function () use ($transaction, $transactionStatus, $fraudStatus, $payload, $webhookLog) {
+                // Serialize concurrent notifications for one order, then recheck on the locked row:
+                // a notification committed meanwhile (e.g. a refund) must not be overwritten.
                 $transaction = PaymentTransaction::whereKey($transaction->id)->lockForUpdate()->firstOrFail();
+                if ($this->isIgnoredTransition($transaction->status, $transactionStatus)) {
+                    return false;
+                }
                 $oldStatus = $transaction->status;
 
                 // Map Midtrans status → internal status
@@ -107,7 +104,13 @@ class WebhookController extends Controller
                     'old_status' => $oldStatus,
                     'new_status' => $transaction->fresh()->status,
                 ]);
+
+                return true;
             });
+
+            if (!$processed) {
+                return $this->alreadyProcessed($webhookLog, $orderId);
+            }
 
             return response()->json(['message' => 'Webhook processed'], 200);
 
@@ -125,6 +128,24 @@ class WebhookController extends Controller
 
             return response()->json(['error' => 'Processing failed'], 500);
         }
+    }
+
+    /** Idempotency: refund is terminal; a settled transaction only accepts a reversal (BUG-031). */
+    private function isIgnoredTransition(string $current, mixed $incoming): bool
+    {
+        return $current === 'refund'
+            || ($current === 'settlement' && !in_array($incoming, ['refund', 'chargeback'], true));
+    }
+
+    private function alreadyProcessed(WebhookLog $webhookLog, string $orderId): JsonResponse
+    {
+        $webhookLog->update([
+            'status' => 'processed',
+            'processed_at' => now(),
+        ]);
+        Log::info('Midtrans webhook replay ignored (already processed)', ['order_id' => $orderId]);
+
+        return response()->json(['message' => 'Already processed'], 200);
     }
 
     /**
