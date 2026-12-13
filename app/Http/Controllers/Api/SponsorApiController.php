@@ -8,9 +8,12 @@ use App\Models\Sponsor;
 use App\Models\SponsorBenefitOverride;
 use App\Models\SponsorProduct;
 use App\Models\SponsorTier;
+use App\Policies\SponsorPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class SponsorApiController extends Controller
@@ -231,6 +234,8 @@ class SponsorApiController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        Gate::authorize('create', Sponsor::class);
+
         $validated = $request->validate([
             'user_id' => ['nullable', 'exists:users,id'],
             'name' => ['required', 'string', 'max:255'],
@@ -291,8 +296,9 @@ class SponsorApiController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $sponsor = Sponsor::findOrFail($id);
+        Gate::authorize('update', $sponsor);
 
-        $validated = $request->validate([
+        $rules = [
             'user_id' => ['nullable', 'exists:users,id'],
             'name' => ['sometimes', 'string', 'max:255'],
             'slug' => ['sometimes', 'string', 'max:255', 'unique:sponsors,slug,'.$id],
@@ -310,7 +316,20 @@ class SponsorApiController extends Controller
             'address' => ['nullable', 'string'],
             'province_id' => ['nullable', 'exists:provinces,id'],
             'city_id' => ['nullable', 'exists:cities,id'],
-        ]);
+        ];
+
+        $isAdmin = $request->user()->isSuperAdmin();
+        if (! $isAdmin) {
+            foreach (SponsorPolicy::ADMIN_ONLY_FIELDS as $field) {
+                $rules[$field][] = 'prohibited';
+            }
+        }
+
+        $validated = $request->validate($rules);
+        if (! $isAdmin) {
+            // 'prohibited' passes empty values (null), which would still clear these columns.
+            $validated = Arr::except($validated, SponsorPolicy::ADMIN_ONLY_FIELDS);
+        }
 
         DB::beginTransaction();
         try {
@@ -352,6 +371,7 @@ class SponsorApiController extends Controller
     public function destroy(int $id): JsonResponse
     {
         $sponsor = Sponsor::findOrFail($id);
+        Gate::authorize('delete', $sponsor);
 
         DB::beginTransaction();
         try {
