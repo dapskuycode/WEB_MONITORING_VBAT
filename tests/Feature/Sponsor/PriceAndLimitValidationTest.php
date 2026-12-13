@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Sponsor;
 
+use App\Livewire\FeedManager;
 use App\Models\Campaign;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
@@ -95,6 +96,54 @@ class PriceAndLimitValidationTest extends TestCase
         }
 
         $this->assertSame(2, (int) $campaign->fresh()->weight);
+    }
+
+    public function test_weight_above_100_rejected_and_100_accepted(): void
+    {
+        $campaign = Campaign::factory()->hero()->create(['sponsor_id' => $this->sponsor->id, 'daily_limit' => 1000, 'weight' => 2]);
+
+        $this->moderation($campaign)->set('newWeight', 101)->call('saveLimits')->assertHasErrors(['newWeight']);
+        $this->assertSame(2, (int) $campaign->fresh()->weight);
+
+        $this->moderation($campaign)->set('newWeight', 100)->call('saveLimits')->assertHasNoErrors();
+        $this->assertSame(100, (int) $campaign->fresh()->weight);
+    }
+
+    private function feedCampaign(array $values)
+    {
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']));
+        $component = Livewire::test(FeedManager::class)
+            ->set('campaignTitle', 'Promo Feed')
+            ->set('campaignSponsorId', $this->sponsor->id)
+            ->set('campaignPlacementType', 'hero');
+        foreach ($values as $key => $value) {
+            $component->set($key, $value);
+        }
+
+        return $component->call('saveCampaign');
+    }
+
+    public function test_feed_manager_rejects_negative_daily_limit(): void
+    {
+        $this->feedCampaign(['campaignDailyLimit' => -5])->assertHasErrors(['campaignDailyLimit']);
+        $this->assertSame(0, Campaign::count());
+    }
+
+    public function test_feed_manager_rejects_weight_outside_1_to_100(): void
+    {
+        foreach ([0, 101] as $weight) {
+            $this->feedCampaign(['campaignWeight' => $weight])->assertHasErrors(['campaignWeight']);
+        }
+        $this->assertSame(0, Campaign::count());
+    }
+
+    public function test_feed_manager_accepts_weight_100_with_default_limit(): void
+    {
+        $this->feedCampaign(['campaignWeight' => 100])->assertHasNoErrors();
+
+        $campaign = Campaign::sole();
+        $this->assertSame(100, (int) $campaign->weight);
+        $this->assertSame(1000, (int) $campaign->daily_limit);
     }
 
     public function test_zero_daily_limit_allowed(): void

@@ -94,10 +94,12 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Daily Limit</label>
                             <input type="number" wire:model="campaignDailyLimit" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                            @error('campaignDailyLimit') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Weight (Priority)</label>
-                            <input type="number" wire:model="campaignWeight" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                            <input type="number" wire:model="campaignWeight" min="1" max="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                            @error('campaignWeight') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                         </div>
                     </div>
 
