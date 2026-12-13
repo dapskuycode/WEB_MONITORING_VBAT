@@ -97,19 +97,64 @@ class MidtransWebhookSignatureTest extends TestCase
         config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
         $transaction = $this->pendingTransaction();
 
-        // 'expire' rather than 'settlement': settlement hits an unrelated PaymentTransaction::package() FK bug.
-        $payload = ['transaction_status' => 'expire', 'status_code' => '407'] + $this->settlementPayload('');
-        $payload['signature_key'] = hash('sha512', self::ORDER_ID.'407'.self::GROSS.'SB-Mid-server-test-key');
-
-        $this->postJson('/api/v1/webhooks/midtrans', $payload)
+        $this->postJson('/api/v1/webhooks/midtrans', $this->settlementPayload('SB-Mid-server-test-key'))
             ->assertOk()
             ->assertJson(['message' => 'Webhook processed']);
 
-        $this->assertSame('expired', $transaction->fresh()->status);
+        $transaction->refresh();
+        $this->assertSame('settlement', $transaction->status);
+        $this->assertNotNull($transaction->settled_at);
+        $this->assertDatabaseHas('entitlements', [
+            'user_id' => $transaction->user_id,
+            'package_type' => 'android',
+            'status' => 'active',
+            'source' => 'purchase',
+            'transaction_reference' => self::ORDER_ID,
+        ]);
+        $this->assertTrue(\App\Models\Entitlement::hasAccess($transaction->user_id, 'android'));
+        $this->assertDatabaseCount('entitlements', 1);
         $log = WebhookLog::sole();
         $this->assertSame('processed', $log->status);
         $this->assertTrue($log->signature_valid);
-        $this->assertSame('expire', $log->payload['transaction_status']);
+        $this->assertSame('settlement', $log->payload['transaction_status']);
+    }
+
+    public function test_refund_webhook_revokes_entitlements_of_the_transaction(): void
+    {
+        config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
+        $transaction = $this->pendingTransaction();
+        $entitlement = \App\Models\Entitlement::create([
+            'user_id' => $transaction->user_id,
+            'package_type' => 'android',
+            'status' => 'active',
+            'source' => 'purchase',
+            'transaction_reference' => self::ORDER_ID,
+        ]);
+
+        $payload = ['transaction_status' => 'refund'] + $this->settlementPayload('SB-Mid-server-test-key');
+
+        $this->postJson('/api/v1/webhooks/midtrans', $payload)->assertOk();
+
+        $this->assertSame('refund', $transaction->fresh()->status);
+        $this->assertSame('revoked', $entitlement->fresh()->status);
+    }
+
+    /** BUG-030: the relation must use payment_package_id, not the guessed package_id. */
+    public function test_transaction_package_relation_and_endpoints_return_the_package(): void
+    {
+        $transaction = $this->pendingTransaction();
+
+        $loaded = PaymentTransaction::with('package')->find($transaction->id);
+        $this->assertNotNull($loaded->package);
+        $this->assertSame($transaction->payment_package_id, $loaded->package->id);
+
+        $user = User::find($transaction->user_id);
+        $this->actingAs($user, 'sanctum')->getJson('/api/v1/payment/transactions')
+            ->assertOk()
+            ->assertJsonPath('data.0.package.id', $transaction->payment_package_id);
+        $this->actingAs($user, 'sanctum')->getJson("/api/v1/payment/transactions/{$transaction->id}")
+            ->assertOk()
+            ->assertJsonPath('data.package.id', $transaction->payment_package_id);
     }
 
     public function test_snap_transaction_fails_clearly_without_server_key(): void

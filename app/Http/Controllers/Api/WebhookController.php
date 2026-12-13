@@ -148,10 +148,9 @@ class WebhookController extends Controller
 
             // Check existing entitlement (avoid duplicate)
             $existing = Entitlement::where('user_id', $transaction->user_id)
-                ->where('source_type', 'payment_package')
-                ->where('source_id', $package->id)
-                ->whereJsonContains('metadata->course_type', $courseType)
-                ->first();
+                ->where('package_type', $courseType)
+                ->where('transaction_reference', $transaction->external_reference)
+                ->exists();
 
             if ($existing) {
                 Log::info('Entitlement already exists', [
@@ -163,13 +162,14 @@ class WebhookController extends Controller
 
             Entitlement::create([
                 'user_id' => $transaction->user_id,
-                'source_type' => 'payment_package',
-                'source_id' => $package->id,
+                'package_type' => $courseType,
+                'status' => Entitlement::STATUS_ACTIVE,
+                'starts_at' => now(),
                 'expires_at' => $package->type === 'subscription' && $package->subscription_months
                     ? now()->addMonths($package->subscription_months)
                     : null, // one_time = permanent
-                'is_active' => true,
-                'metadata' => ['course_type' => $courseType, 'transaction_id' => $transaction->id],
+                'source' => 'purchase',
+                'transaction_reference' => $transaction->external_reference,
             ]);
         }
     }
@@ -183,10 +183,8 @@ class WebhookController extends Controller
 
         // Revoke entitlements created by this transaction
         Entitlement::where('user_id', $transaction->user_id)
-            ->where('source_type', 'payment_package')
-            ->where('source_id', $transaction->payment_package_id)
-            ->whereJsonContains('metadata->transaction_id', $transaction->id)
-            ->update(['is_active' => false]);
+            ->where('transaction_reference', $transaction->external_reference)
+            ->update(['status' => Entitlement::STATUS_REVOKED]);
 
         Log::info('Entitlements revoked due to refund', ['transaction_id' => $transaction->id]);
     }

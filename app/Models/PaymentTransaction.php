@@ -40,6 +40,6 @@ class PaymentTransaction extends Model
      */
     public function package(): BelongsTo
     {
-        return $this->belongsTo(PaymentPackage::class);
+        return $this->belongsTo(PaymentPackage::class, 'payment_package_id');
     }
 }
