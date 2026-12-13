@@ -1,14 +1,20 @@
 <?php
 
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use App\Models\PushNotification;
 use App\Models\Sponsor;
+use App\Support\CurrentSponsor;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
     public $notifications;
     public $sponsor;
+
+    #[Url(as: 'sponsor_id')]
+    public $sponsorId = null;
+
     public $showModal = false;
     public $editingId = null;
 
@@ -29,10 +35,20 @@ new class extends Component
         $this->loadData();
     }
 
+    /** BUG-007: resolve ulang di server pada setiap aksi tulis; 403 bila tidak ada sponsor yang sah. */
+    private function ownedSponsor(): Sponsor
+    {
+        return CurrentSponsor::resolve(Auth::user(), $this->sponsorId) ?? abort(403);
+    }
+
+    public function updatedSponsorId()
+    {
+        $this->loadData();
+    }
+
     public function loadData()
     {
-        $user = Auth::user();
-        $this->sponsor = $user?->sponsor ?? Sponsor::where('name', 'like', '%TITAN%')->first() ?? Sponsor::first();
+        $this->sponsor = CurrentSponsor::resolve(Auth::user(), $this->sponsorId);
 
         if ($this->sponsor) {
             $this->notifications = PushNotification::where('sponsor_id', $this->sponsor->id)
@@ -54,6 +70,8 @@ new class extends Component
 
     public function editNotification($id)
     {
+        $this->sponsor = $this->ownedSponsor();
+
         $notif = PushNotification::where('sponsor_id', $this->sponsor->id)->findOrFail($id);
         $this->editingId = $notif->id;
         $this->title = $notif->title;
@@ -67,6 +85,8 @@ new class extends Component
 
     public function deleteNotification($id)
     {
+        $this->sponsor = $this->ownedSponsor();
+
         $notif = PushNotification::where('sponsor_id', $this->sponsor->id)->findOrFail($id);
         $notif->delete();
         $this->successMessage = 'Pengajuan notifikasi berhasil dihapus.';
@@ -75,6 +95,8 @@ new class extends Component
 
     public function submit()
     {
+        $this->sponsor = $this->ownedSponsor();
+
         $this->validate([
             'title' => 'required|string|max:255',
             'message' => 'required|string|max:500',
@@ -86,7 +108,7 @@ new class extends Component
         ]);
 
         $data = [
-            'sponsor_id' => $this->sponsor?->id,
+            'sponsor_id' => $this->sponsor->id,
             'title' => $this->title,
             'message' => $this->message,
             'deep_link' => $this->deep_link ?: ($this->sponsor?->website_url ?? '/shop'),
@@ -119,6 +141,8 @@ new class extends Component
 ?>
 
 <div class="space-y-6">
+    @include('partials.sponsor-picker')
+
     <!-- Alert Success / Info Toast -->
     @if($successMessage)
     <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between shadow-xs transition animate-fade-in dark:bg-emerald-950/40 dark:border-emerald-800/80 dark:text-emerald-300">

@@ -1,10 +1,12 @@
 <?php
 
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\BestDeal;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
+use App\Support\CurrentSponsor;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -14,6 +16,10 @@ new class extends Component
 
     public $products;
     public $sponsor;
+
+    #[Url(as: 'sponsor_id')]
+    public $sponsorId = null;
+
     public $showModal = false;
     public $editingId = null;
     public $flashMessage = '';
@@ -40,14 +46,20 @@ new class extends Component
         $this->loadData();
     }
 
+    /** BUG-007: resolve ulang di server pada setiap aksi tulis; 403 bila tidak ada sponsor yang sah. */
+    private function ownedSponsor(): Sponsor
+    {
+        return CurrentSponsor::resolve(Auth::user(), $this->sponsorId) ?? abort(403);
+    }
+
+    public function updatedSponsorId()
+    {
+        $this->loadData();
+    }
+
     public function loadData()
     {
-        $user = Auth::user();
-        if ($user && $user->isSuperAdmin()) {
-            $this->sponsor = Sponsor::where('slug', 'quantum')->orWhere('name', 'Quantum')->first() ?? $user->sponsor ?? Sponsor::first();
-        } else {
-            $this->sponsor = $user?->sponsor ?? Sponsor::first();
-        }
+        $this->sponsor = CurrentSponsor::resolve(Auth::user(), $this->sponsorId);
 
         if ($this->sponsor) {
             $query = SponsorProduct::with('bestDeals')->where('sponsor_id', $this->sponsor->id)->latest();
@@ -85,7 +97,7 @@ new class extends Component
 
     public function editProduct($id)
     {
-        if (!$this->sponsor) return;
+        $this->sponsor = $this->ownedSponsor();
 
         $p = SponsorProduct::where('sponsor_id', $this->sponsor->id)->findOrFail($id);
         $this->editingId = $p->id;
@@ -125,7 +137,7 @@ new class extends Component
 
     public function save()
     {
-        if (!$this->sponsor) return;
+        $this->sponsor = $this->ownedSponsor();
 
         if ($this->imageFile && !$this->isValidUploadedFile($this->imageFile)) {
             $this->imageFile = null;
@@ -196,7 +208,7 @@ new class extends Component
 
     public function submitToBestDeal($productId)
     {
-        if (!$this->sponsor) return;
+        $this->sponsor = $this->ownedSponsor();
 
         if (strtolower($this->sponsor->tier ?? '') === 'kontribusi') {
             $this->flashMessage = 'Tier Kontribusi tidak memiliki slot Best Deal. Silakan hubungi admin untuk upgrade tier.';
@@ -237,7 +249,7 @@ new class extends Component
 
     public function removeFromBestDeal($productId)
     {
-        if (!$this->sponsor) return;
+        $this->sponsor = $this->ownedSponsor();
 
         $product = SponsorProduct::where('sponsor_id', $this->sponsor->id)->findOrFail($productId);
         $activeBestDeal = BestDeal::active()->first();
@@ -251,7 +263,7 @@ new class extends Component
 
     public function toggleStatus($id)
     {
-        if (!$this->sponsor) return;
+        $this->sponsor = $this->ownedSponsor();
 
         $p = SponsorProduct::where('sponsor_id', $this->sponsor->id)->findOrFail($id);
         $p->is_active = !$p->is_active;
@@ -261,7 +273,7 @@ new class extends Component
 
     public function deleteProduct($id)
     {
-        if (!$this->sponsor) return;
+        $this->sponsor = $this->ownedSponsor();
 
         $p = SponsorProduct::where('sponsor_id', $this->sponsor->id)->findOrFail($id);
         $p->delete();
@@ -271,6 +283,8 @@ new class extends Component
 ?>
 
 <div class="space-y-6 text-[#212121]">
+    @include('partials.sponsor-picker')
+
     {{-- Toast Flash Message --}}
     @if ($flashMessage)
         <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 text-xs flex items-center justify-between shadow-xs">

@@ -156,6 +156,23 @@ class SponsorProductApiTest extends TestCase
     }
 
     #[Test]
+    public function test_user_without_sponsor_gets_403_on_store(): void
+    {
+        $first = $this->createSponsorWithTier();
+        $this->actingAs(User::factory()->create(['role' => 'sponsor']));
+
+        $response = $this->postJson('/api/v1/products', [
+            'sponsor_id' => $first->id,
+            'name' => 'Produk Nyasar',
+            'price' => 100000,
+            'shopee_url' => 'https://shopee.co.id/product/123',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseMissing('sponsor_products', ['name' => 'Produk Nyasar']);
+    }
+
+    #[Test]
     public function test_create_product_validates_required_fields(): void
     {
         $this->actingAs($this->adminUser());
