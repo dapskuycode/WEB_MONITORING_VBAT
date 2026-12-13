@@ -9,8 +9,10 @@ use App\Models\BenefitCategory;
 use App\Models\TierBenefit;
 use App\Models\User;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 
 new class extends Component
 {
@@ -405,13 +407,31 @@ new class extends Component
             return;
         }
 
+        $createsAccount = !$this->editingId && $this->createUserAccount;
+
         $this->validate([
             'name' => 'required|string|max:255',
             'tier' => 'required|in:kontribusi,bronze,silver,gold,platinum,diamond',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'headerImage' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'marketplace_url' => 'nullable|url',
-        ], [
+            'contact_email' => ['nullable', 'email'],
+        ] + ($createsAccount ? [
+            'userEmail' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'userPassword' => ['required', Password::defaults()],
+        ] : []), [
+            'userEmail.unique' => 'Email sudah digunakan.',
+            'userEmail.required' => 'Email login wajib diisi.',
+            'userEmail.email' => 'Format email login tidak valid.',
+            'userEmail.max' => 'Email login maksimal 255 karakter.',
+            'userPassword.required' => 'Password wajib diisi.',
+            'userPassword.min' => 'Password minimal :min karakter.',
+            'userPassword.password.mixed' => 'Password harus berisi huruf besar dan huruf kecil.',
+            'userPassword.password.letters' => 'Password harus berisi minimal satu huruf.',
+            'userPassword.password.numbers' => 'Password harus berisi minimal satu angka.',
+            'userPassword.password.symbols' => 'Password harus berisi minimal satu simbol.',
+            'userPassword.password.uncompromised' => 'Password ini pernah bocor di internet. Gunakan password lain.',
+            'contact_email.email' => 'Format email kontak tidak valid.',
             'logo.image' => 'Berkas harus berupa gambar valid (JPG, PNG, atau WEBP). Dokumen non-gambar seperti PDF tidak diizinkan.',
             'logo.mimes' => 'Format file yang diperbolehkan hanya JPG, PNG, atau WEBP.',
             'logo.max' => 'Ukuran berkas logo maksimal 2MB.',
@@ -424,19 +444,6 @@ new class extends Component
         $tierModel = SponsorTier::where('slug', $this->tier)->first();
         $tierId = $tierModel?->id;
         $sov = $tierModel ? (TierBenefit::where('tier_id', $tierId)->whereHas('benefitCategory', fn($q) => $q->where('slug', 'share_of_voice'))->value('value') ?? 0) : 0;
-
-        $userId = null;
-        if ($this->createUserAccount && !empty($this->userEmail) && !empty($this->userPassword)) {
-            $user = User::create([
-                'name' => $this->name,
-                'email' => $this->userEmail,
-                'password' => Hash::make($this->userPassword),
-                'role' => 'sponsor',
-                'phone' => $this->phone,
-                'whatsapp' => $this->whatsapp,
-            ]);
-            $userId = $user->id;
-        }
 
         $logoPath = $this->existingLogoPath;
         if ($this->logo) {
@@ -468,24 +475,39 @@ new class extends Component
                 'is_active' => $this->is_active,
             ]);
         } else {
-            Sponsor::create([
-                'user_id' => $userId,
-                'name' => $this->name,
-                'slug' => Str::slug($this->name) . '-' . rand(100, 999),
-                'tier' => $this->tier,
-                'tier_id' => $tierId,
-                'weight' => (int)$sov,
-                'logo_path' => $logoPath,
-                'header_image_url' => $headerPath,
-                // WM-01: Website dan Marketplace diisi terpisah.
-                'website_url' => $this->website_url,
-                'marketplace_url' => $this->marketplace_url,
-                'contact_email' => $this->contact_email,
-                'phone' => $this->phone,
-                'whatsapp' => $this->whatsapp,
-                'description' => $this->description,
-                'is_active' => $this->is_active,
-            ]);
+            // BUG-010: akun login dan sponsor dibuat bersama; gagal satu, batal semua.
+            DB::transaction(function () use ($createsAccount, $tierId, $sov, $logoPath, $headerPath) {
+                $userId = null;
+                if ($createsAccount) {
+                    $userId = User::create([
+                        'name' => $this->name,
+                        'email' => $this->userEmail,
+                        'password' => Hash::make($this->userPassword),
+                        'role' => 'sponsor',
+                        'phone' => $this->phone,
+                        'whatsapp' => $this->whatsapp,
+                    ])->id;
+                }
+
+                Sponsor::create([
+                    'user_id' => $userId,
+                    'name' => $this->name,
+                    'slug' => Str::slug($this->name) . '-' . rand(100, 999),
+                    'tier' => $this->tier,
+                    'tier_id' => $tierId,
+                    'weight' => (int)$sov,
+                    'logo_path' => $logoPath,
+                    'header_image_url' => $headerPath,
+                    // WM-01: Website dan Marketplace diisi terpisah.
+                    'website_url' => $this->website_url,
+                    'marketplace_url' => $this->marketplace_url,
+                    'contact_email' => $this->contact_email,
+                    'phone' => $this->phone,
+                    'whatsapp' => $this->whatsapp,
+                    'description' => $this->description,
+                    'is_active' => $this->is_active,
+                ]);
+            });
         }
 
         $this->showModal = false;
@@ -1577,7 +1599,7 @@ new class extends Component
                                         <label class="block text-[11px] font-semibold text-[#212121] dark:text-[#F3F4F6] mb-1">Password Awal</label>
                                         <input type="password" 
                                                wire:model="userPassword" 
-                                               placeholder="Min. 8 karakter" 
+                                               placeholder="Gunakan password yang kuat"
                                                class="w-full px-3 py-2 text-xs rounded-lg border border-[#E0E0E0] dark:border-[#3F3F46] bg-white dark:bg-[#333338] text-[#212121] dark:text-[#F3F4F6] placeholder-[#BDBDBD] dark:placeholder-[#9CA3AF] focus:outline-none focus:border-[#1a68f0]">
                                         @error('userPassword')
                                             <span class="text-[11px] text-rose-500 mt-1 block">{{ $message }}</span>
