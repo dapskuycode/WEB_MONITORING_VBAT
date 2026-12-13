@@ -123,7 +123,7 @@ class SponsorProductApiTest extends TestCase
         $this->actingAs($this->adminUser());
 
         $sponsor = $this->createSponsorWithTier();
-        $product = SponsorProduct::factory()->create(['sponsor_id' => $sponsor->id, 'price' => 100000]);
+        $product = SponsorProduct::factory()->create(['sponsor_id' => $sponsor->id, 'price' => 100000, 'discount_price' => null]);
 
         $response = $this->putJson("/api/v1/products/{$product->id}", [
             'price' => 90000,
