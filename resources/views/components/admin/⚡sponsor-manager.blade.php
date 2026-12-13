@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 
 new class extends Component
 {
@@ -414,8 +415,10 @@ new class extends Component
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'headerImage' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'marketplace_url' => 'nullable|url',
+            'contact_email' => ['nullable', 'email'],
         ] + ($createsAccount ? [
-            'userEmail' => ['unique:users,email'],
+            'userEmail' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'userPassword' => ['required', Password::defaults()],
         ] : []), [
             'userEmail.unique' => 'Email sudah digunakan.',
             'logo.image' => 'Berkas harus berupa gambar valid (JPG, PNG, atau WEBP). Dokumen non-gambar seperti PDF tidak diizinkan.',
@@ -464,7 +467,7 @@ new class extends Component
             // BUG-010: akun login dan sponsor dibuat bersama; gagal satu, batal semua.
             DB::transaction(function () use ($createsAccount, $tierId, $sov, $logoPath, $headerPath) {
                 $userId = null;
-                if ($createsAccount && !empty($this->userEmail) && !empty($this->userPassword)) {
+                if ($createsAccount) {
                     $userId = User::create([
                         'name' => $this->name,
                         'email' => $this->userEmail,

@@ -55,4 +55,28 @@ class SponsorAccountValidationTest extends TestCase
         $this->assertSame(1, Sponsor::count());
         $this->assertSame($user->id, Sponsor::first()->user_id);
     }
+
+    public function test_invalid_email_rejected(): void
+    {
+        $this->form(['userEmail' => 'abc'])->call('save')->assertHasErrors(['userEmail']);
+        $this->assertSame(0, Sponsor::count());
+    }
+
+    public function test_short_password_rejected(): void
+    {
+        $this->form(['userPassword' => '1'])->call('save')->assertHasErrors(['userPassword']);
+        $this->assertSame(0, Sponsor::count());
+    }
+
+    public function test_account_checkbox_requires_email_and_password(): void
+    {
+        $this->form(['userEmail' => '', 'userPassword' => ''])->call('save')
+            ->assertHasErrors(['userEmail', 'userPassword']);
+        $this->assertSame(0, Sponsor::count());
+    }
+
+    public function test_invalid_contact_email_rejected(): void
+    {
+        $this->form(['contact_email' => 'abc'])->call('save')->assertHasErrors(['contact_email']);
+    }
 }
