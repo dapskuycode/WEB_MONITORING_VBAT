@@ -38,8 +38,8 @@ Route::prefix('v1')->group(function () {
     // Demografi Profil Pengguna (Mendukung auth:sanctum maupun email/user_id fallback)
     Route::post('/user/demographics', [DemographicApiController::class, 'updateDemographics']);
 
-    // Aktivasi Membership KTA dari Mobile (Mendukung auth:sanctum maupun email/user_id fallback)
-    Route::post('/membership/activate', [MembershipController::class, 'activate']);
+    // Aktivasi Membership KTA dari Mobile: wajib login; aktivasi hanya lewat transaksi terverifikasi
+    Route::post('/membership/activate', [MembershipController::class, 'activate'])->middleware('auth:sanctum');
 
     // Log Tracker & Wishlist (Mendukung auth:sanctum maupun email/user_id fallback / anonymous)
     Route::post('/track', [TrackerApiController::class, 'logInteraction']);
