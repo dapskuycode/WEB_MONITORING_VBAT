@@ -6,6 +6,7 @@ use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class MidtransService
@@ -17,8 +18,9 @@ class MidtransService
 
     public function __construct()
     {
-        $this->serverKey = (string) (config('services.midtrans.server_key') ?? 'SB-Mid-server-mock-key');
-        $this->clientKey = (string) (config('services.midtrans.client_key') ?? 'SB-Mid-client-mock-key');
+        // No fallback key: an unset key must fail closed, never sign with a value known from the repo.
+        $this->serverKey = (string) config('services.midtrans.server_key');
+        $this->clientKey = (string) config('services.midtrans.client_key');
         $this->isProduction = (bool) (config('services.midtrans.is_production') ?? false);
         $this->snapUrl = $this->isProduction
             ? 'https://app.midtrans.com/snap/v1/transactions'
@@ -30,6 +32,8 @@ class MidtransService
      */
     public function createTransaction(User $user, PaymentPackage $package): array
     {
+        $this->ensureServerKey();
+
         $orderId = 'VBAT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8));
 
         // Create pending transaction record
@@ -86,6 +90,12 @@ class MidtransService
      */
     public function verifySignature(string $orderId, string $statusCode, string $grossAmount, string $signature): bool
     {
+        if ($this->serverKey === '') {
+            Log::error('Midtrans server key is not configured; webhook signature rejected', ['order_id' => $orderId]);
+
+            return false;
+        }
+
         $hash = hash('sha512', $orderId . $statusCode . $grossAmount . $this->serverKey);
         return hash_equals($hash, $signature);
     }
@@ -95,6 +105,8 @@ class MidtransService
      */
     public function getTransactionStatus(string $orderId): array
     {
+        $this->ensureServerKey();
+
         $url = $this->isProduction
             ? "https://api.midtrans.com/v2/{$orderId}/status"
             : "https://api.sandbox.midtrans.com/v2/{$orderId}/status";
@@ -107,5 +119,12 @@ class MidtransService
         }
 
         return $response->json();
+    }
+
+    private function ensureServerKey(): void
+    {
+        if ($this->serverKey === '') {
+            throw new \RuntimeException('Midtrans server key is not configured (MIDTRANS_SERVER_KEY).');
+        }
     }
 }

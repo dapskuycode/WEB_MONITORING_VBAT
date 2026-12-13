@@ -1,0 +1,131 @@
+<?php
+
+namespace Tests\Feature\Api;
+
+use App\Models\PaymentPackage;
+use App\Models\PaymentTransaction;
+use App\Models\User;
+use App\Models\WebhookLog;
+use App\Services\MidtransService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+/** BUG-029: no mock-key fallback; unverified webhooks are rejected and not logged in full. */
+class MidtransWebhookSignatureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const ORDER_ID = 'VBAT-20261213-ABCDEFGH';
+
+    private const GROSS = '150000.00';
+
+    private function pendingTransaction(): PaymentTransaction
+    {
+        $package = PaymentPackage::factory()->create([
+            'price' => 150000,
+            'entitlements' => ['course_type' => 'android'],
+        ]);
+
+        return PaymentTransaction::create([
+            'user_id' => User::factory()->create()->id,
+            'payment_package_id' => $package->id,
+            'external_reference' => self::ORDER_ID,
+            'amount' => 150000,
+            'status' => 'pending',
+        ]);
+    }
+
+    private function settlementPayload(string $key): array
+    {
+        return [
+            'order_id' => self::ORDER_ID,
+            'status_code' => '200',
+            'gross_amount' => self::GROSS,
+            'transaction_status' => 'settlement',
+            'payment_type' => 'bank_transfer',
+            'va_numbers' => [['bank' => 'bca', 'va_number' => '1234567890']],
+            'signature_key' => hash('sha512', self::ORDER_ID.'200'.self::GROSS.$key),
+        ];
+    }
+
+    public function test_webhook_signed_with_old_mock_key_is_rejected_when_server_key_is_unset(): void
+    {
+        config(['services.midtrans.server_key' => null]);
+        $transaction = $this->pendingTransaction();
+
+        $this->postJson('/api/v1/webhooks/midtrans', $this->settlementPayload('SB-Mid-server-mock-key'))
+            ->assertStatus(400)
+            ->assertExactJson(['error' => 'Invalid signature']);
+
+        $this->assertSame('pending', $transaction->fresh()->status);
+        $this->assertDatabaseCount('entitlements', 0);
+    }
+
+    public function test_webhook_with_empty_signature_is_rejected_when_server_key_is_unset(): void
+    {
+        config(['services.midtrans.server_key' => '']);
+        $transaction = $this->pendingTransaction();
+
+        $payload = $this->settlementPayload('');
+        $payload['signature_key'] = hash('sha512', self::ORDER_ID.'200'.self::GROSS);
+
+        $this->postJson('/api/v1/webhooks/midtrans', $payload)->assertStatus(400);
+        $this->assertSame('pending', $transaction->fresh()->status);
+    }
+
+    public function test_invalid_signature_does_not_store_full_payload(): void
+    {
+        config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
+        $transaction = $this->pendingTransaction();
+
+        $this->postJson('/api/v1/webhooks/midtrans', $this->settlementPayload('wrong-key'))
+            ->assertStatus(400)
+            ->assertExactJson(['error' => 'Invalid signature']);
+
+        $this->assertSame('pending', $transaction->fresh()->status);
+        $log = WebhookLog::sole();
+        $this->assertSame('failed', $log->status);
+        $this->assertFalse($log->signature_valid);
+        $this->assertSame(self::ORDER_ID, $log->external_id);
+        $this->assertSame(['order_id' => self::ORDER_ID], $log->payload);
+        $this->assertStringNotContainsString('va_number', json_encode($log->getAttributes()));
+    }
+
+    public function test_valid_signature_with_configured_key_is_processed(): void
+    {
+        config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
+        $transaction = $this->pendingTransaction();
+
+        // 'expire' rather than 'settlement': settlement hits an unrelated PaymentTransaction::package() FK bug.
+        $payload = ['transaction_status' => 'expire', 'status_code' => '407'] + $this->settlementPayload('');
+        $payload['signature_key'] = hash('sha512', self::ORDER_ID.'407'.self::GROSS.'SB-Mid-server-test-key');
+
+        $this->postJson('/api/v1/webhooks/midtrans', $payload)
+            ->assertOk()
+            ->assertJson(['message' => 'Webhook processed']);
+
+        $this->assertSame('expired', $transaction->fresh()->status);
+        $log = WebhookLog::sole();
+        $this->assertSame('processed', $log->status);
+        $this->assertTrue($log->signature_valid);
+        $this->assertSame('expire', $log->payload['transaction_status']);
+    }
+
+    public function test_snap_transaction_fails_clearly_without_server_key(): void
+    {
+        config(['services.midtrans.server_key' => null]);
+        Http::fake();
+        $package = PaymentPackage::factory()->create();
+
+        try {
+            app(MidtransService::class)->createTransaction(User::factory()->create(), $package);
+            $this->fail('Expected createTransaction to throw without a server key.');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('server key is not configured', $e->getMessage());
+        }
+
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('payment_transactions', 0);
+    }
+}

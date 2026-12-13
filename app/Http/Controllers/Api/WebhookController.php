@@ -23,37 +23,36 @@ class WebhookController extends Controller
     {
         $payload = $request->all();
 
-        // Log webhook immediately
+        $orderId = $payload['order_id'] ?? '';
+        $statusCode = $payload['status_code'] ?? '';
+        $grossAmount = $payload['gross_amount'] ?? '';
+        $signature = $payload['signature_key'] ?? '';
+
+        // Verify before persisting anything from this public endpoint (BUG-029).
+        if (!$this->midtrans->verifySignature($orderId, $statusCode, $grossAmount, $signature)) {
+            $externalId = substr((string) $orderId, 0, 255);
+            WebhookLog::create([
+                'webhook_type' => 'midtrans',
+                'external_id' => $externalId,
+                'status' => 'failed',
+                'payload' => ['order_id' => $externalId],
+                'signature_valid' => false,
+                'error_message' => 'Invalid signature',
+            ]);
+            Log::warning('Midtrans webhook signature invalid', ['order_id' => $externalId]);
+            return response()->json(['error' => 'Invalid signature'], 400);
+        }
+
         $webhookLog = WebhookLog::create([
             'webhook_type' => 'midtrans',
-            'external_id' => $payload['order_id'] ?? null,
+            'external_id' => $orderId,
             'status' => 'received',
             'payload' => $payload,
+            'signature_data' => compact('orderId', 'statusCode', 'grossAmount'),
+            'signature_valid' => true,
         ]);
 
         try {
-            // Verify signature
-            $orderId = $payload['order_id'] ?? '';
-            $statusCode = $payload['status_code'] ?? '';
-            $grossAmount = $payload['gross_amount'] ?? '';
-            $signature = $payload['signature_key'] ?? '';
-
-            $signatureValid = $this->midtrans->verifySignature($orderId, $statusCode, $grossAmount, $signature);
-
-            $webhookLog->update([
-                'signature_data' => compact('orderId', 'statusCode', 'grossAmount'),
-                'signature_valid' => $signatureValid,
-            ]);
-
-            if (!$signatureValid) {
-                $webhookLog->update([
-                    'status' => 'failed',
-                    'error_message' => 'Invalid signature',
-                ]);
-                Log::warning('Midtrans webhook signature invalid', ['order_id' => $orderId]);
-                return response()->json(['error' => 'Invalid signature'], 400);
-            }
-
             // Find transaction
             $transaction = PaymentTransaction::where('external_reference', $orderId)->first();
 
