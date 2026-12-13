@@ -148,7 +148,7 @@ new class extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
-            'discount_price' => 'nullable|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0|lt:price',
             'imageFile' => 'nullable|image|max:3072', // max 3MB
             'image_url' => 'nullable|string',
             'shopee_url' => 'nullable|url',
@@ -156,6 +156,7 @@ new class extends Component
         ], [
             'name.required' => 'Nama produk suku cadang/alat wajib diisi.',
             'price.required' => 'Harga produk wajib diisi.',
+            'discount_price.lt' => 'Harga diskon harus lebih kecil dari harga normal.',
             'imageFile.image' => 'File harus berupa gambar (jpg, png, webp).',
             'imageFile.max' => 'Ukuran foto maksimal 3MB.',
             'shopee_url.url' => 'Format link Shopee tidak valid.',

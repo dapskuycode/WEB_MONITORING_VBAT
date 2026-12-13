@@ -136,11 +136,13 @@ new class extends Component
             'sponsor_id' => 'required|exists:sponsors,id',
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
-            'discount_price' => 'nullable|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0|lt:price',
             'imageFile' => 'nullable|image|max:3072', // max 3MB
             'image_url' => 'nullable|string',
             'shopee_url' => 'nullable|url',
             'tokopedia_url' => 'nullable|url',
+        ], [
+            'discount_price.lt' => 'Harga diskon harus lebih kecil dari harga normal.',
         ]);
 
         $imagePath = $this->existing_image ?: 'assets/images/product_1.png';
