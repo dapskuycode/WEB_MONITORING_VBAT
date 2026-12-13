@@ -76,6 +76,8 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
     private const PUBLIC_WRITE = [
         'POST api/v1/auth/register' => 'public sign-up (AuthApiController::register) — no dedicated API test',
         'POST api/v1/auth/login' => 'public login, throttle:10,1 — AuthApiTest',
+        'POST api/v1/auth/forgot-password' => 'public, throttle:password-forgot, same response for unknown email (BUG-041) — PasswordResetCodeTest',
+        'POST api/v1/auth/reset-password' => 'public, throttle:password-reset, hashed single-use code with 5 attempts (BUG-041) — PasswordResetCodeTest',
         'POST api/v1/auth/oauth/callback' => 'disabled: always 503 OAUTH_UNAVAILABLE until provider token verification exists — LmsBoundaryTest',
         'POST api/v1/track' => 'anonymous interaction log, identity only from token — WishlistTrackerIdentityTest',
         'POST api/v1/events' => 'anonymous analytics batch, actor only from Auth::id() — AnalyticsApiTest',

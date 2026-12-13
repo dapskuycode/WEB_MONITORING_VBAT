@@ -4,9 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Notifications\PasswordResetCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -143,5 +149,102 @@ class AuthApiController extends Controller
                 'created_at' => $user->created_at?->toIso8601String(),
             ],
         ]);
+    }
+
+    private const RESET_CODE_MINUTES = 15;
+
+    private const RESET_CODE_MAX_ATTEMPTS = 5;
+
+    private const RESET_CODES_PER_WINDOW = 3;
+
+    /**
+     * Email a one-time 6-digit reset code. Same response, and about the same work, whether or not
+     * the email exists; past the per-user limit the request is silently dropped (BUG-041).
+     *
+     * POST /api/v1/auth/forgot-password
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
+
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $hash = Hash::make($code); // hashed for unknown emails too, so timing does not tell them apart
+        $user = $this->findUserByEmail($request->email);
+
+        // Keyed on the stored user: case or accent variants of one address share the limit.
+        if ($user && RateLimiter::hit('password-forgot-user:'.$user->id, self::RESET_CODE_MINUTES * 60) <= self::RESET_CODES_PER_WINDOW) {
+            DB::table('password_reset_codes')->upsert(
+                [[
+                    'email' => $user->email,
+                    'code_hash' => $hash,
+                    'attempts' => 0,
+                    'expires_at' => now()->addMinutes(self::RESET_CODE_MINUTES),
+                    'created_at' => now(),
+                ]],
+                ['email'],
+                ['code_hash', 'attempts', 'expires_at', 'created_at'],
+            );
+
+            $user->notify(new PasswordResetCode($code));
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Jika email terdaftar, kode verifikasi telah dikirim ke email tersebut.',
+        ]);
+    }
+
+    /**
+     * Set a new password with the emailed code. The code is single-use, every check spends one
+     * attempt, and guesses are capped per user per 15 minutes across re-requested codes.
+     * On success all Sanctum tokens, web sessions and the remember token are invalidated (BUG-041).
+     *
+     * POST /api/v1/auth/reset-password
+     */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'code' => ['required', 'string', 'digits:6'],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+        ]);
+
+        $user = $this->findUserByEmail($request->email);
+        $codes = fn () => DB::table('password_reset_codes')->where('email', $user?->email);
+
+        // A new code resets the per-code attempts, so this per-user cap is what bounds guessing.
+        $withinCap = $user
+            && RateLimiter::hit('password-reset-user:'.$user->id, self::RESET_CODE_MINUTES * 60) <= self::RESET_CODE_MAX_ATTEMPTS;
+
+        // Spend the attempt before checking, atomically, so parallel guesses cannot pass the limit.
+        $spent = $withinCap && $codes()
+            ->where('attempts', '<', self::RESET_CODE_MAX_ATTEMPTS)
+            ->where('expires_at', '>', now())
+            ->increment('attempts');
+
+        // delete() === 0 means a parallel request already used this code.
+        if (! $spent || ! Hash::check($request->code, $codes()->value('code_hash')) || $codes()->delete() === 0) {
+            throw ValidationException::withMessages([
+                'code' => ['Kode verifikasi salah atau sudah kedaluwarsa. Minta kode baru.'],
+            ]);
+        }
+
+        $user->forceFill(['password' => $request->password])->setRememberToken(Str::random(60));
+        $user->save();
+        $user->tokens()->delete();
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password berhasil diubah. Silakan login dengan password baru.',
+        ]);
+    }
+
+    /** Case-insensitive on every DB driver (SQLite compares case-sensitively by default). */
+    private function findUserByEmail(string $email): ?User
+    {
+        return User::whereRaw('lower(email) = ?', [Str::lower($email)])->first();
     }
 }

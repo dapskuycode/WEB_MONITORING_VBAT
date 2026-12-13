@@ -39,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('lms-reading', fn ($r) => Limit::perMinute(60)->by('lms-reading:'.$r->user()->id));
         RateLimiter::for('lms-assignment-save', fn ($r) => Limit::perMinute(60)->by('lms-assignment-save:'.$r->user()->id.':'.$r->route('id')));
         RateLimiter::for('lms-assignment-submit', fn ($r) => Limit::perMinute(15)->by('lms-assignment-submit:'.$r->user()->id.':'.$r->route('id')));
+        // BUG-041: per IP here; the per-user limits sit in AuthApiController, keyed on the stored user
+        // after lookup, because the DB collation can match email variants a raw input key would not.
+        RateLimiter::for('password-forgot', fn ($r) => Limit::perMinute(10)->by('ip:'.$r->ip()));
+        RateLimiter::for('password-reset', fn ($r) => Limit::perMinute(10)->by('ip:'.$r->ip()));
         $this->configureDefaults();
         $this->configureGates();
     }

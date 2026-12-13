@@ -49,6 +49,8 @@ Route::prefix('v1')->group(function () {
     // Auth (Phase 6 — TASK-BE-06)
     Route::post('/auth/register', [AuthApiController::class, 'register'])->middleware('throttle:30,1,register'); // own prefix: unnamed throttles share one per-IP counter (BUG-044)
     Route::post('/auth/login', [AuthApiController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/auth/forgot-password', [AuthApiController::class, 'forgotPassword'])->middleware('throttle:password-forgot');
+    Route::post('/auth/reset-password', [AuthApiController::class, 'resetPassword'])->middleware('throttle:password-reset');
 
     // OAuth Social Login (Phase G — AUTH-BE-01)
     Route::post('/auth/oauth/callback', [OAuthController::class, 'callback']);

@@ -436,6 +436,39 @@ Public, throttled at 30 requests/minute per IP (`429` when exceeded). `404` when
 
 > Invalid credentials → `422` with `errors.email`. Missing/expired token → `401`.
 
+#### Forgot / reset password (BUG-041)
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST   | `/api/v1/auth/forgot-password` | Email a one-time 6-digit code | public |
+| POST   | `/api/v1/auth/reset-password` | Set a new password with the code | public |
+
+**Forgot request:** `{ "email": "user@example.com" }`
+
+**Forgot response** (always the same, whether or not the email is registered):
+```json
+{ "success": true, "message": "Jika email terdaftar, kode verifikasi telah dikirim ke email tersebut." }
+```
+
+**Reset request:**
+```json
+{ "email": "user@example.com", "code": "123456", "password": "new-secret", "password_confirmation": "new-secret" }
+```
+
+**Reset response:** `200` `{ "success": true, "message": "Password berhasil diubah. Silakan login dengan password baru." }`
+
+Rules:
+- The code is valid for 15 minutes and works once. Only its hash is stored (`password_reset_codes` table).
+- A new forgot request replaces the previous code.
+- Each reset check spends one attempt. After 5 wrong attempts the code is dead; request a new one.
+- At most 5 reset checks per user per 15 minutes, counted across re-requested codes (a new code does not give new guesses inside the window). Past the cap the answer is the same `422 errors.code`.
+- Wrong, expired, used or unknown-email code → `422` with `errors.code`. Bad `code` format or a weak/unconfirmed password → `422` with `errors.code` / `errors.password` (this does not spend an attempt).
+- `password` follows `Password::defaults()` (production: min 12, mixed case, numbers, symbols, not in a known breach).
+- On success every Sanctum token of the user is revoked, the remember token is rotated and the user's web sessions (`sessions` table) are deleted; the app must log in again.
+- Email lookup is case-insensitive.
+- Throttle: forgot and reset 10/min per IP each → `429`. Forgot also sends at most 3 codes per user per 15 minutes; extra requests still get the same `200` but no mail.
+- Server requirement: mail must be configured (`MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`). With `MAIL_MAILER=log` the code only goes to the log. The mail is a queued notification, so a queue worker must run (`php artisan queue:work`) unless `QUEUE_CONNECTION=sync`.
+
 ### 3.1 Demographics
 
 | Method | Endpoint | Description | Status |
@@ -801,6 +834,7 @@ Enforced inside `PUT /api/v1/admin/campaigns/{id}` and campaign activation flow.
 | v2.0    | 2026-09-24 | **Gap Closing: C1 Co-Branding, M1 Storefront, m1 Hero Slider Max 6, M2 Push Broadcast, M3 SoV Algorithm, m2 Tier Badge** | 4 new endpoints (73 total), 3 new migrations, SoV-weighted placement selection, Diamond co-branding upload, sponsor storefront with paginated products, admin push broadcast creation, tier badge metadata in sponsor responses |
 | v2.1    | 2026-12-13 | `GET /api/v1/products`, `GET /api/v1/products/{id}` | Added `event_id`, `event_price`, `event_starts_at`, `event_ends_at` (active discount event price, BUG-013) |
 | v2.2    | 2026-12-13 | `GET /api/v1/membership/verify/{n}`, `POST /api/v1/auth/register` | Throttled at 30/min per IP; verify masks `user_name` (BUG-044) |
+| v2.3    | 2026-12-13 | `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password` | Password reset with a 6-digit emailed code (BUG-041) |
 
 ---
 
