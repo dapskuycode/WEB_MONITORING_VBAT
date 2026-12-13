@@ -52,8 +52,11 @@ class LmsProgressService
             $upload = $uploads->get($material->pdf_upload_id);
             $pdfReady = $material->material_type === 'pdf_document' && $upload?->status === 'ready';
             $pdf = $pdfReady ? $reading->get($material->id.':'.$upload->sha256) : null;
-            $states[$material->id] = ['row' => $row, 'upload' => $upload, 'pdfReady' => $pdfReady, 'pdf' => $pdf,
-                'source_hash' => $row->content_hash ?? ($pdfReady ? $upload->sha256 : null), 'done' => $row?->completed_at !== null || $pdf?->completed_at !== null];
+            $manualHash = in_array($material->material_type, LmsMaterialCompletionService::TYPES, true) ? LmsMaterialCompletionService::sourceHash($material) : null;
+            $manual = $manualHash ? $reading->get($material->id.':'.$manualHash) : null;
+            $states[$material->id] = ['row' => $row, 'upload' => $upload, 'pdfReady' => $pdfReady, 'pdf' => $pdf, 'manualHash' => $manualHash, 'manual' => $manual,
+                'source_hash' => $row->content_hash ?? ($pdfReady ? $upload->sha256 : $manualHash),
+                'done' => $row?->completed_at !== null || $pdf?->completed_at !== null || $manual?->completed_at !== null];
         }
         $quizSlots = [];
         $quizzes = [];
@@ -76,12 +79,14 @@ class LmsProgressService
             $pdf = $state['pdf'];
             $sourceHash = $state['source_hash'];
             $done = $state['done'];
-            $snapshot = ['available' => $material->material_type === 'youtube_video' || $pdfReady,
-                'percent' => $row ? round($row->covered_ms / $row->duration_ms * 100, 2) : ($pdf ? round($pdf->max_page / $upload->page_count * 100, 2) : 0),
+            $manual = $state['manual'];
+            $sourceAvailable = $material->material_type === 'youtube_video' || $pdfReady || $state['manualHash'] !== null;
+            $snapshot = ['available' => $sourceAvailable,
+                'percent' => $row ? round($row->covered_ms / $row->duration_ms * 100, 2) : ($pdf ? round($pdf->max_page / $upload->page_count * 100, 2) : ($manual?->completed_at ? 100 : 0)),
                 'completed' => $done, 'resume_position' => $row ? $row->resume_ms / 1000 : 0,
-                'resume_page' => $pdf?->last_page, 'reached_end' => $pdf?->reached_end_at !== null];
-            $units[$material->id] = ['unlocked' => $unlocked || $row !== null || $pdf !== null,
-                'source_available' => $material->material_type === 'youtube_video' || $pdfReady, 'progress' => $snapshot];
+                'resume_page' => $pdf?->last_page, 'reached_end' => ($pdf ?? $manual)?->reached_end_at !== null];
+            $units[$material->id] = ['unlocked' => $unlocked || $row !== null || $pdf !== null || $manual !== null,
+                'source_available' => $sourceAvailable, 'progress' => $snapshot];
             if ($material->is_required) {
                 $required++;
                 $completed += $done ? 1 : 0;

@@ -453,6 +453,42 @@ Serves file from storage with explicit CORS headers.
 
 **Filters**: `lesson_id`, `material_type`, `status`, `is_required`, `search`, `sort_by`, `sort_direction`.
 
+#### 3.4.1 LMS text & external-link completion (BUG-003)
+
+Applies only to materials with `material_type` `text_content` or `external_link`. Auth: `auth:sanctum`, rate limit `throttle:lms-reading` (60/min/user). Identity comes from the token only.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET    | `/api/v1/lms/materials/{id}/content` | Material body + current `source_hash` + student progress |
+| POST   | `/api/v1/lms/materials/{id}/complete` | Record a completion step (idempotent) |
+
+`GET .../content` response `data`:
+```json
+{ "id": 12, "material_type": "text_content", "title": "Bacaan", "source_hash": "<sha256 hex>",
+  "progress": { "reached_end": false, "completed": false },
+  "content_text": "Isi materi…", "external_url": null }
+```
+`content_text` is set only for `text_content`, `external_url` only for `external_link`; the other is `null`.
+
+`POST .../complete` body: `{ "step": "reached_end" | "confirm", "source_hash": "<source_hash from GET content>" }`
+- `reached_end`: text scrolled to the end, or link opened.
+- `confirm`: student taps "Tandai selesai" (requires `reached_end` first).
+- Response `data`: same as GET content without `content_text`/`external_url`.
+
+`source_hash = sha256(material_type + "|" + (content_text | external_url))`. When an admin changes the text or URL the hash changes and the student must complete the material again.
+
+Errors:
+| Status | When | `message` |
+|--------|------|-----------|
+| 422 | material type is not text/link | `Materi ini tidak memakai penanda selesai manual.` |
+| 422 | invalid `step` / missing `source_hash` | validation errors |
+| 403 | no course access (entitlement) or material/module unpublished | — |
+| 403 | earlier required activity not finished | `Selesaikan aktivitas wajib sebelumnya terlebih dahulu.` |
+| 409 | `source_hash` differs from current content | `Materi sudah diperbarui, muat ulang.` |
+| 422 | `confirm` before `reached_end` | `Baca sampai akhir atau buka tautan sebelum menandai selesai.` |
+
+Once `completed` is true, `GET /api/v1/lms/courses/{id}` reports the activity `progress.completed = true`, the course progress counts it, and an `after_material` quiz attached to it becomes `can_open`.
+
 ### 3.5 Placements (Phase 3)
 
 | Method | Endpoint | Description | Auth |
