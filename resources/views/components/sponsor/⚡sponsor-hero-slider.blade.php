@@ -135,7 +135,7 @@ new class extends Component
         $thumbnailPath = null;
         if ($this->thumbnailFile) {
             $thumbnailPath = $this->thumbnailFile->store('campaigns/thumbs', 'public');
-        } elseif ($this->media_type === 'video') {
+        } elseif ($this->media_type === 'video' && $this->mediaFile) {
             $thumbnailPath = \App\Services\VideoThumbnailService::generateThumbnail($mediaPath);
         }
 

@@ -73,6 +73,36 @@ class CampaignReReviewTest extends TestCase
         $this->assertSame(0, AdminNotification::where('type', 'campaign.resubmitted')->count());
     }
 
+    /** BUG-028 */
+    public function test_editing_only_dates_of_video_campaign_keeps_custom_thumbnail(): void
+    {
+        // VideoThumbnailService reads storage_path() directly, so a real video is needed to reach the overwrite.
+        $media = 'campaigns/hero/bug028-'.uniqid().'.mp4';
+        $full = storage_path('app/public/'.$media);
+        @mkdir(dirname($full), 0777, true);
+        @exec('ffmpeg -y -f lavfi -i color=c=black:s=16x16:d=2 -pix_fmt yuv420p '.escapeshellarg($full).' 2>&1', $out, $ret);
+        if ($ret !== 0 || ! is_file($full)) {
+            $this->markTestSkipped('ffmpeg tidak tersedia untuk membuat video uji.');
+        }
+
+        try {
+            $this->campaign->update([
+                'media_type' => 'video',
+                'media_path' => $media,
+                'thumbnail_path' => 'campaigns/thumbs/kustom.jpg',
+            ]);
+
+            $this->edit()->set('end_date', now()->addMonths(2)->format('Y-m-d'))->call('submit')->assertHasNoErrors();
+
+            $fresh = $this->campaign->fresh();
+            $this->assertSame('campaigns/thumbs/kustom.jpg', $fresh->thumbnail_path);
+            $this->assertSame('approved', $fresh->status);
+        } finally {
+            @unlink($full);
+            @unlink(preg_replace('/\.mp4$/', '_thumb.jpg', $full));
+        }
+    }
+
     public function test_pending_campaign_disappears_from_public_banners(): void
     {
         $this->getJson('/api/v1/banners/hero')->assertOk()->assertJsonFragment(['id' => $this->campaign->id]);
