@@ -215,6 +215,31 @@ class SponsorProductApiTest extends TestCase
     }
 
     #[Test]
+    public function test_update_price_only_must_stay_above_stored_discount(): void
+    {
+        $product = $this->ownedProduct();
+        $product->update(['discount_price' => 80000]);
+
+        $this->putJson("/api/v1/products/{$product->id}", ['price' => 50000])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['price']);
+        $this->assertEquals(100000, $product->fresh()->price);
+
+        $this->putJson("/api/v1/products/{$product->id}", ['price' => 90000])->assertOk();
+        $this->assertEquals(90000, $product->fresh()->price);
+    }
+
+    #[Test]
+    public function test_update_price_with_discount_cleared_is_allowed(): void
+    {
+        $product = $this->ownedProduct();
+        $product->update(['discount_price' => 80000]);
+
+        $this->putJson("/api/v1/products/{$product->id}", ['price' => 50000, 'discount_price' => null])->assertOk();
+        $this->assertNull($product->fresh()->discount_price);
+    }
+
+    #[Test]
     public function test_create_product_validates_required_fields(): void
     {
         $this->actingAs($this->adminUser());

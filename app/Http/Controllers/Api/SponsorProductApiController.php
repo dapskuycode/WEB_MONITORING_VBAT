@@ -201,7 +201,12 @@ class SponsorProductApiController extends Controller
             'name' => ['sometimes', 'string', 'max:255'],
             'slug' => ['sometimes', 'string', 'max:255', 'unique:sponsor_products,slug,' . $id],
             'description' => ['nullable', 'string'],
-            'price' => ['sometimes', 'numeric', 'min:0'],
+            // A price-only update must stay above the stored discount; a sent discount is checked by its own rule (BUG-012).
+            'price' => ['sometimes', 'numeric', 'min:0', function (string $attribute, mixed $value, \Closure $fail) use ($request, $product) {
+                if (! $request->exists('discount_price') && $product->discount_price !== null && is_numeric($value) && $value <= $product->discount_price) {
+                    $fail('Harga normal harus lebih besar dari harga diskon yang tersimpan.');
+                }
+            }],
             // Compare with the effective price: the new one if sent, otherwise the stored one (BUG-019).
             'discount_price' => ['nullable', 'numeric', 'min:0', function (string $attribute, mixed $value, \Closure $fail) use ($request, $product) {
                 $price = $request->input('price', $product->price);
