@@ -344,6 +344,28 @@ php artisan config:cache
 - [ ] CSRF protection enabled for web routes
 - [ ] Signed URLs for media with expiry
 - [ ] Midtrans webhook signature validation active
+- [ ] `/storage` headers configured (see below)
+
+### Header /storage
+
+The `public` disk holds files uploaded by sponsors. Stop Nginx from serving active content (HTML/SVG/XML/JS) from it on the app domain (BUG-008, BUG-018). Add this to the site's `server` block:
+
+```nginx
+location /storage/ {
+    add_header X-Content-Type-Options nosniff;
+    add_header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox";
+    location ~* \.(html?|svg|xml|js)$ { return 404; }
+}
+```
+
+Then `sudo nginx -t && sudo systemctl reload nginx`.
+
+Clean up campaign media uploaded before the fix. Only JPEG/PNG/WEBP/MP4/WEBM files are kept, so legacy GIF or MOV files are listed too. Run the dry-run first and review the list. `--delete` removes the files permanently and sets the linked campaigns to `rejected`:
+
+```bash
+php artisan campaigns:purge-unsafe-media            # dry-run: list path, MIME, campaign ID
+php artisan campaigns:purge-unsafe-media --delete   # back up storage/app/public/campaigns first
+```
 
 ---
 

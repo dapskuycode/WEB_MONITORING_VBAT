@@ -5,6 +5,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Campaign;
 use App\Models\Sponsor;
+use App\Support\CampaignMediaRules;
 use App\Support\CurrentSponsor;
 use Illuminate\Support\Facades\Auth;
 
@@ -116,15 +117,11 @@ new class extends Component
             'end_date' => 'required|date|after_or_equal:start_date',
         ];
 
-        if (!$this->editingId) {
-            $rules['mediaFile'] = 'required|file|max:20480';
-        } else {
-            $rules['mediaFile'] = 'nullable|file|max:20480';
-        }
-
-        $rules['thumbnailFile'] = 'nullable|image|max:5120';
+        $rules['mediaFile'] = CampaignMediaRules::media(! $this->editingId);
+        $rules['thumbnailFile'] = CampaignMediaRules::thumbnail();
 
         $this->validate($rules, [
+            ...CampaignMediaRules::MESSAGES,
             'mediaFile.required' => 'Wajib memilih file visual Card Slider (gambar atau video)!',
             'mediaFile.max' => 'Ukuran file visual maksimal 20 MB!',
             'thumbnailFile.max' => 'Ukuran thumbnail maksimal 5 MB!',
@@ -133,12 +130,7 @@ new class extends Component
         $mediaPath = null;
         if ($this->mediaFile) {
             $mediaPath = $this->mediaFile->store('campaigns/card', 'public');
-            $ext = strtolower($this->mediaFile->getClientOriginalExtension());
-            if (in_array($ext, ['mp4', 'webm', 'mov', 'm4v', 'avi']) || $this->media_type === 'video') {
-                $this->media_type = 'video';
-            } else {
-                $this->media_type = 'image';
-            }
+            $this->media_type = CampaignMediaRules::isVideo($this->mediaFile) ? 'video' : 'image';
         }
 
         $thumbnailPath = null;

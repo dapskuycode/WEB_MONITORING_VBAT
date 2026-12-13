@@ -8,6 +8,7 @@ use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\PlacementConfig;
 use App\Models\FeedConfig;
+use App\Support\CampaignMediaRules;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -102,6 +103,7 @@ class FeedManager extends Component
             'campaignSponsorId' => 'required|exists:sponsors,id',
             'campaignPlacementType' => 'required|in:hero,card,horizontal,popup',
             'campaignTargetUrl' => 'nullable|url',
+            'campaignMediaFile' => CampaignMediaRules::media(false),
         ]);
 
         $data = [

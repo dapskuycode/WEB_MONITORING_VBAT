@@ -5,6 +5,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Campaign;
 use App\Models\Sponsor;
+use App\Support\CampaignMediaRules;
 use App\Support\CurrentSponsor;
 use Illuminate\Support\Facades\Auth;
 
@@ -73,8 +74,9 @@ new class extends Component
             'placement_type' => 'required|in:hero_slider,shop_horizontal',
             'target_url' => 'required|url',
             'description' => 'required|string',
-            'mediaFile' => 'required|file|max:20480',
+            'mediaFile' => CampaignMediaRules::media(true),
         ], [
+            ...CampaignMediaRules::MESSAGES,
             'mediaFile.required' => 'Wajib memilih file banner visual (gambar atau video)!',
             'mediaFile.max' => 'Ukuran file media melebihi batas maksimal 20 MB!',
         ]);
@@ -82,12 +84,7 @@ new class extends Component
         $mediaPath = 'assets/images/banner_promo_diskon.png'; // Fallback mockup asset
         if ($this->mediaFile) {
             $mediaPath = $this->mediaFile->store('campaigns', 'public');
-            $ext = strtolower($this->mediaFile->getClientOriginalExtension());
-            if (in_array($ext, ['mp4', 'webm', 'mov', 'm4v', 'avi']) || $this->media_type === 'video') {
-                $this->media_type = 'video';
-            } else {
-                $this->media_type = 'image';
-            }
+            $this->media_type = CampaignMediaRules::isVideo($this->mediaFile) ? 'video' : 'image';
         }
 
         Campaign::create([
