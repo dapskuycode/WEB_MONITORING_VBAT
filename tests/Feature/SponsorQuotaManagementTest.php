@@ -135,9 +135,11 @@ class SponsorQuotaManagementTest extends TestCase
         // Clear model cache - force fresh DB query
         SponsorTier::clearBootedModels();
         
-        $free = Sponsor::factory()->create(['tier' => 'free']);
-        $bronze = Sponsor::factory()->create(['tier' => 'bronze']);
-        $platinum = Sponsor::factory()->create(['tier' => 'platinum']);
+        // Pin tier_id too: the factory picks a random tier_id, and quota is resolved from it.
+        $tierId = fn (string $slug) => SponsorTier::where('slug', $slug)->firstOrFail()->id;
+        $free = Sponsor::factory()->create(['tier' => 'free', 'tier_id' => $tierId('free')]);
+        $bronze = Sponsor::factory()->create(['tier' => 'bronze', 'tier_id' => $tierId('bronze')]);
+        $platinum = Sponsor::factory()->create(['tier' => 'platinum', 'tier_id' => $tierId('platinum')]);
 
         // Force fresh load from DB
         $free->refresh();
