@@ -123,6 +123,19 @@ Response:
 | GET    | `/api/v1/shop/best-deals` | Best deal products | Existing |
 | GET    | `/api/v1/shop/events/active` | Active global discount event | Existing |
 
+#### 2.2.1 Active Event Price on `/api/v1/products` (BUG-013)
+
+Every product item returned by `GET /api/v1/products` (list) and `GET /api/v1/products/{id}` (detail) carries four extra fields:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `event_id` | integer \| null | ID of the newest active discount event containing the product |
+| `event_price` | number \| null | Product price during that event (percentage: `round(price * (1 - value/100))`; nominal: `max(0, price - value)`) |
+| `event_starts_at` | string \| null | Event start, ISO 8601 |
+| `event_ends_at` | string \| null | Event end, ISO 8601 |
+
+All four are `null` when no active event (`is_active`, started, not ended) contains the product. When several active events contain the product, the most recently created event wins. Per-product pivot overrides (`custom_discount_type/value`) are not applied.
+
 ### 2.3 Feed Endpoints (Phase 7 / REQ-SF-01)
 
 | Method | Endpoint | Description | Status |
@@ -723,6 +736,7 @@ Enforced inside `PUT /api/v1/admin/campaigns/{id}` and campaign activation flow.
 | v1.8    | 2026-09-24 | `/api/v1/feed/shop`, `/api/v1/feed/home` | Dynamic feed with cursor pagination, mixed content merge, banner insertion (REQ-SF-01) |
 | v1.9    | 2026-09-24 | `POST /api/v1/learning-materials/bulk-import`, auth hardening on core routes, marketplace URL validation | Bulk XLSX/CSV import, auth on POST/PUT/DELETE endpoints, ownership server-side, Shopee/Tokopedia domain validation, analytics export URL fix (Independent Review fixes) |
 | v2.0    | 2026-09-24 | **Gap Closing: C1 Co-Branding, M1 Storefront, m1 Hero Slider Max 6, M2 Push Broadcast, M3 SoV Algorithm, m2 Tier Badge** | 4 new endpoints (73 total), 3 new migrations, SoV-weighted placement selection, Diamond co-branding upload, sponsor storefront with paginated products, admin push broadcast creation, tier badge metadata in sponsor responses |
+| v2.1    | 2026-12-13 | `GET /api/v1/products`, `GET /api/v1/products/{id}` | Added `event_id`, `event_price`, `event_starts_at`, `event_ends_at` (active discount event price, BUG-013) |
 
 ---
 
