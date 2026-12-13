@@ -1,10 +1,12 @@
 <?php
 
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Campaign;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
+use App\Support\CurrentSponsor;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
@@ -12,6 +14,10 @@ new class extends Component
     use WithFileUploads;
 
     public $sponsor;
+
+    #[Url(as: 'sponsor_id')]
+    public $sponsorId = null;
+
     public $logo;
     public $showLogoModal = false;
     public $logoSuccessMessage = '';
@@ -29,22 +35,28 @@ new class extends Component
 
     public function mount()
     {
-        $user = Auth::user();
-        $this->sponsor = $user?->sponsor ?? Sponsor::first();
+        $this->sponsor = CurrentSponsor::resolve(Auth::user(), $this->sponsorId);
 
-        if ($this->sponsor) {
-            $this->description = $this->sponsor->description ?? '';
-            $this->website_url = $this->sponsor->website_url ?? '';
-            $this->marketplace_url = $this->sponsor->marketplace_url ?? '';
-        }
+        $this->description = $this->sponsor?->description ?? '';
+        $this->website_url = $this->sponsor?->website_url ?? '';
+        $this->marketplace_url = $this->sponsor?->marketplace_url ?? '';
+    }
+
+    /** BUG-007: resolve ulang di server pada setiap aksi tulis; 403 bila tidak ada sponsor yang sah. */
+    private function ownedSponsor(): Sponsor
+    {
+        return CurrentSponsor::resolve(Auth::user(), $this->sponsorId) ?? abort(403);
+    }
+
+    public function updatedSponsorId()
+    {
+        $this->mount();
     }
 
     /** WM-02: simpan profil sponsor (deskripsi, website, marketplace). */
     public function saveProfile()
     {
-        if (! $this->sponsor) {
-            return;
-        }
+        $this->sponsor = $this->ownedSponsor();
 
         $this->validate([
             'description' => 'nullable|string|max:1000',
@@ -91,6 +103,8 @@ new class extends Component
     /** WR-02: unggah gambar header halaman sponsor. */
     public function saveHeaderImage()
     {
+        $this->sponsor = $this->ownedSponsor();
+
         if (!$this->headerImage || !$this->isValidUploadedFile($this->headerImage)) {
             $this->headerImage = null;
             $this->addError('headerImage', 'Berkas gambar header tidak valid atau gagal terunggah ke server.');
@@ -104,10 +118,6 @@ new class extends Component
             'headerImage.mimes' => 'Format gambar header hanya JPG, PNG, atau WEBP.',
             'headerImage.max' => 'Ukuran gambar header maksimal 4MB.',
         ]);
-
-        if (! $this->sponsor) {
-            return;
-        }
 
         $path = $this->headerImage->store('sponsors/headers', 'public');
         $this->sponsor->update(['header_image_url' => $path]);
@@ -137,6 +147,8 @@ new class extends Component
 
     public function saveLogo()
     {
+        $this->sponsor = $this->ownedSponsor();
+
         if (!$this->logo || !$this->isValidUploadedFile($this->logo)) {
             $this->logo = null;
             $this->addError('logo', 'Berkas logo tidak valid atau gagal terunggah ke server.');
@@ -150,8 +162,6 @@ new class extends Component
             'logo.mimes' => 'Format file yang diperbolehkan hanya JPG, PNG, atau WEBP.',
             'logo.max' => 'Ukuran berkas logo maksimal 2MB.',
         ]);
-
-        if (!$this->sponsor) return;
 
         $path = $this->logo->store('sponsors/logos', 'public');
         $this->sponsor->update(['logo_path' => $path]);
@@ -264,6 +274,8 @@ new class extends Component
 ?>
 
 <div class="space-y-6 select-none">
+    @include('partials.sponsor-picker')
+
     {{-- Toast Notifikasi Sukses --}}
     @if ($logoSuccessMessage || $headerSuccessMessage)
         <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between shadow-xs">

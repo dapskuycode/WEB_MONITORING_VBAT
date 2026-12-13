@@ -156,6 +156,90 @@ class SponsorProductApiTest extends TestCase
     }
 
     #[Test]
+    public function test_user_without_sponsor_gets_403_on_store(): void
+    {
+        $first = $this->createSponsorWithTier();
+        $this->actingAs(User::factory()->create(['role' => 'sponsor']));
+
+        $response = $this->postJson('/api/v1/products', [
+            'sponsor_id' => $first->id,
+            'name' => 'Produk Nyasar',
+            'price' => 100000,
+            'shopee_url' => 'https://shopee.co.id/product/123',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseMissing('sponsor_products', ['name' => 'Produk Nyasar']);
+    }
+
+    private function ownedProduct(): SponsorProduct
+    {
+        $user = User::factory()->create(['role' => 'sponsor']);
+        $sponsor = Sponsor::factory()->create(['user_id' => $user->id, 'tier_id' => SponsorTier::where('slug', 'gold')->first()->id, 'tier' => 'gold']);
+        $this->actingAs($user);
+
+        return SponsorProduct::factory()->create(['sponsor_id' => $sponsor->id, 'price' => 100000, 'discount_price' => null]);
+    }
+
+    #[Test]
+    public function test_update_discount_only_compares_with_stored_price(): void
+    {
+        $product = $this->ownedProduct();
+
+        $this->putJson("/api/v1/products/{$product->id}", ['discount_price' => 50000])->assertOk();
+
+        $this->assertEquals(50000, $product->fresh()->discount_price);
+    }
+
+    #[Test]
+    public function test_update_discount_not_below_stored_price_rejected(): void
+    {
+        $product = $this->ownedProduct();
+
+        $this->putJson("/api/v1/products/{$product->id}", ['discount_price' => 120000])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['discount_price']);
+
+        $this->assertNull($product->fresh()->discount_price);
+    }
+
+    #[Test]
+    public function test_update_discount_compares_with_new_price_when_sent(): void
+    {
+        $product = $this->ownedProduct();
+
+        $this->putJson("/api/v1/products/{$product->id}", ['price' => 200000, 'discount_price' => 150000])->assertOk();
+        $this->putJson("/api/v1/products/{$product->id}", ['price' => 40000, 'discount_price' => 50000])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['discount_price']);
+    }
+
+    #[Test]
+    public function test_update_price_only_must_stay_above_stored_discount(): void
+    {
+        $product = $this->ownedProduct();
+        $product->update(['discount_price' => 80000]);
+
+        $this->putJson("/api/v1/products/{$product->id}", ['price' => 50000])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['price']);
+        $this->assertEquals(100000, $product->fresh()->price);
+
+        $this->putJson("/api/v1/products/{$product->id}", ['price' => 90000])->assertOk();
+        $this->assertEquals(90000, $product->fresh()->price);
+    }
+
+    #[Test]
+    public function test_update_price_with_discount_cleared_is_allowed(): void
+    {
+        $product = $this->ownedProduct();
+        $product->update(['discount_price' => 80000]);
+
+        $this->putJson("/api/v1/products/{$product->id}", ['price' => 50000, 'discount_price' => null])->assertOk();
+        $this->assertNull($product->fresh()->discount_price);
+    }
+
+    #[Test]
     public function test_create_product_validates_required_fields(): void
     {
         $this->actingAs($this->adminUser());

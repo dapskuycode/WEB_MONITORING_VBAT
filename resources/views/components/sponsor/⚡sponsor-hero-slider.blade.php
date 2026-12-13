@@ -1,9 +1,12 @@
 <?php
 
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Campaign;
 use App\Models\Sponsor;
+use App\Support\CampaignMediaRules;
+use App\Support\CurrentSponsor;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
@@ -12,6 +15,10 @@ new class extends Component
 
     public $campaigns;
     public $sponsor;
+
+    #[Url(as: 'sponsor_id')]
+    public $sponsorId = null;
+
     public $showModal = false;
     public $showPreviewModal = false;
 
@@ -35,14 +42,20 @@ new class extends Component
         $this->loadData();
     }
 
+    /** BUG-007: resolve ulang di server pada setiap aksi tulis; 403 bila tidak ada sponsor yang sah. */
+    private function ownedSponsor(): Sponsor
+    {
+        return CurrentSponsor::resolve(Auth::user(), $this->sponsorId) ?? abort(403);
+    }
+
+    public function updatedSponsorId()
+    {
+        $this->loadData();
+    }
+
     public function loadData()
     {
-        $user = Auth::user();
-        if ($user && $user->isSuperAdmin()) {
-            $this->sponsor = Sponsor::where('slug', 'quantum')->orWhere('name', 'Quantum')->first() ?? $user->sponsor ?? Sponsor::first();
-        } else {
-            $this->sponsor = $user?->sponsor ?? Sponsor::first();
-        }
+        $this->sponsor = CurrentSponsor::resolve(Auth::user(), $this->sponsorId);
 
         if ($this->sponsor) {
             $this->campaigns = Campaign::where('sponsor_id', $this->sponsor->id)
@@ -65,7 +78,7 @@ new class extends Component
 
     public function editCampaign($id)
     {
-        if (!$this->sponsor) return;
+        $this->sponsor = $this->ownedSponsor();
 
         $c = Campaign::where('sponsor_id', $this->sponsor->id)->findOrFail($id);
         $this->editingId = $c->id;
@@ -83,7 +96,7 @@ new class extends Component
 
     public function deleteCampaign($id)
     {
-        if (!$this->sponsor) return;
+        $this->sponsor = $this->ownedSponsor();
 
         $c = Campaign::where('sponsor_id', $this->sponsor->id)->findOrFail($id);
         $c->delete();
@@ -93,6 +106,8 @@ new class extends Component
 
     public function submit()
     {
+        $this->sponsor = $this->ownedSponsor();
+
         $rules = [
             'title' => 'required|string|max:255',
             'target_url' => 'required|url',
@@ -101,15 +116,11 @@ new class extends Component
             'end_date' => 'required|date|after_or_equal:start_date',
         ];
 
-        if (!$this->editingId) {
-            $rules['mediaFile'] = 'required|file|max:20480';
-        } else {
-            $rules['mediaFile'] = 'nullable|file|max:20480';
-        }
-
-        $rules['thumbnailFile'] = 'nullable|image|max:5120';
+        $rules['mediaFile'] = CampaignMediaRules::media(! $this->editingId);
+        $rules['thumbnailFile'] = CampaignMediaRules::thumbnail();
 
         $this->validate($rules, [
+            ...CampaignMediaRules::MESSAGES,
             'mediaFile.required' => 'Wajib memilih file visual banner (gambar atau video)!',
             'mediaFile.max' => 'Ukuran file visual maksimal 20 MB!',
             'thumbnailFile.max' => 'Ukuran thumbnail maksimal 5 MB!',
@@ -118,18 +129,13 @@ new class extends Component
         $mediaPath = $this->existing_media ?: 'assets/images/banner_promo_diskon.png';
         if ($this->mediaFile) {
             $mediaPath = $this->mediaFile->store('campaigns/hero', 'public');
-            $ext = strtolower($this->mediaFile->getClientOriginalExtension());
-            if (in_array($ext, ['mp4', 'webm', 'mov', 'm4v', 'avi']) || $this->media_type === 'video') {
-                $this->media_type = 'video';
-            } else {
-                $this->media_type = 'image';
-            }
+            $this->media_type = CampaignMediaRules::isVideo($this->mediaFile) ? 'video' : 'image';
         }
 
         $thumbnailPath = null;
         if ($this->thumbnailFile) {
             $thumbnailPath = $this->thumbnailFile->store('campaigns/thumbs', 'public');
-        } elseif ($this->media_type === 'video') {
+        } elseif ($this->media_type === 'video' && $this->mediaFile) {
             $thumbnailPath = \App\Services\VideoThumbnailService::generateThumbnail($mediaPath);
         }
 
@@ -153,8 +159,22 @@ new class extends Component
 
         if ($this->editingId) {
             $camp = Campaign::where('sponsor_id', $this->sponsor->id)->findOrFail($this->editingId);
-            $camp->update($data);
-            $this->successMessage = 'Pengajuan banner Hero Slide berhasil diperbarui!';
+            $camp->fill($data);
+            $reset = $camp->markForReReviewIfContentChanged();
+            $camp->save();
+            if ($reset) {
+                app(\App\Services\AdminNotificationService::class)->notify(
+                    type: 'campaign.resubmitted',
+                    title: 'Campaign resubmitted for review',
+                    body: "Campaign #{$camp->id} ({$camp->title}) content changed and awaits re-approval.",
+                    actorType: 'sponsor',
+                    actorId: $camp->sponsor_id,
+                    targetType: 'campaign',
+                    targetId: $camp->id,
+                    deepLink: "/admin/campaigns/{$camp->id}",
+                );
+            }
+            $this->successMessage = $reset ? 'Perubahan dikirim ulang dan menunggu persetujuan admin.' : 'Pengajuan banner Hero Slide berhasil diperbarui!';
         } else {
             $data['status'] = 'pending';
             Campaign::create($data);
@@ -168,6 +188,8 @@ new class extends Component
 ?>
 
 <div class="space-y-6">
+    @include('partials.sponsor-picker')
+
     <!-- Alert Success / Info Toast -->
     @if($successMessage)
     <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between shadow-xs transition animate-fade-in dark:bg-emerald-950/40 dark:border-emerald-800/80 dark:text-emerald-300">

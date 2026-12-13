@@ -1,9 +1,12 @@
 <?php
 
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Campaign;
 use App\Models\Sponsor;
+use App\Support\CampaignMediaRules;
+use App\Support\CurrentSponsor;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
@@ -12,6 +15,10 @@ new class extends Component
 
     public $campaigns;
     public $sponsor;
+
+    #[Url(as: 'sponsor_id')]
+    public $sponsorId = null;
+
     public $showModal = false;
 
     public $title = '';
@@ -27,11 +34,21 @@ new class extends Component
         $this->loadData();
     }
 
+    /** BUG-007: resolve ulang di server pada setiap aksi tulis; 403 bila tidak ada sponsor yang sah. */
+    private function ownedSponsor(): Sponsor
+    {
+        return CurrentSponsor::resolve(Auth::user(), $this->sponsorId) ?? abort(403);
+    }
+
+    public function updatedSponsorId()
+    {
+        $this->loadData();
+    }
+
     public function loadData()
     {
-        $user = Auth::user();
-        // Temukan sponsor terkait user atau ambil sponsor pertama jika admin mencoba portal sponsor
-        $this->sponsor = $user?->sponsor ?? Sponsor::first();
+        // Super admin wajib memilih sponsor lewat sponsor_id; tidak ada fallback ke sponsor pertama.
+        $this->sponsor = CurrentSponsor::resolve(Auth::user(), $this->sponsorId);
 
         if ($this->sponsor) {
             $this->campaigns = Campaign::where('sponsor_id', $this->sponsor->id)->latest()->get();
@@ -50,13 +67,16 @@ new class extends Component
 
     public function submitCampaign()
     {
+        $this->sponsor = $this->ownedSponsor();
+
         $this->validate([
             'title' => 'required|string|max:255',
             'placement_type' => 'required|in:hero_slider,shop_horizontal',
             'target_url' => 'required|url',
             'description' => 'required|string',
-            'mediaFile' => 'required|file|max:20480',
+            'mediaFile' => CampaignMediaRules::media(true),
         ], [
+            ...CampaignMediaRules::MESSAGES,
             'mediaFile.required' => 'Wajib memilih file banner visual (gambar atau video)!',
             'mediaFile.max' => 'Ukuran file media melebihi batas maksimal 20 MB!',
         ]);
@@ -64,12 +84,7 @@ new class extends Component
         $mediaPath = 'assets/images/banner_promo_diskon.png'; // Fallback mockup asset
         if ($this->mediaFile) {
             $mediaPath = $this->mediaFile->store('campaigns', 'public');
-            $ext = strtolower($this->mediaFile->getClientOriginalExtension());
-            if (in_array($ext, ['mp4', 'webm', 'mov', 'm4v', 'avi']) || $this->media_type === 'video') {
-                $this->media_type = 'video';
-            } else {
-                $this->media_type = 'image';
-            }
+            $this->media_type = CampaignMediaRules::isVideo($this->mediaFile) ? 'video' : 'image';
         }
 
         Campaign::create([
@@ -95,6 +110,8 @@ new class extends Component
 ?>
 
 <div class="space-y-6">
+    @include('partials.sponsor-picker')
+
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-700 pb-5">
         <div>

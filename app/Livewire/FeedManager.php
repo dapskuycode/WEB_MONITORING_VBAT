@@ -8,6 +8,7 @@ use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\PlacementConfig;
 use App\Models\FeedConfig;
+use App\Support\CampaignMediaRules;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -27,8 +28,8 @@ class FeedManager extends Component
     public $campaignMediaType = 'image';
     public $campaignTargetUrl = '';
     public $campaignDescription = '';
-    public $campaignDailyLimit = null;
-    public $campaignWeight = 0;
+    public $campaignDailyLimit = 1000;
+    public $campaignWeight = 1;
     public $campaignStartDate = '';
     public $campaignEndDate = '';
     public $campaignStatus = 'draft';
@@ -102,6 +103,17 @@ class FeedManager extends Component
             'campaignSponsorId' => 'required|exists:sponsors,id',
             'campaignPlacementType' => 'required|in:hero,card,horizontal,popup',
             'campaignTargetUrl' => 'nullable|url',
+            'campaignMediaFile' => CampaignMediaRules::media(false),
+            'campaignDailyLimit' => 'required|integer|min:0',
+            'campaignWeight' => 'required|integer|min:1|max:100',
+        ], [
+            'campaignDailyLimit.required' => 'Limit harian wajib diisi (0 = tanpa batas).',
+            'campaignDailyLimit.integer' => 'Limit harian harus berupa bilangan bulat.',
+            'campaignDailyLimit.min' => 'Limit harian tidak boleh negatif (0 = tanpa batas).',
+            'campaignWeight.required' => 'Bobot wajib diisi.',
+            'campaignWeight.integer' => 'Bobot harus berupa bilangan bulat.',
+            'campaignWeight.min' => 'Bobot minimal 1.',
+            'campaignWeight.max' => 'Bobot maksimal 100.',
         ]);
 
         $data = [
@@ -167,8 +179,8 @@ class FeedManager extends Component
         $this->campaignMediaType = 'image';
         $this->campaignTargetUrl = '';
         $this->campaignDescription = '';
-        $this->campaignDailyLimit = null;
-        $this->campaignWeight = 0;
+        $this->campaignDailyLimit = 1000;
+        $this->campaignWeight = 1;
         $this->campaignStartDate = '';
         $this->campaignEndDate = '';
         $this->campaignStatus = 'draft';

@@ -60,6 +60,32 @@ class Campaign extends Model
         'rejection_reason',
     ];
 
+    /** BUG-009: fields shown to end users; changing any of them needs admin re-approval. */
+    public const CONTENT_FIELDS = ['title', 'media_path', 'media_type', 'thumbnail_path', 'target_url', 'description'];
+
+    /**
+     * BUG-009: call after fill() and before save() on sponsor edits. Sends an approved/active
+     * campaign back to pending when a content field changed. Admin edits must not call this.
+     */
+    public function markForReReviewIfContentChanged(): bool
+    {
+        if (! in_array($this->getOriginal('status'), ['approved', 'active'], true)) {
+            return false;
+        }
+
+        // Cast to string so a form's '' over a stored null is not counted as a change.
+        $changed = collect(self::CONTENT_FIELDS)->contains(
+            fn (string $field) => $this->isDirty($field) && (string) $this->getOriginal($field) !== (string) $this->getAttribute($field)
+        );
+
+        if ($changed) {
+            $this->status = 'pending';
+            $this->rejection_reason = null;
+        }
+
+        return $changed;
+    }
+
     protected $casts = [
         'daily_limit' => 'integer',
         'weight' => 'integer',
