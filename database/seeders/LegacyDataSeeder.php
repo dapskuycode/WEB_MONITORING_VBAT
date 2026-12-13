@@ -22,7 +22,8 @@ class LegacyDataSeeder extends Seeder
         }
 
         // 2. Create Default Users (Super Admin, Owner, Sponsor)
-        $superAdmin = User::updateOrCreate(
+        // firstOrCreate: re-running db:seed must never reset an existing account's password or name (BUG-033).
+        $superAdmin = User::firstOrCreate(
             ['email' => 'admin@vbatponsel.com'],
             [
                 'name' => 'Super Admin VBAT',
@@ -35,7 +36,7 @@ class LegacyDataSeeder extends Seeder
             ]
         );
 
-        $owner = User::updateOrCreate(
+        $owner = User::firstOrCreate(
             ['email' => 'owner@vbatponsel.com'],
             [
                 'name' => 'Owner VBAT',
@@ -59,7 +60,7 @@ class LegacyDataSeeder extends Seeder
 
         $sponsorUsers = [];
         foreach ($sponsorAccounts as $sa) {
-            $sponsorUsers[$sa['email']] = User::updateOrCreate(
+            $sponsorUsers[$sa['email']] = User::firstOrCreate(
                 ['email' => $sa['email']],
                 [
                     'name' => $sa['name'],
@@ -86,7 +87,7 @@ class LegacyDataSeeder extends Seeder
 
         foreach ($sampleDemographics as $s) {
             $city = \App\Models\City::find($s['city_id']);
-            $user = User::updateOrCreate(
+            $user = User::firstOrCreate(
                 ['email' => $s['email']],
                 [
                     'name' => $s['name'],
