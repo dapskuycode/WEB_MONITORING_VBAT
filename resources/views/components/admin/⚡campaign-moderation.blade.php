@@ -91,7 +91,11 @@ new class extends Component
                 'newLimit' => 'required|integer|min:0',
                 'newWeight' => 'required|integer|min:1|max:100',
             ], [
+                'newLimit.required' => 'Limit harian wajib diisi (0 = tanpa batas).',
+                'newLimit.integer' => 'Limit harian harus berupa bilangan bulat.',
                 'newLimit.min' => 'Limit harian tidak boleh negatif (0 = tanpa batas).',
+                'newWeight.required' => 'Bobot wajib diisi.',
+                'newWeight.integer' => 'Bobot harus berupa bilangan bulat.',
                 'newWeight.min' => 'Bobot minimal 1.',
                 'newWeight.max' => 'Bobot maksimal 100.',
             ]);
@@ -271,7 +275,7 @@ new class extends Component
                         @error('newLimit') <span class="text-[11px] text-rose-500 mt-1 block font-medium">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-[#212121] dark:text-[#F3F4F6] mb-1">Bobot Rotasi Iklan (1 - 10)</label>
+                        <label class="block text-xs font-bold text-[#212121] dark:text-[#F3F4F6] mb-1">Bobot Rotasi Iklan (1 - 100)</label>
                         <input type="number" wire:model="newWeight" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] text-[#212121] dark:text-[#F3F4F6] focus:outline-none focus:border-[#1a68f0]">
                         @error('newWeight') <span class="text-[11px] text-rose-500 mt-1 block font-medium">{{ $message }}</span> @enderror
                     </div>
