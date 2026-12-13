@@ -65,6 +65,16 @@ class CampaignReReviewTest extends TestCase
         $this->assertNull($fresh->rejection_reason);
     }
 
+    /** BUG-034: paused campaigns are shown as public fallback and can be resumed. */
+    public function test_editing_link_of_paused_campaign_resets_to_pending(): void
+    {
+        $this->campaign->update(['status' => 'paused']);
+
+        $this->edit()->set('target_url', 'https://lain.example')->call('submit')->assertHasNoErrors();
+
+        $this->assertSame('pending', $this->campaign->fresh()->status);
+    }
+
     public function test_editing_only_dates_keeps_approved(): void
     {
         $this->edit()->set('end_date', now()->addMonths(2)->format('Y-m-d'))->call('submit')->assertHasNoErrors();

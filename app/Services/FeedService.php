@@ -42,7 +42,8 @@ class FeedService
         }
         $nextCursor = $hasMore ? $this->encodeCursor($products->last()) : null;
 
-        $items = $products->map(fn ($p) => $this->formatProductItem($p));
+        $activeEvents = ProductPricingService::activeEvents();
+        $items = $products->map(fn ($p) => $this->formatProductItem($p, $activeEvents));
 
         // Insert banners
         $config = FeedConfig::active()->forFeed('shop')->first();
@@ -133,9 +134,10 @@ class FeedService
         $page = $merged->take($perPage);
 
         // Format items
-        $formattedItems = $page->map(function ($item) {
+        $activeEvents = ProductPricingService::activeEvents();
+        $formattedItems = $page->map(function ($item) use ($activeEvents) {
             if ($item->type === 'product') {
-                return $this->formatProductItem($item->model);
+                return $this->formatProductItem($item->model, $activeEvents);
             }
 
             return $this->formatMaterialItem($item->model);
@@ -233,8 +235,14 @@ class FeedService
     /**
      * @return array<string, mixed>
      */
-    private function formatProductItem(SponsorProduct $p): array
+    private function formatProductItem(SponsorProduct $p, Collection $activeEvents): array
     {
+        // Same pricing as /shop/products: an active event overrides the product discount (BUG-036).
+        $event = ProductPricingService::activeEventFor($p, $activeEvents);
+        $discountPrice = $event
+            ? ProductPricingService::eventPrice((float) $p->price, $event)['discount_price']
+            : (float) ($p->discount_price ?: $p->price);
+
         $image = $p->image_path;
         if ($image && ! str_starts_with($image, 'http') && ! str_starts_with($image, 'assets/')) {
             $image = url('storage/'.$image);
@@ -246,7 +254,7 @@ class FeedService
             'name' => $p->name,
             'description' => $p->description,
             'price' => (float) $p->price,
-            'discount_price' => (float) ($p->discount_price ?: $p->price),
+            'discount_price' => (float) $discountPrice,
             'image' => $image ?: 'assets/images/product_1.png',
             'shopee_url' => $p->shopee_url,
             'tokopedia_url' => $p->tokopedia_url,

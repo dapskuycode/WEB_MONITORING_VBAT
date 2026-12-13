@@ -12,7 +12,6 @@ use App\Services\MediaProxyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class LearningMaterialApiController extends Controller
@@ -206,12 +205,11 @@ class LearningMaterialApiController extends Controller
         abort_unless($material->status === 'draft', 409, 'Ubah materi ke Draft sebelum mengganti berkas.');
 
         $validated = $request->validate([
-            'thumbnail' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'thumbnail' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
         ]);
 
-        $file = $validated['thumbnail'];
-        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
-        $path = $file->storeAs('learning/thumbnails', $filename, 'public');
+        // store() names the file from its content; the client extension could be .html (BUG-032).
+        $path = $validated['thumbnail']->store('learning/thumbnails', 'public');
 
         try {
             app(LmsAuthoringService::class)->saveMaterial([...$material->getAttributes(), 'thumbnail_path' => $path, 'expected_revision' => $request->integer('expected_revision')], $material->id);
@@ -297,9 +295,10 @@ class LearningMaterialApiController extends Controller
     /**
      * Get analytics for a learning material.
      */
-    public function analytics(int $id): JsonResponse
+    public function analytics(Request $request, int $id): JsonResponse
     {
         $material = LearningMaterial::findOrFail($id);
+        abort_unless((bool) $request->user()?->canManageCourse($material->lesson?->course_id), 403); // BUG-037
 
         $totalViews = $material->views()->count();
         $completedCount = $material->views()->whereNotNull('completed_at')->count();

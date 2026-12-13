@@ -75,8 +75,8 @@ class SponsorTierAccountsSeeder extends Seeder
         ];
 
         foreach ($tiersConfig as $cfg) {
-            // 1. Buat / update User login
-            $user = User::updateOrCreate(
+            // 1. Buat User login bila belum ada; akun yang sudah ada tidak diubah (BUG-033: jangan reset password/nama)
+            $user = User::firstOrCreate(
                 ['email' => $cfg['user_email']],
                 [
                     'name' => $cfg['user_name'],

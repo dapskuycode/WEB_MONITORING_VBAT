@@ -31,4 +31,24 @@ class LegacyDataSeederTest extends TestCase
         $this->assertTrue(Hash::check('admin123', User::where('email', 'admin@vbatponsel.com')->value('password')));
         $this->assertTrue(Hash::check('owner123', User::where('email', 'owner@vbatponsel.com')->value('password')));
     }
+
+    /** BUG-033: re-running db:seed must not reset real accounts. */
+    public function test_rerun_keeps_changed_password_and_name_of_existing_users(): void
+    {
+        $this->seed(LegacyDataSeeder::class);
+        $this->seed(\Database\Seeders\SponsorTierSeeder::class);
+        $this->seed(\Database\Seeders\SponsorTierAccountsSeeder::class);
+
+        $emails = ['admin@vbatponsel.com', 'sponsor@braderparts.com', 'sponsor@diamond.com', 'andi@teknisi.id'];
+        User::whereIn('email', $emails)->get()->each->update(['password' => Hash::make('rahasia-baru'), 'name' => 'Nama Asli']);
+
+        $this->seed(LegacyDataSeeder::class);
+        $this->seed(\Database\Seeders\SponsorTierAccountsSeeder::class);
+
+        foreach ($emails as $email) {
+            $user = User::where('email', $email)->firstOrFail();
+            $this->assertTrue(Hash::check('rahasia-baru', $user->password), $email);
+            $this->assertSame('Nama Asli', $user->name, $email);
+        }
+    }
 }

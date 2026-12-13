@@ -64,12 +64,13 @@ class Campaign extends Model
     public const CONTENT_FIELDS = ['title', 'media_path', 'media_type', 'thumbnail_path', 'target_url', 'description'];
 
     /**
-     * BUG-009: call after fill() and before save() on sponsor edits. Sends an approved/active
+     * BUG-009: call after fill() and before save() on sponsor edits. Sends an approved/active/paused
      * campaign back to pending when a content field changed. Admin edits must not call this.
+     * Paused counts too: it is shown publicly as fallback and can be resumed (BUG-034).
      */
     public function markForReReviewIfContentChanged(): bool
     {
-        if (! in_array($this->getOriginal('status'), ['approved', 'active'], true)) {
+        if (! in_array($this->getOriginal('status'), ['approved', 'active', 'paused'], true)) {
             return false;
         }
 
