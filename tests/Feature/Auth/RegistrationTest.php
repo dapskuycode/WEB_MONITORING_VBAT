@@ -34,7 +34,8 @@ class RegistrationTest extends TestCase
         ]);
 
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('home.redirect', absolute: false));
+        $this->get(route('home.redirect'))->assertRedirect(route('student.app'));
 
         $this->assertAuthenticated();
     }

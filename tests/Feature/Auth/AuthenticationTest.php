@@ -20,7 +20,8 @@ class AuthenticationTest extends TestCase
 
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
-        $user = User::factory()->create();
+        // Factory default role is student, who now lands on student.app (BUG-005).
+        $user = User::factory()->create(['role' => 'super_admin']);
 
         $response = $this->post(route('login.store'), [
             'email' => $user->email,

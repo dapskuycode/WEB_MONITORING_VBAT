@@ -17,8 +17,6 @@ return [
 
     'guard' => 'web',
 
-    'home' => '/dashboard',
-
     /*
     |--------------------------------------------------------------------------
     | Fortify Password Broker
@@ -75,7 +73,8 @@ return [
     |
     */
 
-    'home' => '/dashboard',
+    // home.redirect routes each role to its landing page (students: student.app, BUG-005).
+    'home' => '/home',
 
     /*
     |--------------------------------------------------------------------------
