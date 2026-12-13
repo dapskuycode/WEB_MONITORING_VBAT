@@ -280,45 +280,36 @@ Route::prefix('v1')->group(function () {
     Route::post('/webhooks/midtrans', [WebhookController::class, 'midtrans']);
 
     // 6. Storage File Proxy with CORS (for Flutter Web CanvasKit & Mobile)
-    Route::get('/media-file', function (\Illuminate\Http\Request $request) {
-        $path = $request->query('path');
-        if (! $path) {
+    // Serves only images that resolve inside storage/app/public or public/ (BUG-025).
+    $servePublicImage = function ($path) {
+        if (! is_string($path) || $path === '' || str_contains($path, '..') || str_contains($path, '\\') || str_contains($path, "\0")) {
             abort(404);
         }
-        $fullPath = storage_path('app/public/'.$path);
-        if (! file_exists($fullPath)) {
-            $assetPath = public_path($path);
-            if (file_exists($assetPath)) {
-                $fullPath = $assetPath;
-            } else {
+
+        foreach ([storage_path('app/public'), public_path()] as $root) {
+            $root = realpath($root);
+            $fullPath = $root ? realpath($root.DIRECTORY_SEPARATOR.ltrim($path, '/')) : false;
+            if (! $fullPath || ! str_starts_with($fullPath, $root.DIRECTORY_SEPARATOR) || ! is_file($fullPath)) {
+                continue;
+            }
+
+            $mime = mime_content_type($fullPath);
+            if (! in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'], true)) {
                 abort(404);
             }
+
+            return response()->file($fullPath, [
+                'Access-Control-Allow-Origin' => '*',
+                'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+                'Content-Type' => $mime,
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
         }
-        $mime = mime_content_type($fullPath) ?: 'image/jpeg';
 
-        return response()->file($fullPath, [
-            'Access-Control-Allow-Origin' => '*',
-            'Access-Control-Allow-Methods' => 'GET, OPTIONS',
-            'Content-Type' => $mime,
-        ]);
-    });
+        abort(404);
+    };
 
-    Route::get('/storage/{path}', function ($path) {
-        $fullPath = storage_path('app/public/'.$path);
-        if (! file_exists($fullPath)) {
-            $assetPath = public_path($path);
-            if (file_exists($assetPath)) {
-                $fullPath = $assetPath;
-            } else {
-                abort(404);
-            }
-        }
-        $mime = mime_content_type($fullPath) ?: 'image/jpeg';
+    Route::get('/media-file', fn (\Illuminate\Http\Request $request) => $servePublicImage($request->query('path')));
 
-        return response()->file($fullPath, [
-            'Access-Control-Allow-Origin' => '*',
-            'Access-Control-Allow-Methods' => 'GET, OPTIONS',
-            'Content-Type' => $mime,
-        ]);
-    })->where('path', '.*');
+    Route::get('/storage/{path}', fn ($path) => $servePublicImage($path))->where('path', '.*');
 });
