@@ -381,6 +381,30 @@ GET /api/v1/storage/{path}
 
 Serves file from storage with explicit CORS headers.
 
+### 2.7 Membership Verification
+
+```
+GET /api/v1/membership/verify/{membershipNumber}
+```
+
+Public, throttled at 30 requests/minute per IP (`429` when exceeded). `404` when the number is unknown.
+`user_name` is masked: first word plus the initial of the last word (`"Andi Budi Tanuwijaya"` -> `"Andi T."`); a single-word name becomes its initial plus `***` (`"Andi"` -> `"A***"`).
+
+```json
+{
+  "success": true,
+  "data": {
+    "membership_number": "VBAT-202612-A1B2C3",
+    "user_name": "Andi T.",
+    "status": "active",
+    "is_active": true,
+    "issued_at": "2026-12-01T00:00:00.000000Z",
+    "expires_at": null,
+    "is_permanent": true
+  }
+}
+```
+
 ---
 
 ## 3. Auth-Required Endpoints
@@ -776,6 +800,7 @@ Enforced inside `PUT /api/v1/admin/campaigns/{id}` and campaign activation flow.
 | v1.9    | 2026-09-24 | `POST /api/v1/learning-materials/bulk-import`, auth hardening on core routes, marketplace URL validation | Bulk XLSX/CSV import, auth on POST/PUT/DELETE endpoints, ownership server-side, Shopee/Tokopedia domain validation, analytics export URL fix (Independent Review fixes) |
 | v2.0    | 2026-09-24 | **Gap Closing: C1 Co-Branding, M1 Storefront, m1 Hero Slider Max 6, M2 Push Broadcast, M3 SoV Algorithm, m2 Tier Badge** | 4 new endpoints (73 total), 3 new migrations, SoV-weighted placement selection, Diamond co-branding upload, sponsor storefront with paginated products, admin push broadcast creation, tier badge metadata in sponsor responses |
 | v2.1    | 2026-12-13 | `GET /api/v1/products`, `GET /api/v1/products/{id}` | Added `event_id`, `event_price`, `event_starts_at`, `event_ends_at` (active discount event price, BUG-013) |
+| v2.2    | 2026-12-13 | `GET /api/v1/membership/verify/{n}`, `POST /api/v1/auth/register` | Throttled at 30/min per IP; verify masks `user_name` (BUG-044) |
 
 ---
 

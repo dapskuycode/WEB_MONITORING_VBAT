@@ -47,7 +47,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/health', [HealthController::class, 'index']);
 
     // Auth (Phase 6 — TASK-BE-06)
-    Route::post('/auth/register', [AuthApiController::class, 'register']);
+    Route::post('/auth/register', [AuthApiController::class, 'register'])->middleware('throttle:30,1,register'); // own prefix: unnamed throttles share one per-IP counter (BUG-044)
     Route::post('/auth/login', [AuthApiController::class, 'login'])->middleware('throttle:10,1');
 
     // OAuth Social Login (Phase G — AUTH-BE-01)
@@ -141,7 +141,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Public membership verification
-    Route::get('/membership/verify/{membershipNumber}', [MembershipController::class, 'verify']);
+    Route::get('/membership/verify/{membershipNumber}', [MembershipController::class, 'verify'])->middleware('throttle:30,1,membership-verify');
 
     Route::get('/lms/credentials/verify/{token}', [LmsOutcomeController::class, 'verify'])->whereUuid('token');
 

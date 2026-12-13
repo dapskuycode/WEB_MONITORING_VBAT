@@ -52,7 +52,7 @@ class MembershipController extends Controller
             'success' => true,
             'data' => [
                 'membership_number' => $membership->membership_number,
-                'user_name' => $membership->user->name,
+                'user_name' => self::maskName($membership->user->name), // public endpoint: no full name (BUG-044)
                 'status' => $membership->status,
                 'is_active' => $membership->isActive(),
                 'issued_at' => $membership->issued_at->toISOString(),
@@ -69,5 +69,17 @@ class MembershipController extends Controller
             'error' => ['code' => 'PURCHASE_VERIFICATION_REQUIRED'],
             'message' => 'Aktivasi hanya tersedia melalui transaksi yang diverifikasi server.',
         ], 409);
+    }
+
+    /** "Andi Budi Tanuwijaya" -> "Andi T." (first word plus the initial of the last word); "Andi" -> "A***". */
+    private static function maskName(?string $name): string
+    {
+        $words = preg_split('/\s+/u', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
+
+        if (count($words) < 2) {
+            return $words ? mb_strtoupper(mb_substr($words[0], 0, 1)).'***' : '';
+        }
+
+        return $words[0].' '.mb_strtoupper(mb_substr(end($words), 0, 1)).'.';
     }
 }
