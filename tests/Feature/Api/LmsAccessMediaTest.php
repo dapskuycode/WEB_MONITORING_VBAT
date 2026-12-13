@@ -153,7 +153,10 @@ class LmsAccessMediaTest extends TestCase
         }
         Storage::disk('public')->put('pixel.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5r8AAAAASUVORK5CYII='));
         $this->get('/api/v1/storage/pixel.png')->assertOk();
-        symlink(Storage::disk('public')->path($material->pdf_path), Storage::disk('lms')->path('escape.pdf'));
+        // Windows without Developer Mode cannot create symlinks; traversal checks above still ran.
+        if (! @symlink(Storage::disk('public')->path($material->pdf_path), Storage::disk('lms')->path('escape.pdf'))) {
+            $this->markTestSkipped('symlink() not permitted on this OS; symlink escape is verified on Linux CI.');
+        }
         $student = User::factory()->create();
         $this->grant($student);
         $material->update(['pdf_path' => 'escape.pdf']);
