@@ -38,4 +38,4 @@ Regenerasi thumbnail hanya bila ada file media baru (`&& $this->mediaFile`/`$med
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan implementer Task 6; dikonfirmasi reviewer (hanya hero slider).
-- 2026-12-13 · fixed · 2aed022 (web) · tes: CampaignReReviewTest · merged ke main
+- 2026-12-13 · fixed · 6d952ef (web) · tes: CampaignReReviewTest · merged ke main

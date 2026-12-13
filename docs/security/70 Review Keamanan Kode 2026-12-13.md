@@ -11,9 +11,9 @@ tags: [audit, keamanan, review-kode]
 
 | Repo | Commit | Catatan |
 |---|---|---|
-| `dapskuycode/MOCKUP-VBAT` (aplikasi Flutter VBAT Ponsel) | `main` **00d3cd6** (13 Des 2026) | Ini kode aplikasi yang paling baru. Berisi perbaikan BUG-002, BUG-003, BUG-015. |
+| `dapskuycode/MOCKUP-VBAT` (aplikasi Flutter VBAT Ponsel) | `main` **8a78678** (13 Des 2026) | Ini kode aplikasi yang paling baru. Berisi perbaikan BUG-002, BUG-003, BUG-015. |
 | `mohamadsolkhannawawi/vbat-ponsel` | `main` 1e773d9 (**24 Jun 2026**) | Salinan lama, hanya 63 file Dart, tanpa `flutter_secure_storage`, pemutar YouTube, dsb. **Bukan** kode terbaru. Jangan dipakai untuk build. |
-| `dapskuycode/WEB_MONITORING_VBAT` (backend + web admin) | `main` **1be2ccf** (13 Des 2026) | Berisi perbaikan BUG-001 s/d BUG-037 (penomoran developer di commit). |
+| `dapskuycode/WEB_MONITORING_VBAT` (backend + web admin) | `main` **71cae6d** (13 Des 2026) | Berisi perbaikan BUG-001 s/d BUG-037 (penomoran developer di commit). |
 
 Metode: membaca kode dan riwayat commit. Tidak ada request ke staging atau server lain. Tes otomatis **tidak** dijalankan di sini (Flutter SDK tidak tersedia, dan `composer.lock` butuh PHP lebih baru dari 8.3).
 
@@ -49,20 +49,20 @@ Catatan kecil (tidak dibuat tiket): pesan `'Terjadi kesalahan: $e'` di `session_
 
 | BUG | Status | Bukti di kode terbaru |
 |---|---|---|
-| BUG-001 siswa ubah sponsor | **Diperbaiki (kode)** | `SponsorPolicy` (create/delete hanya super admin, update hanya pemilik), `Gate::authorize` di store/update/destroy/logo/co-branding; sponsor dilarang mengubah `tier_slug`, `weight`, `is_active`, dll. Commit 07bf07f, becb7f1, ditambah tes audit route tulis (c937764). |
-| BUG-002 crash OOM video | **Diperbaiki sebagian (kode), perlu uji HP** | `VideoPreviewPool` maksimal 1 controller, aktif hanya bila terlihat ≥60%, dispose saat keluar layar (3788437). Sisa risiko di BUG-042. |
-| BUG-003 materi wajib teks/link | **Diperbaiki (kode)** | Endpoint `GET /lms/materials/{id}/content` dan `POST .../complete` dengan `source_hash` (a934053), halaman `material_text_page.dart` dengan scroll sampai akhir dan buka link (a512f08). Aplikasi hanya membuka link `http/https`. |
+| BUG-001 siswa ubah sponsor | **Diperbaiki (kode)** | `SponsorPolicy` (create/delete hanya super admin, update hanya pemilik), `Gate::authorize` di store/update/destroy/logo/co-branding; sponsor dilarang mengubah `tier_slug`, `weight`, `is_active`, dll. Commit be8fc60, f92298f, ditambah tes audit route tulis (af901a4). |
+| BUG-002 crash OOM video | **Diperbaiki sebagian (kode), perlu uji HP** | `VideoPreviewPool` maksimal 1 controller, aktif hanya bila terlihat ≥60%, dispose saat keluar layar (7f440fc). Sisa risiko di BUG-042. |
+| BUG-003 materi wajib teks/link | **Diperbaiki (kode)** | Endpoint `GET /lms/materials/{id}/content` dan `POST .../complete` dengan `source_hash` (f029232), halaman `material_text_page.dart` dengan scroll sampai akhir dan buka link (6831738). Aplikasi hanya membuka link `http/https`. |
 | BUG-004 kuis studi kasus auto | **Diperbaiki (kode)** | `QuizDefinitionService.php:80` menolak mode `auto` bila ada `case_study`; penilaian studi kasus dipaksa manual. |
-| BUG-005 siswa 403 di web | **Diperbaiki (kode)** | Siswa diarahkan ke halaman app landing (c52f824, ba85ce0). Tidak saya uji di browser. |
-| BUG-006 membership tanpa login | **Diperbaiki (kode), staging belum** | Route butuh `auth:sanctum` dan controller selalu 409 (793637b). Staging perlu deploy, `APP_DEBUG=false`, dan pemulihan data user ID 9. |
-| BUG-007 sponsor tanpa data sponsor | **Diperbaiki (kode)** | `App\Support\CurrentSponsor` hanya memakai `$user->sponsor`; semua komponen portal sponsor `abort(403)` bila kosong dan memfilter `where('sponsor_id', ...)`. Tidak ada lagi `Sponsor::first()` (a7db332). API produk juga 403 bila user tak punya sponsor. |
-| BUG-008 .html sebagai media hero | **Diperbaiki (kode), file lama perlu dihapus** | `CampaignMediaRules` (mimes + mimetypes jpeg/png/webp/mp4/webm) di semua slider sponsor dan FeedManager; perintah `PurgeUnsafeCampaignMedia` untuk file lama (6722d95). Proxy media publik diberi `nosniff` + CSP sandbox. **Jalankan perintah purge di staging.** Lihat juga BUG-043. |
-| BUG-009 link banner approved | **Diperbaiki (kode)** | Perubahan konten mengembalikan status ke `pending` (d394393, bbdae9b untuk kampanye paused). |
-| BUG-010 email sponsor duplikat 500 | **Diperbaiki (kode)** | `unique:users,email` dan pembuatan akun atomik (df40b32). |
+| BUG-005 siswa 403 di web | **Diperbaiki (kode)** | Siswa diarahkan ke halaman app landing (915e9dd, 548ee30). Tidak saya uji di browser. |
+| BUG-006 membership tanpa login | **Diperbaiki (kode), staging belum** | Route butuh `auth:sanctum` dan controller selalu 409 (277a5c6). Staging perlu deploy, `APP_DEBUG=false`, dan pemulihan data user ID 9. |
+| BUG-007 sponsor tanpa data sponsor | **Diperbaiki (kode)** | `App\Support\CurrentSponsor` hanya memakai `$user->sponsor`; semua komponen portal sponsor `abort(403)` bila kosong dan memfilter `where('sponsor_id', ...)`. Tidak ada lagi `Sponsor::first()` (18c6539). API produk juga 403 bila user tak punya sponsor. |
+| BUG-008 .html sebagai media hero | **Diperbaiki (kode), file lama perlu dihapus** | `CampaignMediaRules` (mimes + mimetypes jpeg/png/webp/mp4/webm) di semua slider sponsor dan FeedManager; perintah `PurgeUnsafeCampaignMedia` untuk file lama (8e29fd2). Proxy media publik diberi `nosniff` + CSP sandbox. **Jalankan perintah purge di staging.** Lihat juga BUG-043. |
+| BUG-009 link banner approved | **Diperbaiki (kode)** | Perubahan konten mengembalikan status ke `pending` (3334c8b, 9be763b untuk kampanye paused). |
+| BUG-010 email sponsor duplikat 500 | **Diperbaiki (kode)** | `unique:users,email` dan pembuatan akun atomik (f750807). |
 | BUG-011 email invalid, password 1 karakter | **Diperbaiki (kode)** | `email` + `Password::defaults()` (min 8 di non-produksi, 12 + campuran di produksi). |
-| BUG-012 diskon > harga, angka negatif | **Diperbaiki (kode)** | `lt:price`, `gt:0`, daily limit ≥ 0, weight 1–100 di API, Livewire, dan moderasi (c5ca1d3, 3eb3589, 96673f3). Kecuali komponen lama di BUG-043. |
-| BUG-013 harga event di API | **Diperbaiki (kode)** | Harga event aktif dikirim di endpoint produk dan feed (0f655d4, 5aa13b1). |
-| BUG-014 seeder email sama | **Diperbaiki (kode)** | `LegacyDataSeeder.php:27` admin@, `:40` owner@ (e49e430). |
+| BUG-012 diskon > harga, angka negatif | **Diperbaiki (kode)** | `lt:price`, `gt:0`, daily limit ≥ 0, weight 1–100 di API, Livewire, dan moderasi (3072a32, 2f83370, 4893ef4). Kecuali komponen lama di BUG-043. |
+| BUG-013 harga event di API | **Diperbaiki (kode)** | Harga event aktif dikirim di endpoint produk dan feed (08210e9, 5411542). |
+| BUG-014 seeder email sama | **Diperbaiki (kode)** | `LegacyDataSeeder.php:27` admin@, `:40` owner@ (6dba8d9). |
 
 ## Langkah berikutnya yang disarankan
 

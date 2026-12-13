@@ -38,4 +38,4 @@ Deploy `progress-lms` ke staging (atau hotfix route di main), matikan `APP_DEBUG
 
 ## Riwayat status
 - 2026-12-09 · open · data user ID 9 tertimpa saat pengujian.
-- 2026-12-13 · fixed · 793637b, dab8ab0 (web) · tes: MembershipActivationTest · catatan: endpoint activate publik sudah ditutup, tetapi membership tetap dibuat oleh admin, bukan oleh webhook pembayaran · merged ke main
+- 2026-12-13 · fixed · 277a5c6, e0a688c (web) · tes: MembershipActivationTest · catatan: endpoint activate publik sudah ditutup, tetapi membership tetap dibuat oleh admin, bukan oleh webhook pembayaran · merged ke main

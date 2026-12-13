@@ -40,4 +40,4 @@ Hapus fallback `Sponsor::first()`. Ambil sponsor dari relasi user (`auth()->user
 ## Riwayat status
 - 2026-12-13 · open · dicatat dari laporan uji CRUD admin 13 Des.
 - 2026-12-13 · open · terkonfirmasi di progress-lms 1e36152: fallback `$user?->sponsor ?? Sponsor::first()` ada di 8 komponen Volt `resources/views/components/sponsor/⚡sponsor-{dashboard,products,campaigns,hero-slider,horizontal-slider,card-slider,popup-ad,notifications}.blade.php`. Dampak lebih luas dari produk: profil, logo, kampanye, dan notifikasi sponsor pertama juga bisa diubah. Super admin di portal sponsor juga otomatis memakai sponsor "Quantum". API `SponsorProductApiController` sudah benar (403 bila user tanpa sponsor).
-- 2026-12-13 · fixed · a7db332 (web) · tes: CurrentSponsorTest, SponsorPortalWithoutProfileTest, SponsorProductApiTest · merged ke main
+- 2026-12-13 · fixed · 18c6539 (web) · tes: CurrentSponsorTest, SponsorPortalWithoutProfileTest, SponsorProductApiTest · merged ke main

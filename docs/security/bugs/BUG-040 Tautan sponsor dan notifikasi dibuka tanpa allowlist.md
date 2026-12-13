@@ -5,7 +5,7 @@ severity: sedang
 status: open
 sumber: Review kode 13 Des 2026
 area: mobile, backend-api, admin-web
-lingkungan: MOCKUP-VBAT main 00d3cd6 (13 Des 2026), review kode; WEB_MONITORING_VBAT main 1be2ccf (13 Des 2026), review kode
+lingkungan: MOCKUP-VBAT main 8a78678 (13 Des 2026), review kode; WEB_MONITORING_VBAT main 71cae6d (13 Des 2026), review kode
 ditemukan: 2026-12-13
 pemilik: ""
 tags: [bug, keamanan, tautan, sponsor]

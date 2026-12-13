@@ -35,4 +35,4 @@ Validasi Form Request + indikator di UI siswa "Menunggu penilaian instruktur" un
 
 ## Riwayat status
 - 2026-12-09 · open
-- 2026-12-13 · fixed · 848bf8e (web) · tes: QuizGradingModeValidationTest · merged ke main
+- 2026-12-13 · fixed · 5d6a8ef (web) · tes: QuizGradingModeValidationTest · merged ke main

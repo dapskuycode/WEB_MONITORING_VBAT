@@ -38,4 +38,4 @@ Tambah `lt:price` untuk harga diskon, `min:0`/`min:1` untuk limit dan bobot, plu
 
 ## Riwayat status
 - 2026-12-13 · open · dicatat dari laporan uji CRUD admin 13 Des.
-- 2026-12-13 · fixed · c5ca1d3, 3eb3589, 96673f3, 8902987, 8292986 (web) · tes: PriceAndLimitValidationTest, SponsorProductApiTest · merged ke main
+- 2026-12-13 · fixed · 3072a32, 2f83370, 4893ef4, 3266be6, ebbe101 (web) · tes: PriceAndLimitValidationTest, SponsorProductApiTest · merged ke main

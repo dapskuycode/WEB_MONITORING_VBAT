@@ -5,7 +5,7 @@ severity: tinggi
 status: fixed
 sumber: Review akhir sebelum merge ke main, 13 Des 2026
 area: staging-infra
-lingkungan: fix/uat-bugs-2026-12 c937764, staging
+lingkungan: fix/uat-bugs-2026-12 af901a4, staging
 ditemukan: 2026-12-13
 pemilik: ""
 tags: [bug, keamanan, seeder, akun]
@@ -40,4 +40,4 @@ Ganti dengan `User::firstOrCreate` (password/nama hanya diisi saat create). Tes:
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review akhir sebelum merge ke main.
-- 2026-12-13 · fixed · diperbaiki di branch fix/final-wave, commit 1231299 (dengan tes regresi).
+- 2026-12-13 · fixed · diperbaiki di branch fix/final-wave, commit 97cb9fb (dengan tes regresi).

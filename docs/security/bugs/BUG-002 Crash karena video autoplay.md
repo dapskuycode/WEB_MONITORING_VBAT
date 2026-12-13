@@ -38,4 +38,4 @@ Tinggi: crash di layar pertama, paling parah di HP RAM kecil yang dominan dipaka
 
 ## Riwayat status
 - 2026-12-09 · open · reproduksi 2× di emulator; menunggu HP fisik.
-- 2026-12-13 · fixed · 3788437 (mobile) · tes: video_preview_pool_test.dart, video_preview_widget_test.dart · perlu uji di HP: fix kode sudah ada, tetapi belum diverifikasi di perangkat fisik; lihat BUG-042 · merged ke main
+- 2026-12-13 · fixed · 7f440fc (mobile) · tes: video_preview_pool_test.dart, video_preview_widget_test.dart · perlu uji di HP: fix kode sudah ada, tetapi belum diverifikasi di perangkat fisik; lihat BUG-042 · merged ke main

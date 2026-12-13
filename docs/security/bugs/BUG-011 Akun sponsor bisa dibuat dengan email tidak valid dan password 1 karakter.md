@@ -38,4 +38,4 @@ Samakan aturan dengan registrasi: `required|email|unique`, `Password::min(8)`.
 
 ## Riwayat status
 - 2026-12-13 · open · dicatat dari laporan uji CRUD admin 13 Des.
-- 2026-12-13 · fixed · 8fc1ca5, f179223 (web) · tes: SponsorAccountValidationTest · merged ke main
+- 2026-12-13 · fixed · efb0c01, be9a772 (web) · tes: SponsorAccountValidationTest · merged ke main

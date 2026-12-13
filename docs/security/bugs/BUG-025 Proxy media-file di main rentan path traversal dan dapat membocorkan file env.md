@@ -40,4 +40,4 @@ Hotfix minimal di main: kedua closure menolak path yang mengandung `..`, `\`, at
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan reviewer Task 3; dikonfirmasi dengan membaca `routes/api.php` di branch hotfix (berbasis main).
-- 2026-12-13 · fixed · 5732499, 637705f, dab8ab0 (web) · tes: PublicMediaProxyTest · merged ke main
+- 2026-12-13 · fixed · 4e96941, 92b71b1, e0a688c (web) · tes: PublicMediaProxyTest · merged ke main

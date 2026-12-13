@@ -5,7 +5,7 @@ severity: tinggi
 status: fixed
 sumber: Review akhir sebelum merge ke main, 13 Des 2026
 area: backend-api
-lingkungan: fix/uat-bugs-2026-12 c937764
+lingkungan: fix/uat-bugs-2026-12 af901a4
 ditemukan: 2026-12-13
 pemilik: ""
 tags: [bug, keamanan, xss, upload]
@@ -43,4 +43,4 @@ Tambah `mimetypes:image/jpeg,image/png,image/webp` dan simpan dengan `->store(di
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review akhir sebelum merge ke main.
-- 2026-12-13 · fixed · diperbaiki di branch fix/final-wave, commit c01f4ac (dengan tes regresi).
+- 2026-12-13 · fixed · diperbaiki di branch fix/final-wave, commit e69c4d6 (dengan tes regresi).

@@ -39,4 +39,4 @@ Terapkan `CampaignMediaRules::thumbnail()` (atau aturan image setara) di `saveBe
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan reviewer Task 5; dikonfirmasi lewat laporan review (kode belum diubah).
-- 2026-12-13 · fixed · 0510a34 (web) · tes: BestDealBannerUploadTest · merged ke main
+- 2026-12-13 · fixed · 7950d29 (web) · tes: BestDealBannerUploadTest · merged ke main

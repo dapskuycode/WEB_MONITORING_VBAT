@@ -40,4 +40,4 @@ Tangani bersama BUG-001 lewat `SponsorPolicy` (ability `uploadMedia`: admin semu
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode untuk rencana perbaikan BUG-001.
-- 2026-12-13 · fixed · becb7f1 (web) · tes: SponsorAuthorizationTest · merged ke main
+- 2026-12-13 · fixed · f92298f (web) · tes: SponsorAuthorizationTest · merged ke main

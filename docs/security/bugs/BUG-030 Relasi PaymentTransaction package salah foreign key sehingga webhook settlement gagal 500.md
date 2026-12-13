@@ -5,7 +5,7 @@ severity: tinggi
 status: fixed
 sumber: Temuan implementer Task 27 (perbaikan BUG-029), 13 Des 2026
 area: backend-api
-lingkungan: main dab8ab0 dan fix/uat-bugs-2026-12
+lingkungan: main e0a688c dan fix/uat-bugs-2026-12
 ditemukan: 2026-12-13
 pemilik: ""
 tags: [bug, pembayaran, webhook, entitlement]
@@ -38,4 +38,4 @@ Tinggi: alur pembayaran utama tidak pernah memberikan akses setelah bayar. Ditem
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan implementer Task 27; dikonfirmasi di kode (`belongsTo` tanpa foreign key).
-- 2026-12-13 · fixed · f5d6f10 (web) · tes: MidtransWebhookSignatureTest · merged ke main
+- 2026-12-13 · fixed · 4f21902 (web) · tes: MidtransWebhookSignatureTest · merged ke main

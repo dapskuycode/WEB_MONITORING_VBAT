@@ -5,7 +5,7 @@ severity: sedang
 status: open
 sumber: Review kode 13 Des 2026
 area: mobile
-lingkungan: MOCKUP-VBAT main 00d3cd6 (13 Des 2026), review kode
+lingkungan: MOCKUP-VBAT main 8a78678 (13 Des 2026), review kode
 ditemukan: 2026-12-13
 pemilik: ""
 tags: [bug, performa, video, beranda, perlu-verifikasi]
@@ -17,7 +17,7 @@ tags: [bug, performa, video, beranda, perlu-verifikasi]
 Perbaikan BUG-002 membatasi pemutar ke 1 controller, tetapi bila dua kartu video terlihat ≥60% bersamaan (daftar horizontal di beranda), tiap laporan visibilitas merebut pool dan mengusir kartu lain. Saat scroll, controller dibuat dan dibuang berulang, dan dispose tidak ditunggu sebelum controller baru dibuat.
 
 ## Langkah reproduksi
-1. Build `main` 00d3cd6, data beranda dengan beberapa kartu video berdampingan.
+1. Build `main` 8a78678, data beranda dengan beberapa kartu video berdampingan.
 2. Scroll beranda naik-turun cepat selama 1–2 menit.
 3. Amati logcat (jumlah `ExoPlayer`/decoder) dan memori.
 

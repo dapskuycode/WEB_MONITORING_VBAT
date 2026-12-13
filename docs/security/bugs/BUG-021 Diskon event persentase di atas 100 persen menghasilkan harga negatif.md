@@ -39,4 +39,4 @@ Validasi kondisional: tipe `percentage` → `max:100` (pesan Indonesia, mis. "Di
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan reviewer Task 13; dikonfirmasi di kode (tidak ada `max`).
-- 2026-12-13 · fixed · 28d108c (web) · tes: DiscountEventPercentageCapTest · merged ke main
+- 2026-12-13 · fixed · 1e24a62 (web) · tes: DiscountEventPercentageCapTest · merged ke main

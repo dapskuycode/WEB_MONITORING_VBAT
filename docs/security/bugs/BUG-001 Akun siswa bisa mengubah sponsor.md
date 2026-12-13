@@ -40,4 +40,4 @@ Tambah Policy `SponsorPolicy` (admin: semua; sponsor: update miliknya tanpa fiel
 
 ## Riwayat status
 - 2026-12-09 · open · terbukti di lokal; staging belum disentuh.
-- 2026-12-13 · fixed · 07bf07f, becb7f1, c937764 (web) · tes: SponsorAuthorizationTest, ApiWriteRouteAuthorizationAuditTest · merged ke main
+- 2026-12-13 · fixed · be8fc60, f92298f, af901a4 (web) · tes: SponsorAuthorizationTest, ApiWriteRouteAuthorizationAuditTest · merged ke main

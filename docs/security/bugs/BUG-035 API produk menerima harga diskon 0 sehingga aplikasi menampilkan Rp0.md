@@ -5,7 +5,7 @@ severity: rendah
 status: fixed
 sumber: Review akhir sebelum merge ke main, 13 Des 2026
 area: backend-api
-lingkungan: fix/uat-bugs-2026-12 c937764
+lingkungan: fix/uat-bugs-2026-12 af901a4
 ditemukan: 2026-12-13
 pemilik: ""
 tags: [bug, harga, validasi]
@@ -38,4 +38,4 @@ Ganti `min:0` menjadi `gt:0` pada `discount_price` (tetap `nullable`). Tes: crea
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review akhir sebelum merge ke main.
-- 2026-12-13 · fixed · diperbaiki di branch fix/final-wave, commit 1559328 (dengan tes regresi).
+- 2026-12-13 · fixed · diperbaiki di branch fix/final-wave, commit ae81a56 (dengan tes regresi).

@@ -37,4 +37,4 @@ Bandingkan `discount_price` dengan harga efektif (`$request->input('price', $pro
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode BUG-012.
-- 2026-12-13 · fixed · 6737bd4 (web) · tes: SponsorProductApiTest · merged ke main
+- 2026-12-13 · fixed · a05fac7 (web) · tes: SponsorProductApiTest · merged ke main

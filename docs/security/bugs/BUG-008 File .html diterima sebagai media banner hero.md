@@ -39,4 +39,4 @@ Validasi `mimes` + `mimetypes` di semua endpoint upload media kampanye, simpan d
 
 ## Riwayat status
 - 2026-12-13 · open · dicatat dari laporan uji CRUD admin 13 Des.
-- 2026-12-13 · fixed · 6722d95 (web) · tes: CampaignMediaUploadTest, PurgeUnsafeCampaignMediaTest · merged ke main
+- 2026-12-13 · fixed · 8e29fd2 (web) · tes: CampaignMediaUploadTest, PurgeUnsafeCampaignMediaTest · merged ke main

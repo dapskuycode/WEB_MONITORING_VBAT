@@ -5,7 +5,7 @@ severity: tinggi
 status: fixed
 sumber: Temuan reviewer Task 15 (audit otorisasi route API), 13 Des 2026
 area: backend-api
-lingkungan: main dab8ab0 dan progress-lms (fix/uat-bugs-2026-12)
+lingkungan: main e0a688c dan progress-lms (fix/uat-bugs-2026-12)
 ditemukan: 2026-12-13
 pemilik: ""
 tags: [bug, keamanan, pembayaran, webhook]
@@ -42,4 +42,4 @@ Hapus fallback mock key. Bila server key kosong: `verifySignature` selalu false 
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan reviewer Task 15; dikonfirmasi di kode main dan fix/uat-bugs-2026-12.
-- 2026-12-13 · fixed · 78e1aa6, e73ae91 (web) · tes: MidtransWebhookSignatureTest, ApiWriteRouteAuthorizationAuditTest · merged ke main
+- 2026-12-13 · fixed · 1ecfb9d, 4b9a7e5 (web) · tes: MidtransWebhookSignatureTest, ApiWriteRouteAuthorizationAuditTest · merged ke main

@@ -39,4 +39,4 @@ Ganti dengan pesan generik dan `report($e)`. Tambah tes yang memaksa exception d
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode untuk rencana perbaikan.
-- 2026-12-13 · fixed · e044b37 (web) · tes: ErrorResponseLeakTest · merged ke main
+- 2026-12-13 · fixed · ccc92e8 (web) · tes: ErrorResponseLeakTest · merged ke main

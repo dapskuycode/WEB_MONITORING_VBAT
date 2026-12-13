@@ -37,4 +37,4 @@ Pakai email berbeda untuk Owner (mis. `owner@vbatponsel.com`) dan perbarui dokum
 
 ## Riwayat status
 - 2026-12-13 · open · dicatat dari laporan uji CRUD admin 13 Des.
-- 2026-12-13 · fixed · e49e430 (web) · tes: LegacyDataSeederTest · merged ke main
+- 2026-12-13 · fixed · 6dba8d9 (web) · tes: LegacyDataSeederTest · merged ke main

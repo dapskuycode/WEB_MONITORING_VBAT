@@ -37,4 +37,4 @@ Izinkan `image/svg+xml` hanya bila file berasal dari `public_path()` (aset repo)
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode BUG-008.
-- 2026-12-13 · fixed · 4b3186b (web) · tes: PublicMediaSvgTest · merged ke main
+- 2026-12-13 · fixed · ae83b90 (web) · tes: PublicMediaSvgTest · merged ke main

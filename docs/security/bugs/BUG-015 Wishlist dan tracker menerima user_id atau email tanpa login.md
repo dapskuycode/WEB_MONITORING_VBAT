@@ -41,4 +41,4 @@ Pindahkan `wishlist/toggle` dan `wishlist/user` ke group `auth:sanctum`, tolak f
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode untuk rencana perbaikan BUG-001 s.d. BUG-014.
-- 2026-12-13 · fixed · 58ceb58, dfe328e (web), b3dc39f (mobile) · tes: WishlistTrackerIdentityTest; analytics_tracker_test.dart · merged ke main
+- 2026-12-13 · fixed · b51dab5, 58fd1af (web), 771c2cd (mobile) · tes: WishlistTrackerIdentityTest; analytics_tracker_test.dart · merged ke main

@@ -40,4 +40,4 @@ Hotfix: samakan dengan progress-lms — `callback` mengembalikan 503 `OAUTH_UNAV
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan reviewer Task 3; dikonfirmasi lewat `git show main:...` (kode saja, tidak dieksploitasi).
-- 2026-12-13 · fixed · 17bc753, dab8ab0 (web) · tes: OAuthCallbackDisabledTest · merged ke main
+- 2026-12-13 · fixed · 5b0cfed, e0a688c (web) · tes: OAuthCallbackDisabledTest · merged ke main

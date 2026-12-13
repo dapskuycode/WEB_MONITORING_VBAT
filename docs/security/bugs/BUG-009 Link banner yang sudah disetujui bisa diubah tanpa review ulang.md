@@ -38,4 +38,4 @@ Saat field konten berubah pada banner approved, set `status=pending` dan catat d
 
 ## Riwayat status
 - 2026-12-13 · open · dicatat dari laporan uji CRUD admin 13 Des.
-- 2026-12-13 · fixed · d394393 (web) · tes: CampaignReReviewTest · merged ke main
+- 2026-12-13 · fixed · 3334c8b (web) · tes: CampaignReReviewTest · merged ke main

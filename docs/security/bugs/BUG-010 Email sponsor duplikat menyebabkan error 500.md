@@ -38,4 +38,4 @@ Tambah `unique:users,email` (dan ignore id saat edit) di validasi.
 
 ## Riwayat status
 - 2026-12-13 · open · dicatat dari laporan uji CRUD admin 13 Des.
-- 2026-12-13 · fixed · df40b32 (web) · tes: SponsorAccountValidationTest · merged ke main
+- 2026-12-13 · fixed · f750807 (web) · tes: SponsorAccountValidationTest · merged ke main

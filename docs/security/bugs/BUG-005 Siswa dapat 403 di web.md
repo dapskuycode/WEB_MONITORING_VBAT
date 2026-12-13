@@ -35,4 +35,4 @@ Redirect berbasis role setelah login; halaman `/student-app` sederhana. Perbaiki
 
 ## Riwayat status
 - 2026-12-09 · open
-- 2026-12-13 · fixed · c52f824, ba85ce0 (web) · tes: StudentWebLandingTest, AuthenticationTest, RbacMatrixTest, RegistrationTest, EmailVerificationTest · merged ke main
+- 2026-12-13 · fixed · 915e9dd, 548ee30 (web) · tes: StudentWebLandingTest, AuthenticationTest, RbacMatrixTest, RegistrationTest, EmailVerificationTest · merged ke main

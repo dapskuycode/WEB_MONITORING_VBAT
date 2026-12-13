@@ -38,4 +38,4 @@ Tetapkan `tier` eksplisit di setiap `Sponsor::factory()->create([...])` pada tes
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan implementer Task 4 dan Task 12.
-- 2026-12-13 · fixed · f61ef74 (web) · tes: SponsorQuotaManagementTest · merged ke main
+- 2026-12-13 · fixed · d4f7f2b (web) · tes: SponsorQuotaManagementTest · merged ke main

@@ -40,4 +40,4 @@ Simpan ke disk `local` (privat) dengan nama acak (`Str::uuid()`), sajikan lewat 
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan reviewer hotfix; dikonfirmasi di kode progress-lms (path baris 214).
-- 2026-12-13 · fixed · 57fd1b7 (web) · tes: AnalyticsApiTest · merged ke main
+- 2026-12-13 · fixed · c1ad68e (web) · tes: AnalyticsApiTest · merged ke main

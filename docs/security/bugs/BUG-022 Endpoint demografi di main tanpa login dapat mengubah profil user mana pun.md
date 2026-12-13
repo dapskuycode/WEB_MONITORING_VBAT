@@ -41,4 +41,4 @@ Hotfix di branch dari `main` (bersama hotfix BUG-006): pindahkan route ke grup `
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan implementer Task 3; dikonfirmasi lewat `git show main:...`.
-- 2026-12-13 · fixed · 931d59f, dab8ab0 (web) · tes: DemographicsIdentityTest · merged ke main
+- 2026-12-13 · fixed · 8a61a88, e0a688c (web) · tes: DemographicsIdentityTest · merged ke main

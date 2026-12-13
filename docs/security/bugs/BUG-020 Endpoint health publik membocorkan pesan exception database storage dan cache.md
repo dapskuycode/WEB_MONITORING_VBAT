@@ -41,4 +41,4 @@ Hapus key `error` dari respons dan panggil `report($e)` di tiap catch. Tambah te
 
 ## Riwayat status
 - 2026-12-13 · open · dilaporkan implementer Task 9 saat memperbaiki BUG-017; dikonfirmasi di kode.
-- 2026-12-13 · fixed · 48f9074 (web) · tes: HealthEndpointLeakTest · merged ke main
+- 2026-12-13 · fixed · 96dba00 (web) · tes: HealthEndpointLeakTest · merged ke main

@@ -37,4 +37,4 @@ Tinggi: memblokir syarat e-sertifikat dan Hardware Solution, inti nilai jual kel
 
 ## Riwayat status
 - 2026-12-09 · open
-- 2026-12-13 · fixed · a934053 (web), a512f08 (mobile) · tes: LmsMaterialCompletionTest; material_text_page_test.dart, student_courses_test.dart · merged ke main
+- 2026-12-13 · fixed · f029232 (web), 6831738 (mobile) · tes: LmsMaterialCompletionTest; material_text_page_test.dart, student_courses_test.dart · merged ke main
