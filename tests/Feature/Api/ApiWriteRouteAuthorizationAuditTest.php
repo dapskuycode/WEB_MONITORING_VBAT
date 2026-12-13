@@ -79,7 +79,7 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
         'POST api/v1/auth/oauth/callback' => 'disabled: always 503 OAUTH_UNAVAILABLE until provider token verification exists — LmsBoundaryTest',
         'POST api/v1/track' => 'anonymous interaction log, identity only from token — WishlistTrackerIdentityTest',
         'POST api/v1/events' => 'anonymous analytics batch, actor only from Auth::id() — AnalyticsApiTest',
-        'POST api/v1/webhooks/midtrans' => 'payment webhook, rejects invalid Midtrans signature_key; only safe while MIDTRANS_SERVER_KEY is set (see BUG-029) — no dedicated test',
+        'POST api/v1/webhooks/midtrans' => 'payment webhook, rejects invalid Midtrans signature_key; MIDTRANS_SERVER_KEY is enforced, fails closed when unset (BUG-029) — MidtransWebhookSignatureTest',
     ];
 
     public function test_every_authenticated_write_route_is_classified(): void

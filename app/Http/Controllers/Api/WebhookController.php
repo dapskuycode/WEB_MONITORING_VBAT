@@ -23,37 +23,36 @@ class WebhookController extends Controller
     {
         $payload = $request->all();
 
-        // Log webhook immediately
+        $orderId = $payload['order_id'] ?? '';
+        $statusCode = $payload['status_code'] ?? '';
+        $grossAmount = $payload['gross_amount'] ?? '';
+        $signature = $payload['signature_key'] ?? '';
+
+        // Verify before persisting anything from this public endpoint (BUG-029).
+        if (!$this->midtrans->verifySignature($orderId, $statusCode, $grossAmount, $signature)) {
+            $externalId = substr((string) $orderId, 0, 255);
+            WebhookLog::create([
+                'webhook_type' => 'midtrans',
+                'external_id' => $externalId,
+                'status' => 'failed',
+                'payload' => ['order_id' => $externalId],
+                'signature_valid' => false,
+                'error_message' => 'Invalid signature',
+            ]);
+            Log::warning('Midtrans webhook signature invalid', ['order_id' => $externalId]);
+            return response()->json(['error' => 'Invalid signature'], 400);
+        }
+
         $webhookLog = WebhookLog::create([
             'webhook_type' => 'midtrans',
-            'external_id' => $payload['order_id'] ?? null,
+            'external_id' => $orderId,
             'status' => 'received',
             'payload' => $payload,
+            'signature_data' => compact('orderId', 'statusCode', 'grossAmount'),
+            'signature_valid' => true,
         ]);
 
         try {
-            // Verify signature
-            $orderId = $payload['order_id'] ?? '';
-            $statusCode = $payload['status_code'] ?? '';
-            $grossAmount = $payload['gross_amount'] ?? '';
-            $signature = $payload['signature_key'] ?? '';
-
-            $signatureValid = $this->midtrans->verifySignature($orderId, $statusCode, $grossAmount, $signature);
-
-            $webhookLog->update([
-                'signature_data' => compact('orderId', 'statusCode', 'grossAmount'),
-                'signature_valid' => $signatureValid,
-            ]);
-
-            if (!$signatureValid) {
-                $webhookLog->update([
-                    'status' => 'failed',
-                    'error_message' => 'Invalid signature',
-                ]);
-                Log::warning('Midtrans webhook signature invalid', ['order_id' => $orderId]);
-                return response()->json(['error' => 'Invalid signature'], 400);
-            }
-
             // Find transaction
             $transaction = PaymentTransaction::where('external_reference', $orderId)->first();
 
@@ -65,21 +64,21 @@ class WebhookController extends Controller
                 return response()->json(['error' => 'Transaction not found'], 404);
             }
 
-            // Idempotency check
-            if (in_array($transaction->status, ['settlement', 'refund'])) {
-                $webhookLog->update([
-                    'status' => 'processed',
-                    'processed_at' => now(),
-                ]);
-                Log::info('Midtrans webhook replay ignored (already processed)', ['order_id' => $orderId]);
-                return response()->json(['message' => 'Already processed'], 200);
-            }
-
             $transactionStatus = $payload['transaction_status'] ?? '';
             $fraudStatus = $payload['fraud_status'] ?? 'accept';
 
+            if ($this->isIgnoredTransition($transaction->status, $transactionStatus)) {
+                return $this->alreadyProcessed($webhookLog, $orderId);
+            }
+
             // Process transaction status
-            DB::transaction(function () use ($transaction, $transactionStatus, $fraudStatus, $payload, $webhookLog) {
+            $processed = DB::transaction(function () use ($transaction, $transactionStatus, $fraudStatus, $payload, $webhookLog) {
+                // Serialize concurrent notifications for one order, then recheck on the locked row:
+                // a notification committed meanwhile (e.g. a refund) must not be overwritten.
+                $transaction = PaymentTransaction::whereKey($transaction->id)->lockForUpdate()->firstOrFail();
+                if ($this->isIgnoredTransition($transaction->status, $transactionStatus)) {
+                    return false;
+                }
                 $oldStatus = $transaction->status;
 
                 // Map Midtrans status → internal status
@@ -89,7 +88,7 @@ class WebhookController extends Controller
                     'pending' => $transaction->update(['status' => 'pending']),
                     'deny', 'cancel' => $transaction->update(['status' => 'cancelled', 'cancelled_at' => now()]),
                     'expire' => $transaction->update(['status' => 'expired']),
-                    'refund' => $this->handleRefund($transaction),
+                    'refund', 'chargeback' => $this->handleRefund($transaction),
                     default => null,
                 };
 
@@ -105,7 +104,13 @@ class WebhookController extends Controller
                     'old_status' => $oldStatus,
                     'new_status' => $transaction->fresh()->status,
                 ]);
+
+                return true;
             });
+
+            if (!$processed) {
+                return $this->alreadyProcessed($webhookLog, $orderId);
+            }
 
             return response()->json(['message' => 'Webhook processed'], 200);
 
@@ -123,6 +128,24 @@ class WebhookController extends Controller
 
             return response()->json(['error' => 'Processing failed'], 500);
         }
+    }
+
+    /** Idempotency: refund is terminal; a settled transaction only accepts a reversal (BUG-031). */
+    private function isIgnoredTransition(string $current, mixed $incoming): bool
+    {
+        return $current === 'refund'
+            || ($current === 'settlement' && !in_array($incoming, ['refund', 'chargeback'], true));
+    }
+
+    private function alreadyProcessed(WebhookLog $webhookLog, string $orderId): JsonResponse
+    {
+        $webhookLog->update([
+            'status' => 'processed',
+            'processed_at' => now(),
+        ]);
+        Log::info('Midtrans webhook replay ignored (already processed)', ['order_id' => $orderId]);
+
+        return response()->json(['message' => 'Already processed'], 200);
     }
 
     /**
@@ -149,10 +172,9 @@ class WebhookController extends Controller
 
             // Check existing entitlement (avoid duplicate)
             $existing = Entitlement::where('user_id', $transaction->user_id)
-                ->where('source_type', 'payment_package')
-                ->where('source_id', $package->id)
-                ->whereJsonContains('metadata->course_type', $courseType)
-                ->first();
+                ->where('package_type', $courseType)
+                ->where('transaction_reference', $transaction->external_reference)
+                ->exists();
 
             if ($existing) {
                 Log::info('Entitlement already exists', [
@@ -164,13 +186,14 @@ class WebhookController extends Controller
 
             Entitlement::create([
                 'user_id' => $transaction->user_id,
-                'source_type' => 'payment_package',
-                'source_id' => $package->id,
+                'package_type' => $courseType,
+                'status' => Entitlement::STATUS_ACTIVE,
+                'starts_at' => now(),
                 'expires_at' => $package->type === 'subscription' && $package->subscription_months
                     ? now()->addMonths($package->subscription_months)
                     : null, // one_time = permanent
-                'is_active' => true,
-                'metadata' => ['course_type' => $courseType, 'transaction_id' => $transaction->id],
+                'source' => 'purchase',
+                'transaction_reference' => $transaction->external_reference,
             ]);
         }
     }
@@ -184,10 +207,8 @@ class WebhookController extends Controller
 
         // Revoke entitlements created by this transaction
         Entitlement::where('user_id', $transaction->user_id)
-            ->where('source_type', 'payment_package')
-            ->where('source_id', $transaction->payment_package_id)
-            ->whereJsonContains('metadata->transaction_id', $transaction->id)
-            ->update(['is_active' => false]);
+            ->where('transaction_reference', $transaction->external_reference)
+            ->update(['status' => Entitlement::STATUS_REVOKED]);
 
         Log::info('Entitlements revoked due to refund', ['transaction_id' => $transaction->id]);
     }
