@@ -23,21 +23,13 @@ class TrackerApiController extends Controller
             'campaign_id' => 'nullable|integer',
             'product_id' => 'nullable|integer',
             'product_name' => 'nullable|string',
-            'user_id' => 'nullable|integer',
-            'email' => 'nullable|string|email',
         ]);
 
         $ip = $request->ip();
         $userAgent = $request->userAgent();
 
-        // Resolve user_id
-        $userId = $validated['user_id'] ?? null;
-        if (! $userId && $request->user('sanctum')) {
-            $userId = $request->user('sanctum')->id;
-        }
-        if (! $userId && $request->filled('email')) {
-            $userId = \App\Models\User::where('email', $request->input('email'))->value('id');
-        }
+        // Identity only from the token; payload user_id/email are ignored (BUG-015).
+        $userId = $request->user('sanctum')?->id;
 
         // Resolve product
         $product = null;
@@ -97,18 +89,9 @@ class TrackerApiController extends Controller
         $validated = $request->validate([
             'product_id' => 'nullable|integer',
             'product_name' => 'nullable|string',
-            'user_id' => 'nullable|integer',
-            'email' => 'nullable|string|email',
         ]);
 
-        $userId = $validated['user_id'] ?? null;
-        if (! $userId && $request->user('sanctum')) {
-            $userId = $request->user('sanctum')->id;
-        }
-        if (! $userId && $request->filled('email')) {
-            $userId = \App\Models\User::where('email', $request->input('email'))->value('id');
-        }
-        $userId = $userId ?? 1; // Fallback
+        $userId = $request->user('sanctum')->id;
 
         // Resolve product
         $product = null;
@@ -166,21 +149,11 @@ class TrackerApiController extends Controller
     }
 
     /**
-     * Get wishlist items for the specified user.
+     * Get wishlist items for the authenticated user.
      */
     public function getUserWishlist(Request $request): JsonResponse
     {
-        $userId = $request->input('user_id');
-        if (! $userId && $request->user('sanctum')) {
-            $userId = $request->user('sanctum')->id;
-        }
-        if (! $userId && $request->filled('email')) {
-            $userId = \App\Models\User::where('email', $request->input('email'))->value('id');
-        }
-
-        if (! $userId) {
-            return response()->json(['status' => 'success', 'data' => []]);
-        }
+        $userId = $request->user('sanctum')->id;
 
         $wishlists = UserWishlist::with('sponsorProduct')
             ->where('user_id', $userId)
