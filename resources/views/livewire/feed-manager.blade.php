@@ -220,7 +220,8 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Banner Image</label>
-                        <input type="file" wire:model="bestDealBannerFile" accept="image/*" class="mt-1 block w-full">
+                        <input type="file" wire:model="bestDealBannerFile" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full">
+                        @error('bestDealBannerFile') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>

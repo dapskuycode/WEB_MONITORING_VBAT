@@ -192,6 +192,12 @@ class FeedManager extends Component
         $this->validate([
             'bestDealTitle' => 'required|string|max:255',
             'bestDealSponsorProductId' => 'nullable|exists:sponsor_products,id',
+            // BUG-026: banner hanya gambar aman (tanpa SVG/HTML); nullable agar banner lama tetap saat edit.
+            'bestDealBannerFile' => \App\Support\CampaignMediaRules::thumbnail(),
+        ], [
+            'bestDealBannerFile.image' => \App\Support\CampaignMediaRules::MESSAGES['thumbnailFile.image'],
+            'bestDealBannerFile.mimes' => \App\Support\CampaignMediaRules::MESSAGES['thumbnailFile.mimes'],
+            'bestDealBannerFile.mimetypes' => \App\Support\CampaignMediaRules::MESSAGES['thumbnailFile.mimetypes'],
         ]);
 
         $data = [
