@@ -8,6 +8,12 @@
 **Role:** Super Admin  
 **Permissions:** Full access to all admin pages
 
+### LegacyDataSeeder Accounts (dev/UAT)
+| Account | Email | Password | Role |
+|---|---|---|---|
+| Super Admin VBAT | admin@vbatponsel.com | admin123 | super_admin |
+| Owner VBAT | owner@vbatponsel.com | owner123 | super_admin |
+
 ### Sponsor Admin
 **Email:** sponsor@vbat.local  
 **Password:** password  

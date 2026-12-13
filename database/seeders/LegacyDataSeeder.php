@@ -36,7 +36,7 @@ class LegacyDataSeeder extends Seeder
         );
 
         $owner = User::updateOrCreate(
-            ['email' => 'admin@vbatponsel.com'],
+            ['email' => 'owner@vbatponsel.com'],
             [
                 'name' => 'Owner VBAT',
                 'password' => Hash::make('owner123'),
