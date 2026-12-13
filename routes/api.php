@@ -280,7 +280,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/webhooks/midtrans', [WebhookController::class, 'midtrans']);
 
     // 6. Storage File Proxy with CORS (for Flutter Web CanvasKit & Mobile)
-    // Serves only images that resolve inside storage/app/public or public/ (BUG-025).
+    // Serves only images, PDF and .csv files that resolve inside storage/app/public or public/ (BUG-025).
     $servePublicImage = function ($path) {
         if (! is_string($path) || $path === '' || str_contains($path, '..') || str_contains($path, '\\') || str_contains($path, "\0")) {
             abort(404);
@@ -294,7 +294,10 @@ Route::prefix('v1')->group(function () {
             }
 
             $mime = mime_content_type($fullPath);
-            if (! in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'], true)) {
+            $allowed = in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'application/pdf'], true)
+                || (strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) === 'csv'
+                    && in_array($mime, ['text/csv', 'text/plain', 'application/csv'], true));
+            if (! $allowed) {
                 abort(404);
             }
 

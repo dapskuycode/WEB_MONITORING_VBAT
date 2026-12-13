@@ -81,6 +81,31 @@ class PublicMediaProxyTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+    public function test_pdf_in_public_storage_is_served(): void
+    {
+        $this->writeTemp(storage_path('app/public/'.$this->name.'.pdf'), "%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n");
+
+        $this->assertBothRoutes($this->name.'.pdf', 200);
+        $this->get('/api/v1/storage/'.$this->name.'.pdf')->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    public function test_csv_in_public_storage_is_served(): void
+    {
+        $this->writeTemp(storage_path('app/public/'.$this->name.'.csv'), "id,name\n1,Andi\n2,Budi\n");
+
+        $this->assertBothRoutes($this->name.'.csv', 200);
+    }
+
+    public function test_plain_text_and_html_are_rejected(): void
+    {
+        // Same CSV-looking content but wrong extension must still be refused.
+        $this->writeTemp(storage_path('app/public/'.$this->name.'.txt'), "id,name\n1,Andi\n");
+        $this->writeTemp(storage_path('app/public/'.$this->name.'.html'), '<!DOCTYPE html><html><body><script>alert(1)</script></body></html>');
+
+        $this->assertBothRoutes($this->name.'.txt', 404);
+        $this->assertBothRoutes($this->name.'.html', 404);
+    }
+
     public function test_png_in_public_dir_is_served(): void
     {
         $this->writeTemp(public_path($this->name.'.png'), base64_decode(self::PNG_1X1));
