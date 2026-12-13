@@ -2,7 +2,7 @@
 id: BUG-044
 judul: Verifikasi membership publik tanpa throttle menampilkan nama
 severity: rendah
-status: open
+status: fixed
 sumber: Review kode 13 Des 2026
 area: backend-api
 lingkungan: WEB_MONITORING_VBAT main 71cae6d (13 Des 2026), review kode
@@ -39,3 +39,4 @@ Rendah: kebocoran nama anggota bila nomor ditebak; tidak membuka akses.
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode, lihat [[70 Review Keamanan Kode 2026-12-13]].
+- 2026-12-13 · fixed · 9836546 (web) · tes: MembershipVerifyPrivacyTest · nomor lama tidak dimigrasi

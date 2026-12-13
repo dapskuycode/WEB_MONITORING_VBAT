@@ -2,7 +2,7 @@
 id: BUG-038
 judul: Aplikasi memakai HTTP tanpa enkripsi ke server
 severity: tinggi
-status: open
+status: in-progress
 sumber: Review kode 13 Des 2026
 area: mobile
 lingkungan: MOCKUP-VBAT main 8a78678 (13 Des 2026), review kode
@@ -46,3 +46,4 @@ Tinggi: pengambilalihan akun dan pencurian akses kelas berbayar cukup dengan men
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode, lihat [[70 Review Keamanan Kode 2026-12-13]].
+- 2026-12-13 · in-progress · 733e32f (mobile) · release memblokir HTTP, email tidak lagi di query wishlist · sisa: ganti URL default ke domain HTTPS

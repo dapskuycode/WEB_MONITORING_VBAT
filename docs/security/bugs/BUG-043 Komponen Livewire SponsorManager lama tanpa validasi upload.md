@@ -2,7 +2,7 @@
 id: BUG-043
 judul: Komponen Livewire SponsorManager lama tanpa validasi upload
 severity: rendah
-status: open
+status: fixed
 sumber: Review kode 13 Des 2026
 area: backend-api, admin-web
 lingkungan: WEB_MONITORING_VBAT main 71cae6d (13 Des 2026), review kode
@@ -37,3 +37,4 @@ Hapus file dan view-nya, atau samakan validasinya dengan `CampaignMediaRules`.
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode, lihat [[70 Review Keamanan Kode 2026-12-13]].
+- 2026-12-13 · fixed · b075200 (web) · komponen lama dihapus

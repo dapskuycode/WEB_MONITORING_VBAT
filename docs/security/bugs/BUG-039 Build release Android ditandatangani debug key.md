@@ -2,7 +2,7 @@
 id: BUG-039
 judul: Build release Android ditandatangani debug key
 severity: sedang
-status: open
+status: in-progress
 sumber: Review kode 13 Des 2026
 area: mobile
 lingkungan: MOCKUP-VBAT main 8a78678 (13 Des 2026), review kode
@@ -37,3 +37,4 @@ Buat keystore, `key.properties` di luar git, `signingConfigs.release`, `isMinify
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode, lihat [[70 Review Keamanan Kode 2026-12-13]].
+- 2026-12-13 · in-progress · 23f25ed, 3f858bf (mobile) · signing dari key.properties + R8 · sisa: pemilik membuat keystore rilis

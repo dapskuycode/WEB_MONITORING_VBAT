@@ -2,7 +2,7 @@
 id: BUG-042
 judul: Pool video preview bisa berebut controller saat scroll
 severity: sedang
-status: open
+status: in-progress
 sumber: Review kode 13 Des 2026
 area: mobile
 lingkungan: MOCKUP-VBAT main 8a78678 (13 Des 2026), review kode
@@ -41,3 +41,4 @@ Koordinator pusat yang memilih satu kartu dengan `visibleFraction` tertinggi (at
 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode, lihat [[70 Review Keamanan Kode 2026-12-13]].
+- 2026-12-13 · in-progress · 0c47ab3, 6801708 (mobile) · tes: video_preview_pool_test.dart · sisa: cacheWidth di home_page, uji di HP
