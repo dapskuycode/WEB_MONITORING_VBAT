@@ -278,11 +278,12 @@ class SponsorApiController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             DB::rollBack();
+            report($e);
 
             return response()->json([
                 'success' => false,
                 'data' => null,
-                'errors' => ['general' => [$e->getMessage()]],
+                'errors' => ['general' => ['Terjadi kesalahan di server. Silakan coba lagi.']],
                 'message' => 'Failed to create sponsor',
             ], 500);
         }
@@ -353,11 +354,12 @@ class SponsorApiController extends Controller
             ]);
         } catch (\Throwable $e) {
             DB::rollBack();
+            report($e);
 
             return response()->json([
                 'success' => false,
                 'data' => null,
-                'errors' => ['general' => [$e->getMessage()]],
+                'errors' => ['general' => ['Terjadi kesalahan di server. Silakan coba lagi.']],
                 'message' => 'Failed to update sponsor',
             ], 500);
         }
@@ -386,11 +388,12 @@ class SponsorApiController extends Controller
             ]);
         } catch (\Throwable $e) {
             DB::rollBack();
+            report($e);
 
             return response()->json([
                 'success' => false,
                 'data' => null,
-                'errors' => ['general' => [$e->getMessage()]],
+                'errors' => ['general' => ['Terjadi kesalahan di server. Silakan coba lagi.']],
                 'message' => 'Failed to delete sponsor',
             ], 500);
         }

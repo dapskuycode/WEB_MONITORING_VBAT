@@ -176,11 +176,12 @@ class SponsorProductApiController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             DB::rollBack();
+            report($e);
 
             return response()->json([
                 'success' => false,
                 'data' => null,
-                'errors' => ['general' => [$e->getMessage()]],
+                'errors' => ['general' => ['Terjadi kesalahan di server. Silakan coba lagi.']],
                 'message' => 'Failed to create product',
             ], 500);
         }
@@ -234,11 +235,12 @@ class SponsorProductApiController extends Controller
             ]);
         } catch (\Throwable $e) {
             DB::rollBack();
+            report($e);
 
             return response()->json([
                 'success' => false,
                 'data' => null,
-                'errors' => ['general' => [$e->getMessage()]],
+                'errors' => ['general' => ['Terjadi kesalahan di server. Silakan coba lagi.']],
                 'message' => 'Failed to update product',
             ], 500);
         }
@@ -268,11 +270,12 @@ class SponsorProductApiController extends Controller
             ]);
         } catch (\Throwable $e) {
             DB::rollBack();
+            report($e);
 
             return response()->json([
                 'success' => false,
                 'data' => null,
-                'errors' => ['general' => [$e->getMessage()]],
+                'errors' => ['general' => ['Terjadi kesalahan di server. Silakan coba lagi.']],
                 'message' => 'Failed to delete product',
             ], 500);
         }
