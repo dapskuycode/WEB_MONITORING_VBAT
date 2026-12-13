@@ -6,6 +6,7 @@ use Livewire\WithFileUploads;
 use App\Models\BestDeal;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
+use App\Support\ProductLinkRules;
 use App\Support\CurrentSponsor;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -150,17 +151,15 @@ new class extends Component
             'price' => 'required|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0|lt:price',
             'imageFile' => 'nullable|image|max:3072', // max 3MB
-            'image_url' => 'nullable|string',
-            'shopee_url' => 'nullable|url',
-            'tokopedia_url' => 'nullable|url',
+            'image_url' => ProductLinkRules::image(),
+            'shopee_url' => ProductLinkRules::marketplace(),
+            'tokopedia_url' => ProductLinkRules::marketplace(),
         ], [
             'name.required' => 'Nama produk suku cadang/alat wajib diisi.',
             'price.required' => 'Harga produk wajib diisi.',
             'discount_price.lt' => 'Harga diskon harus lebih kecil dari harga normal.',
             'imageFile.image' => 'File harus berupa gambar (jpg, png, webp).',
             'imageFile.max' => 'Ukuran foto maksimal 3MB.',
-            'shopee_url.url' => 'Format link Shopee tidak valid.',
-            'tokopedia_url.url' => 'Format link Tokopedia tidak valid.',
         ]);
 
         $imagePath = $this->existing_image ?: 'assets/images/product_1.png';

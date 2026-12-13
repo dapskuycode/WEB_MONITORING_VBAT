@@ -7,6 +7,7 @@ use App\Models\BestDeal;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Services\ProductPricingService;
+use App\Support\ProductLinkRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -99,7 +100,7 @@ class SponsorProductApiController extends Controller
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
             'discount_price' => ['nullable', 'numeric', 'gt:0', 'lt:price'], // 0 would show "Rp0"; no discount = null (BUG-035)
-            'image_path' => ['nullable', 'string', 'max:500'],
+            'image_path' => ProductLinkRules::image(),
             'shopee_url' => ['nullable', 'string', 'max:500'],
             'tokopedia_url' => ['nullable', 'string', 'max:500'],
             'is_featured' => ['boolean'],
@@ -219,7 +220,7 @@ class SponsorProductApiController extends Controller
                     $fail('Harga diskon harus lebih kecil dari harga normal.');
                 }
             }],
-            'image_path' => ['nullable', 'string', 'max:500'],
+            'image_path' => ProductLinkRules::image(),
             'shopee_url' => ['nullable', 'string', 'max:500'],
             'tokopedia_url' => ['nullable', 'string', 'max:500'],
             'is_featured' => ['sometimes', 'boolean'],
@@ -438,19 +439,12 @@ class SponsorProductApiController extends Controller
     }
 
     /**
-     * Validate marketplace URLs belong to allowed domains (Shopee/Tokopedia).
+     * Validate marketplace URLs are https and belong to allowed domains (Shopee/Tokopedia, BUG-040).
      *
      * @return array<string, list<string>>
      */
     private function validateMarketplaceUrls(array $validated): array
     {
-        $allowedDomains = [
-            'shopee.co.id',
-            'www.shopee.co.id',
-            'tokopedia.com',
-            'www.tokopedia.com',
-        ];
-
         $errors = [];
 
         foreach (['shopee_url', 'tokopedia_url'] as $field) {
@@ -458,9 +452,8 @@ class SponsorProductApiController extends Controller
                 continue;
             }
 
-            $host = parse_url($validated[$field], PHP_URL_HOST);
-            if (! $host || ! in_array(strtolower($host), $allowedDomains, true)) {
-                $errors[$field] = ['The ' . str_replace('_', ' ', $field) . ' must be from shopee.co.id or tokopedia.com'];
+            if (! ProductLinkRules::isMarketplaceUrl($validated[$field])) {
+                $errors[$field] = ['The ' . str_replace('_', ' ', $field) . ' must be an https link from shopee.co.id or tokopedia.com'];
             }
         }
 

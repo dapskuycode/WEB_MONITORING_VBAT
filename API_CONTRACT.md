@@ -443,6 +443,8 @@ Serves file from storage with explicit CORS headers.
 
 > Sponsor endpoints are scoped to `auth()->user()->sponsor`.
 
+> Product links (`POST`/`PUT /api/v1/products`, BUG-040): `shopee_url`/`tokopedia_url` must be `https://` on `shopee.co.id` or `tokopedia.com` (or a subdomain), else `422` with `errors.<field>`. `image_path` must be a relative storage path (e.g. `sponsor/products/a.png`) or an `https://` URL.
+
 ### 3.4 Learning Materials (Phase 2)
 
 | Method | Endpoint | Description | Auth |

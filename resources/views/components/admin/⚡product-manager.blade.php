@@ -4,6 +4,7 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
+use App\Support\ProductLinkRules;
 use Illuminate\Support\Str;
 
 new class extends Component
@@ -138,9 +139,9 @@ new class extends Component
             'price' => 'required|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0|lt:price',
             'imageFile' => 'nullable|image|max:3072', // max 3MB
-            'image_url' => 'nullable|string',
-            'shopee_url' => 'nullable|url',
-            'tokopedia_url' => 'nullable|url',
+            'image_url' => ProductLinkRules::image(),
+            'shopee_url' => ProductLinkRules::marketplace(),
+            'tokopedia_url' => ProductLinkRules::marketplace(),
         ], [
             'discount_price.lt' => 'Harga diskon harus lebih kecil dari harga normal.',
         ]);
