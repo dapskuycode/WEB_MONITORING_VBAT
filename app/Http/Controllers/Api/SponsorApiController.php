@@ -404,32 +404,19 @@ class SponsorApiController extends Controller
     public function uploadLogo(Request $request, int $id): JsonResponse
     {
         $sponsor = Sponsor::findOrFail($id);
-
-        // Authorization: Admin / Owner can upload for any sponsor; sponsor user only for their own sponsor
-        $user = $request->user();
-        if ($user && $user->isSponsor() && $sponsor->user_id !== $user->id) {
-            return response()->json([
-                'success' => false,
-                'data' => null,
-                'errors' => ['unauthorized' => ['Anda hanya dapat mengunggah logo untuk profil sponsor Anda sendiri.']],
-                'message' => 'Unauthorized: Hanya pemilik akun sponsor atau admin yang dapat mengganti logo.',
-            ], 403);
-        }
+        Gate::authorize('uploadMedia', $sponsor);
 
         $validated = $request->validate([
-            'logo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'], // 2MB max
+            'logo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'], // 2MB max
         ], [
             'logo.required' => 'Berkas logo wajib diunggah.',
             'logo.image' => 'Berkas harus berupa gambar valid (JPG, PNG, atau WEBP). Dokumen non-gambar seperti PDF tidak diizinkan.',
             'logo.mimes' => 'Format berkas logo yang diperbolehkan hanya JPG, PNG, atau WEBP.',
+            'logo.mimetypes' => 'Format berkas logo yang diperbolehkan hanya JPG, PNG, atau WEBP.',
             'logo.max' => 'Ukuran berkas logo tidak boleh melebihi 2MB.',
         ]);
 
-        $path = $validated['logo']->storeAs(
-            'sponsors/logos',
-            $sponsor->slug.'-'.time().'.'.$validated['logo']->getClientOriginalExtension(),
-            'public'
-        );
+        $path = $validated['logo']->store('sponsors/logos', 'public');
 
         $sponsor->update(['logo_path' => $path]);
         $url = asset('storage/' . ltrim($path, '/'));
@@ -455,6 +442,7 @@ class SponsorApiController extends Controller
     public function uploadCoBranding(Request $request, int $id): JsonResponse
     {
         $sponsor = Sponsor::findOrFail($id);
+        Gate::authorize('uploadMedia', $sponsor);
 
         // Verify this sponsor is Diamond tier
         if ($sponsor->tier !== 'diamond' && ($sponsor->sponsorTier?->slug !== 'diamond')) {
@@ -466,28 +454,18 @@ class SponsorApiController extends Controller
         }
 
         $validated = $request->validate([
-            'header_banner' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'], // 5MB
-            'splash_logo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+            'header_banner' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'], // 5MB
+            'splash_logo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
         ]);
 
         $updates = [];
 
         if (!empty($validated['header_banner'])) {
-            $path = $validated['header_banner']->storeAs(
-                'sponsor/co-branding',
-                $sponsor->slug.'-header-'.time().'.'.$validated['header_banner']->getClientOriginalExtension(),
-                'public'
-            );
-            $updates['co_branding_header_url'] = $path;
+            $updates['co_branding_header_url'] = $validated['header_banner']->store('sponsor/co-branding', 'public');
         }
 
         if (!empty($validated['splash_logo'])) {
-            $path = $validated['splash_logo']->storeAs(
-                'sponsor/co-branding',
-                $sponsor->slug.'-splash-'.time().'.'.$validated['splash_logo']->getClientOriginalExtension(),
-                'public'
-            );
-            $updates['co_branding_splash_url'] = $path;
+            $updates['co_branding_splash_url'] = $validated['splash_logo']->store('sponsor/co-branding', 'public');
         }
 
         if (empty($updates)) {

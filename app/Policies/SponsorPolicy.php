@@ -24,4 +24,10 @@ class SponsorPolicy
     {
         return $user->isSuperAdmin();
     }
+
+    /** Logo and co-branding uploads. */
+    public function uploadMedia(User $user, Sponsor $sponsor): bool
+    {
+        return $this->update($user, $sponsor);
+    }
 }
