@@ -64,8 +64,12 @@ class WebhookController extends Controller
                 return response()->json(['error' => 'Transaction not found'], 404);
             }
 
-            // Idempotency check
-            if (in_array($transaction->status, ['settlement', 'refund'])) {
+            $transactionStatus = $payload['transaction_status'] ?? '';
+            $fraudStatus = $payload['fraud_status'] ?? 'accept';
+            $isReversal = in_array($transactionStatus, ['refund', 'chargeback'], true);
+
+            // Idempotency: refund is terminal; a settled transaction only accepts a reversal (BUG-031).
+            if ($transaction->status === 'refund' || ($transaction->status === 'settlement' && !$isReversal)) {
                 $webhookLog->update([
                     'status' => 'processed',
                     'processed_at' => now(),
@@ -74,11 +78,10 @@ class WebhookController extends Controller
                 return response()->json(['message' => 'Already processed'], 200);
             }
 
-            $transactionStatus = $payload['transaction_status'] ?? '';
-            $fraudStatus = $payload['fraud_status'] ?? 'accept';
-
             // Process transaction status
             DB::transaction(function () use ($transaction, $transactionStatus, $fraudStatus, $payload, $webhookLog) {
+                // Serialize concurrent notifications for one order so the entitlement exists-check cannot race.
+                $transaction = PaymentTransaction::whereKey($transaction->id)->lockForUpdate()->firstOrFail();
                 $oldStatus = $transaction->status;
 
                 // Map Midtrans status → internal status
@@ -88,7 +91,7 @@ class WebhookController extends Controller
                     'pending' => $transaction->update(['status' => 'pending']),
                     'deny', 'cancel' => $transaction->update(['status' => 'cancelled', 'cancelled_at' => now()]),
                     'expire' => $transaction->update(['status' => 'expired']),
-                    'refund' => $this->handleRefund($transaction),
+                    'refund', 'chargeback' => $this->handleRefund($transaction),
                     default => null,
                 };
 
