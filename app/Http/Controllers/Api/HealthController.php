@@ -47,7 +47,7 @@ class HealthController extends Controller
     /**
      * Check database connectivity.
      *
-     * @return array{status: string, driver: string, error?: string}
+     * @return array{status: string, driver: string}
      */
     private function checkDatabase(): array
     {
@@ -58,14 +58,16 @@ class HealthController extends Controller
 
             return ['status' => 'ok', 'driver' => $driver];
         } catch (\Throwable $e) {
-            return ['status' => 'error', 'driver' => $driver, 'error' => $e->getMessage()];
+            report($e);
+
+            return ['status' => 'error', 'driver' => $driver];
         }
     }
 
     /**
      * Check that the default storage disk is writable.
      *
-     * @return array{status: string, default_disk: string, public_disk_writable: bool, error?: string}
+     * @return array{status: string, default_disk: string, public_disk_writable: bool}
      */
     private function checkStorage(): array
     {
@@ -78,11 +80,12 @@ class HealthController extends Controller
             $writable = Storage::disk($disk)->exists($probe);
             Storage::disk($disk)->delete($probe);
         } catch (\Throwable $e) {
+            report($e);
+
             return [
                 'status' => 'error',
                 'default_disk' => $disk,
                 'public_disk_writable' => false,
-                'error' => $e->getMessage(),
             ];
         }
 
@@ -96,7 +99,7 @@ class HealthController extends Controller
     /**
      * Check cache read/write round-trip.
      *
-     * @return array{status: string, driver: string, error?: string}
+     * @return array{status: string, driver: string}
      */
     private function checkCache(): array
     {
@@ -110,7 +113,9 @@ class HealthController extends Controller
 
             return ['status' => $ok ? 'ok' : 'error', 'driver' => $driver];
         } catch (\Throwable $e) {
-            return ['status' => 'error', 'driver' => $driver, 'error' => $e->getMessage()];
+            report($e);
+
+            return ['status' => 'error', 'driver' => $driver];
         }
     }
 }
