@@ -2,7 +2,7 @@
 id: BUG-040
 judul: Tautan sponsor dan notifikasi dibuka tanpa allowlist
 severity: sedang
-status: in-progress
+status: fixed
 sumber: Review kode 13 Des 2026
 area: mobile, backend-api, admin-web
 lingkungan: MOCKUP-VBAT main 8a78678 (13 Des 2026), review kode; WEB_MONITORING_VBAT main 71cae6d (13 Des 2026), review kode
@@ -41,3 +41,4 @@ Sedang: sponsor adalah pihak luar; produk tidak melalui moderasi seperti banner,
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode, lihat [[70 Review Keamanan Kode 2026-12-13]].
 - 2026-12-13 · in-progress · 3b9dec1 (web), 6154561 (mobile) · tes: ProductLinkValidationTest, safe_link_test.dart · sisa: pakai SafeLink di 5 halaman aplikasi
+- 2026-12-13 · fixed · 4415f08 (mobile) · tes: safe_link_test.dart, flutter test 125/125 · SafeLink dipakai di product_detail, sponsor_detail, notification, home, material_text

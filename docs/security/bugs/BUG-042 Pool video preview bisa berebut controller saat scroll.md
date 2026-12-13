@@ -42,3 +42,4 @@ Koordinator pusat yang memilih satu kartu dengan `visibleFraction` tertinggi (at
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode, lihat [[70 Review Keamanan Kode 2026-12-13]].
 - 2026-12-13 · in-progress · 0c47ab3, 6801708 (mobile) · tes: video_preview_pool_test.dart · sisa: cacheWidth di home_page, uji di HP
+- 2026-12-13 · in-progress · 9c96a51 (mobile) · tes: flutter test 125/125 · cacheWidth di gambar home_page · sisa: uji di HP

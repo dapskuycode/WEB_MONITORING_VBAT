@@ -2,7 +2,7 @@
 id: BUG-041
 judul: Alur lupa password hanya tampilan tanpa API
 severity: sedang
-status: in-progress
+status: fixed
 sumber: Review kode 13 Des 2026
 area: mobile
 lingkungan: MOCKUP-VBAT main 8a78678 (13 Des 2026), review kode
@@ -42,3 +42,4 @@ Sembunyikan menu atau arahkan ke WhatsApp admin untuk sementara. Saat dibangun: 
 ## Riwayat status
 - 2026-12-13 · open · ditemukan saat review kode, lihat [[70 Review Keamanan Kode 2026-12-13]].
 - 2026-12-13 · in-progress · 8898279, 2416e9d (web) · tes: PasswordResetCodeTest · sisa: sambungkan 3 halaman aplikasi ke API
+- 2026-12-13 · fixed · 695498a (mobile) · tes: auth_session_test.dart (forgot/reset, 422, 429) · halaman lupa password, OTP 6 digit, reset password tersambung ke API; uji manual di HP disarankan
