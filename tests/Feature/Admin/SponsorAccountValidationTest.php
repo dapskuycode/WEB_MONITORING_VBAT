@@ -58,13 +58,15 @@ class SponsorAccountValidationTest extends TestCase
 
     public function test_invalid_email_rejected(): void
     {
-        $this->form(['userEmail' => 'abc'])->call('save')->assertHasErrors(['userEmail']);
+        $component = $this->form(['userEmail' => 'abc'])->call('save')->assertHasErrors(['userEmail']);
+        $this->assertSame('Format email login tidak valid.', $component->errors()->first('userEmail'));
         $this->assertSame(0, Sponsor::count());
     }
 
     public function test_short_password_rejected(): void
     {
-        $this->form(['userPassword' => '1'])->call('save')->assertHasErrors(['userPassword']);
+        $component = $this->form(['userPassword' => '1'])->call('save')->assertHasErrors(['userPassword']);
+        $this->assertStringStartsWith('Password minimal', $component->errors()->first('userPassword'));
         $this->assertSame(0, Sponsor::count());
     }
 

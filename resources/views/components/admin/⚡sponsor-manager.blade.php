@@ -421,6 +421,17 @@ new class extends Component
             'userPassword' => ['required', Password::defaults()],
         ] : []), [
             'userEmail.unique' => 'Email sudah digunakan.',
+            'userEmail.required' => 'Email login wajib diisi.',
+            'userEmail.email' => 'Format email login tidak valid.',
+            'userEmail.max' => 'Email login maksimal 255 karakter.',
+            'userPassword.required' => 'Password wajib diisi.',
+            'userPassword.min' => 'Password minimal :min karakter.',
+            'userPassword.password.mixed' => 'Password harus berisi huruf besar dan huruf kecil.',
+            'userPassword.password.letters' => 'Password harus berisi minimal satu huruf.',
+            'userPassword.password.numbers' => 'Password harus berisi minimal satu angka.',
+            'userPassword.password.symbols' => 'Password harus berisi minimal satu simbol.',
+            'userPassword.password.uncompromised' => 'Password ini pernah bocor di internet. Gunakan password lain.',
+            'contact_email.email' => 'Format email kontak tidak valid.',
             'logo.image' => 'Berkas harus berupa gambar valid (JPG, PNG, atau WEBP). Dokumen non-gambar seperti PDF tidak diizinkan.',
             'logo.mimes' => 'Format file yang diperbolehkan hanya JPG, PNG, atau WEBP.',
             'logo.max' => 'Ukuran berkas logo maksimal 2MB.',
@@ -1588,7 +1599,7 @@ new class extends Component
                                         <label class="block text-[11px] font-semibold text-[#212121] dark:text-[#F3F4F6] mb-1">Password Awal</label>
                                         <input type="password" 
                                                wire:model="userPassword" 
-                                               placeholder="Min. 8 karakter" 
+                                               placeholder="Gunakan password yang kuat"
                                                class="w-full px-3 py-2 text-xs rounded-lg border border-[#E0E0E0] dark:border-[#3F3F46] bg-white dark:bg-[#333338] text-[#212121] dark:text-[#F3F4F6] placeholder-[#BDBDBD] dark:placeholder-[#9CA3AF] focus:outline-none focus:border-[#1a68f0]">
                                         @error('userPassword')
                                             <span class="text-[11px] text-rose-500 mt-1 block">{{ $message }}</span>
