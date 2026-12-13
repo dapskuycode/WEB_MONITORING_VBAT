@@ -92,6 +92,21 @@ class ProductEventPriceTest extends TestCase
             ->assertJsonPath('data.0.event_price', null);
     }
 
+    /** BUG-036: feeds must show the same event price as /shop/products and /products. */
+    public function test_feeds_apply_active_event_price(): void
+    {
+        $product = $this->makeProduct();
+        $plain = $this->makeProduct();
+        $plain->update(['discount_price' => 90000]);
+        $this->makeEvent()->products()->attach($product->id);
+
+        foreach (['/api/v1/feed/shop', '/api/v1/feed/home'] as $url) {
+            $items = collect($this->getJson($url)->assertOk()->json('data'))->where('content_type', 'product')->keyBy('id');
+            $this->assertEquals(80000, $items[$product->id]['discount_price'], $url);
+            $this->assertEquals(90000, $items[$plain->id]['discount_price'], $url);
+        }
+    }
+
     public function test_latest_active_event_wins_and_nominal_discount_is_applied(): void
     {
         $product = $this->makeProduct();
