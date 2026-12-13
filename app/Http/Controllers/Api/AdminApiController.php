@@ -16,6 +16,8 @@ use App\Services\AnalyticsEventService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminApiController extends Controller
 {
@@ -483,8 +485,8 @@ class AdminApiController extends Controller
     public function analyticsExport(Request $request): JsonResponse
     {
         $request->validate([
-            'from' => ['required', 'date'],
-            'to' => ['required', 'date', 'after_or_equal:from'],
+            'from' => ['required', 'date_format:Y-m-d'],
+            'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
             'event_type' => ['nullable', 'string', 'max:64'],
         ]);
 
@@ -494,18 +496,25 @@ class AdminApiController extends Controller
             $request->input('event_type'),
         );
 
-        // Build a download URL relative to storage/app/public so it matches
-        // the /api/v1/storage/{path} proxy route (MAJOR review fix).
-        $relativePath = str_replace(storage_path('app/public/'), '', $filename);
-
         return response()->json([
             'success' => true,
             'data' => [
-                'download_url' => url('api/v1/storage/'.$relativePath),
-                'filename' => basename($filename),
+                'download_url' => url('api/v1/admin/analytics/exports/'.$filename),
+                'filename' => $filename,
             ],
             'message' => 'Export ready',
         ]);
+    }
+
+    /**
+     * Download a generated analytics CSV (super_admin only; name pattern enforced by the route).
+     */
+    public function analyticsExportDownload(string $file): StreamedResponse
+    {
+        $path = 'exports/'.$file;
+        abort_unless(Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path, $file, ['Content-Type' => 'text/csv']);
     }
 
     // ─── Push Broadcast (M2) ─────────────────────────────────────────

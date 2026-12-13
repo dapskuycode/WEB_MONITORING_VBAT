@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\AnalyticsEvent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -143,6 +144,7 @@ class AnalyticsApiTest extends TestCase
 
     public function test_admin_can_export_analytics_csv(): void
     {
+        Storage::fake('local');
         $admin = $this->adminUser();
 
         AnalyticsEvent::create([
@@ -168,5 +170,93 @@ class AnalyticsApiTest extends TestCase
             ->getJson('/api/v1/admin/analytics/export?from=2026-01-01&to=2026-12-31');
 
         $response->assertStatus(403);
+    }
+
+    // BUG-027: exports live on the private disk and are served only to super_admin.
+    private function makeExport(): string
+    {
+        AnalyticsEvent::create([
+            'event_type' => 'product_view',
+            'session_id' => (string) Str::uuid(),
+            'target_type' => 'sponsor_product',
+            'target_id' => 1,
+            'created_at' => now()->subDay(),
+        ]);
+
+        $response = $this->actingAs($this->adminUser(), 'sanctum')
+            ->getJson('/api/v1/admin/analytics/export?from='.now()->subDays(7)->toDateString().'&to='.now()->addDay()->toDateString());
+        $response->assertStatus(200);
+
+        return $response->json('data.download_url');
+    }
+
+    public function test_export_is_stored_privately_with_unguessable_name(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $url = $this->makeExport();
+        $file = basename($url);
+
+        $this->assertMatchesRegularExpression('/^analytics_[0-9a-f-]{36}\.csv$/', $file);
+        $this->assertStringContainsString('/api/v1/admin/analytics/exports/'.$file, $url);
+        Storage::disk('local')->assertExists('exports/'.$file);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_export_download_requires_super_admin(): void
+    {
+        Storage::fake('local');
+        $path = parse_url($this->makeExport(), PHP_URL_PATH);
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson($path)->assertStatus(401);
+
+        foreach (['student', 'sponsor'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]), 'sanctum')
+                ->getJson($path)->assertStatus(403);
+        }
+    }
+
+    public function test_admin_downloads_export_as_attachment(): void
+    {
+        Storage::fake('local');
+        $path = parse_url($this->makeExport(), PHP_URL_PATH);
+
+        $response = $this->actingAs($this->adminUser(), 'sanctum')->get($path);
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('attachment', $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('event_type', $response->streamedContent());
+        $this->assertStringContainsString('product_view', $response->streamedContent());
+    }
+
+    public function test_export_download_rejects_traversal_and_missing_files(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('secret.csv', 'x');
+        $admin = $this->adminUser();
+
+        foreach ([
+            '/api/v1/admin/analytics/exports/..%2F.env',
+            '/api/v1/admin/analytics/exports/..%2Fsecret.csv',
+            '/api/v1/admin/analytics/exports/secret.csv',
+            '/api/v1/admin/analytics/exports/analytics_'.Str::uuid().'.csv',
+        ] as $path) {
+            $this->actingAs($admin, 'sanctum')->getJson($path)->assertStatus(404);
+        }
+    }
+
+    public function test_export_rejects_invalid_dates(): void
+    {
+        Storage::fake('local');
+        $admin = $this->adminUser();
+
+        foreach (['from=../../x&to=2026-12-31', 'from=2026-01-01&to=2026-12-31%2F..', 'from=2026-13-01&to=2026-12-31'] as $qs) {
+            $this->actingAs($admin, 'sanctum')
+                ->getJson('/api/v1/admin/analytics/export?'.$qs)
+                ->assertStatus(422);
+        }
+        $this->assertSame([], Storage::disk('local')->allFiles());
     }
 }

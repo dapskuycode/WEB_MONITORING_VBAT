@@ -578,7 +578,8 @@ Every admin override action is automatically logged to `admin_audit_logs`.
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET    | `/api/v1/admin/analytics/dashboard` | Aggregated dashboard metrics (filter: `?start_date=`, `?end_date=`, `?event_type=`) |
-| GET    | `/api/v1/admin/analytics/export` | CSV export of events (filter: `?start_date=`, `?end_date=`, `?event_type=`) |
+| GET    | `/api/v1/admin/analytics/export` | Generate CSV export of events (required: `?from=`, `?to=` as `Y-m-d`; optional `?event_type=`). Returns `data.download_url` and `data.filename` (`analytics_{uuid}.csv`) |
+| GET    | `/api/v1/admin/analytics/exports/{file}` | Download a generated export (super_admin only, `Content-Disposition: attachment`). Files are stored on the private disk; unknown or malformed names return 404 |
 
 > Sponsor role is **blocked** from all analytics endpoints (D-004).
 

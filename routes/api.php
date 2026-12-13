@@ -351,6 +351,8 @@ Route::prefix('v1')->group(function () {
         // Analytics
         Route::get('/analytics/dashboard', [AdminApiController::class, 'analyticsDashboard']);
         Route::get('/analytics/export', [AdminApiController::class, 'analyticsExport']);
+        Route::get('/analytics/exports/{file}', [AdminApiController::class, 'analyticsExportDownload'])
+            ->where('file', 'analytics_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.csv');
 
         // Push Broadcast (M2)
         Route::post('/push-broadcast', [AdminApiController::class, 'createPushBroadcast']);
