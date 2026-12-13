@@ -239,6 +239,21 @@ class SponsorProductApiTest extends TestCase
         $this->assertNull($product->fresh()->discount_price);
     }
 
+    /** BUG-035: a zero discount would show "Rp0" in the app; the web forms store null instead. */
+    #[Test]
+    public function test_zero_discount_price_is_rejected(): void
+    {
+        $product = $this->ownedProduct();
+
+        $this->putJson("/api/v1/products/{$product->id}", ['discount_price' => 0])
+            ->assertUnprocessable()->assertJsonValidationErrors(['discount_price']);
+        $this->assertNull($product->fresh()->discount_price);
+
+        $this->postJson('/api/v1/products', [
+            'name' => 'Diskon Nol', 'price' => 100000, 'discount_price' => 0, 'shopee_url' => 'https://shopee.co.id/product/1',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['discount_price']);
+    }
+
     /** BUG-032: the stored extension comes from the file content, never from the client name. */
     #[Test]
     public function test_upload_image_ignores_client_extension(): void

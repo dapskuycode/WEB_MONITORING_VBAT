@@ -98,7 +98,7 @@ class SponsorProductApiController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'unique:sponsor_products'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
-            'discount_price' => ['nullable', 'numeric', 'min:0', 'lt:price'],
+            'discount_price' => ['nullable', 'numeric', 'gt:0', 'lt:price'], // 0 would show "Rp0"; no discount = null (BUG-035)
             'image_path' => ['nullable', 'string', 'max:500'],
             'shopee_url' => ['nullable', 'string', 'max:500'],
             'tokopedia_url' => ['nullable', 'string', 'max:500'],
@@ -213,7 +213,7 @@ class SponsorProductApiController extends Controller
                 }
             }],
             // Compare with the effective price: the new one if sent, otherwise the stored one (BUG-019).
-            'discount_price' => ['nullable', 'numeric', 'min:0', function (string $attribute, mixed $value, \Closure $fail) use ($request, $product) {
+            'discount_price' => ['nullable', 'numeric', 'gt:0', function (string $attribute, mixed $value, \Closure $fail) use ($request, $product) {
                 $price = $request->input('price', $product->price);
                 if (is_numeric($price) && $value >= $price) {
                     $fail('Harga diskon harus lebih kecil dari harga normal.');
