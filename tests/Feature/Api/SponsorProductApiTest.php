@@ -239,6 +239,26 @@ class SponsorProductApiTest extends TestCase
         $this->assertNull($product->fresh()->discount_price);
     }
 
+    /** BUG-032: the stored extension comes from the file content, never from the client name. */
+    #[Test]
+    public function test_upload_image_ignores_client_extension(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $product = $this->ownedProduct();
+        $img = \Illuminate\Http\UploadedFile::fake()->image('a.png', 10, 10);
+        $png = file_get_contents($img->getRealPath());
+        // A real UploadedFile, so MIME is sniffed from content like in production (fakes trust the name).
+        $tmp = tempnam(sys_get_temp_dir(), 'pg');
+        file_put_contents($tmp, $png.'<script>alert(1)</script>');
+        $polyglot = new \Illuminate\Http\UploadedFile($tmp, 'x.html', null, null, true);
+
+        $path = $this->postJson("/api/v1/products/{$product->id}/image", ['image' => $polyglot])
+            ->assertOk()->json('data.image_path');
+
+        $this->assertStringEndsWith('.png', $path);
+        $this->assertSame([], preg_grep('/\.html$/', \Illuminate\Support\Facades\Storage::disk('public')->allFiles()));
+    }
+
     #[Test]
     public function test_create_product_validates_required_fields(): void
     {

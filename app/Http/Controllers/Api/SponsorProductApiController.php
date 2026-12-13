@@ -308,14 +308,11 @@ class SponsorProductApiController extends Controller
         $this->authorizeProductMutation($request, $product);
 
         $validated = $request->validate([
-            'image' => ['required', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+            'image' => ['required', 'image', 'mimes:jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
         ]);
 
-        $path = $validated['image']->storeAs(
-            'sponsor/products',
-            $product->sponsor_id . '-' . $product->id . '-' . time() . '.' . $validated['image']->getClientOriginalExtension(),
-            'public'
-        );
+        // store() names the file from its content; the client extension could be .html (BUG-032).
+        $path = $validated['image']->store('sponsor/products', 'public');
 
         $product->update(['image_path' => $path]);
 
