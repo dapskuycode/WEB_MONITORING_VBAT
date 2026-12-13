@@ -21,3 +21,16 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Local AI agent tooling (per developer)
+/.codex/
+/.github/agents/
+/.github/hooks/
+/.github/skills/
+/.agents/skills/impeccable/
+/graphify-out/
+/.superpowers/
+AGENTS.md
+
+# Local design drafts
+/design-*.html
