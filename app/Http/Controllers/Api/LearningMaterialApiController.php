@@ -295,9 +295,10 @@ class LearningMaterialApiController extends Controller
     /**
      * Get analytics for a learning material.
      */
-    public function analytics(int $id): JsonResponse
+    public function analytics(Request $request, int $id): JsonResponse
     {
         $material = LearningMaterial::findOrFail($id);
+        abort_unless((bool) $request->user()?->canManageCourse($material->lesson?->course_id), 403); // BUG-037
 
         $totalViews = $material->views()->count();
         $completedCount = $material->views()->whereNotNull('completed_at')->count();

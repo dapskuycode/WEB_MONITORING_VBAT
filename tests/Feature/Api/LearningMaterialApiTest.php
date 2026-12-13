@@ -259,6 +259,20 @@ class LearningMaterialApiTest extends TestCase
             ->assertJsonPath('data.0.status', 'published');
     }
 
+    /** BUG-037: analytics only for instructors who manage the material's course. */
+    public function test_analytics_scoped_to_course_instructor(): void
+    {
+        [$course, $lesson] = $this->createCourseAndLesson();
+        $owner = User::factory()->create(['role' => 'instructor']);
+        $course->update(['instructor_id' => $owner->id]);
+        $material = LearningMaterial::factory()->create(['lesson_id' => $lesson->id]);
+        $url = "/api/v1/learning-materials/{$material->id}/analytics";
+
+        $this->actingAs(User::factory()->create(['role' => 'instructor']))->getJson($url)->assertForbidden();
+        $this->actingAs($owner)->getJson($url)->assertOk();
+        $this->actingAs($this->adminUser())->getJson($url)->assertOk();
+    }
+
     /** BUG-032: the stored extension comes from the file content, never from the client name. */
     public function test_upload_thumbnail_ignores_client_extension(): void
     {
