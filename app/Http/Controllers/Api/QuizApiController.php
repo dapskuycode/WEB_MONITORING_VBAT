@@ -126,6 +126,7 @@ class QuizApiController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
+        app(QuizDefinitionService::class)->assertGradingModeAllows($validated['grading_mode'] ?? $quiz->grading_mode, $quiz->questions()->pluck('question_type'));
         $validated = app(LmsQuizPlacementService::class)->configure($quiz, $validated);
         $quiz->update($validated);
 
@@ -164,6 +165,7 @@ class QuizApiController extends Controller
         abort_unless((bool) $request->user()?->canManageCourse(app(LmsGradingService::class)->courseIdForQuiz($quiz)), 403);
 
         $validated = app(QuizDefinitionService::class)->question(['points' => 1, 'sort_order' => 0, ...$request->all()]);
+        app(QuizDefinitionService::class)->assertGradingModeAllows($quiz->grading_mode, $quiz->questions()->pluck('question_type')->push($validated['question_type']));
 
         $question = $quiz->questions()->create($validated);
 
@@ -185,6 +187,8 @@ class QuizApiController extends Controller
         $validated = app(QuizDefinitionService::class)->question([
             ...$question->only(['question_type', 'question_text', 'options', 'correct_answer', 'points', 'sort_order', 'answer_aliases', 'rubric']), ...$request->all(),
         ]);
+        app(QuizDefinitionService::class)->assertGradingModeAllows($question->quiz->grading_mode,
+            $question->quiz->questions()->whereKeyNot($question->id)->pluck('question_type')->push($validated['question_type']));
 
         $question->update($validated);
 
