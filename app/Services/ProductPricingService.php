@@ -19,7 +19,7 @@ class ProductPricingService
 
         if ($event->discount_type === 'percentage') {
             return [
-                'discount_price' => round($basePrice * (1 - ($value / 100))),
+                'discount_price' => max(0.0, round($basePrice * (1 - ($value / 100)))),
                 'discount_percentage' => (int) round($value),
             ];
         }

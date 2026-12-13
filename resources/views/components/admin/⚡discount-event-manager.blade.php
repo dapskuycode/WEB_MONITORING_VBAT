@@ -180,7 +180,7 @@ new class extends Component
         $rules = [
             'name' => 'required|string|max:255',
             'discount_type' => 'required|in:percentage,fixed_nominal',
-            'discount_value' => 'required|numeric|min:1',
+            'discount_value' => 'required|numeric|min:1'.($this->discount_type === 'percentage' ? '|max:100' : ''),
             'publish_mode' => 'required|in:instant,scheduled',
         ];
 
@@ -199,6 +199,7 @@ new class extends Component
             'name.required' => 'Nama event wajib diisi.',
             'discount_value.required' => 'Nilai diskon wajib diisi.',
             'discount_value.min' => 'Nilai diskon minimal 1.',
+            'discount_value.max' => 'Diskon persentase maksimal 100.',
             'start_at.required' => 'Waktu mulai promo wajib ditentukan.',
             'end_at.required' => 'Waktu berakhir promo wajib ditentukan.',
             'end_at.after' => $this->publish_mode === 'instant'
