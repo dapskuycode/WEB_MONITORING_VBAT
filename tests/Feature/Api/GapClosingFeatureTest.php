@@ -594,9 +594,9 @@ class GapClosingFeatureTest extends TestCase
         $this->assertEquals('Diamond Partner', $diamond['tier_badge']['label']);
         $this->assertEquals('#B9F2FF', $diamond['tier_badge']['color']);
 
-        // Check logo URL is absolute
+        // Logo URL follows config('app.asset_url') (default '/' since 7abff4f); the mobile app prefixes its base URL
         $this->assertArrayHasKey('logo_url', $diamond);
-        $this->assertStringContainsString('http', $diamond['logo_url']);
+        $this->assertStringEndsWith('/storage/sponsor/logos/diamond.png', $diamond['logo_url']);
     }
 
     #[Test]
