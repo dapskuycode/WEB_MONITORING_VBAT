@@ -8,6 +8,7 @@ use App\Models\Campaign;
 use App\Models\DiscountEvent;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
+use App\Services\ProductPricingService;
 use Illuminate\Http\JsonResponse;
 
 class CampaignApiController extends Controller
@@ -206,14 +207,8 @@ class CampaignApiController extends Controller
             $isDiscountedByEvent = $hasActiveEvent && in_array($p->id, $eventProductIds);
 
             if ($isDiscountedByEvent) {
-                if ($activeEvent->discount_type === 'percentage') {
-                    $discountRate = (float) $activeEvent->discount_value;
-                    $discountPrice = round($basePrice * (1 - ($discountRate / 100)));
-                    $discountPercent = (int) round($discountRate);
-                } else {
-                    $discountPrice = max(0, $basePrice - (float) $activeEvent->discount_value);
-                    $discountPercent = $basePrice > 0 ? (int) round((($basePrice - $discountPrice) / $basePrice) * 100) : 0;
-                }
+                ['discount_price' => $discountPrice, 'discount_percentage' => $discountPercent]
+                    = ProductPricingService::eventPrice($basePrice, $activeEvent);
             } else {
                 $discountPrice = (float) ($p->discount_price ?: $basePrice);
                 $discountPercent = ($basePrice > 0 && $discountPrice < $basePrice)
@@ -300,14 +295,8 @@ class CampaignApiController extends Controller
             $isDiscountedByEvent = $hasActiveEvent && in_array($p->id, $eventProductIds);
 
             if ($isDiscountedByEvent) {
-                if ($activeEvent->discount_type === 'percentage') {
-                    $discountRate = (float) $activeEvent->discount_value;
-                    $discountPrice = round($basePrice * (1 - ($discountRate / 100)));
-                    $discountPercent = (int) round($discountRate);
-                } else {
-                    $discountPrice = max(0, $basePrice - (float) $activeEvent->discount_value);
-                    $discountPercent = $basePrice > 0 ? (int) round((($basePrice - $discountPrice) / $basePrice) * 100) : 0;
-                }
+                ['discount_price' => $discountPrice, 'discount_percentage' => $discountPercent]
+                    = ProductPricingService::eventPrice($basePrice, $activeEvent);
             } else {
                 $discountPrice = $basePrice;
                 $discountPercent = 0;

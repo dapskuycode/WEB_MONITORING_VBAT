@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\DiscountEvent;
 use App\Services\AnalyticsEventService;
+use App\Services\ProductPricingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -68,14 +69,8 @@ class EventApiController extends Controller
         $formattedEvents = $events->map(function ($event) {
             $products = $event->products->map(function ($p) use ($event) {
                 $basePrice = (float) $p->price;
-                if ($event->discount_type === 'percentage') {
-                    $discountRate = (float) $event->discount_value;
-                    $discountPrice = round($basePrice * (1 - ($discountRate / 100)));
-                    $discountPercent = (int) round($discountRate);
-                } else {
-                    $discountPrice = max(0, $basePrice - (float) $event->discount_value);
-                    $discountPercent = $basePrice > 0 ? (int) round((($basePrice - $discountPrice) / $basePrice) * 100) : 0;
-                }
+                ['discount_price' => $discountPrice, 'discount_percentage' => $discountPercent]
+                    = ProductPricingService::eventPrice($basePrice, $event);
 
                 $image = $p->image_path;
                 if ($image && ! str_starts_with($image, 'http') && ! str_starts_with($image, 'assets/')) {
@@ -129,14 +124,8 @@ class EventApiController extends Controller
 
         $products = $event->products->map(function ($p) use ($event) {
             $basePrice = (float) $p->price;
-            if ($event->discount_type === 'percentage') {
-                $discountRate = (float) $event->discount_value;
-                $discountPrice = round($basePrice * (1 - ($discountRate / 100)));
-                $discountPercent = (int) round($discountRate);
-            } else {
-                $discountPrice = max(0, $basePrice - (float) $event->discount_value);
-                $discountPercent = $basePrice > 0 ? (int) round((($basePrice - $discountPrice) / $basePrice) * 100) : 0;
-            }
+            ['discount_price' => $discountPrice, 'discount_percentage' => $discountPercent]
+                = ProductPricingService::eventPrice($basePrice, $event);
 
             $image = $p->image_path;
             if ($image && ! str_starts_with($image, 'http') && ! str_starts_with($image, 'assets/')) {

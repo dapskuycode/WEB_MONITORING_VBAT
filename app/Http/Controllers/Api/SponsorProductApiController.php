@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BestDeal;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
+use App\Services\ProductPricingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,10 +51,13 @@ class SponsorProductApiController extends Controller
 
         $perPage = min((int) $request->input('per_page', 20), 100);
         $products = $query->orderBy('order')->orderByDesc('created_at')->paginate($perPage);
+        $activeEvents = ProductPricingService::activeEvents();
 
         return response()->json([
             'success' => true,
-            'data' => $products->items(),
+            'data' => $products->getCollection()
+                ->map(fn (SponsorProduct $p) => ProductPricingService::withEventFields($p, $activeEvents))
+                ->all(),
             'meta' => [
                 'current_page' => $products->currentPage(),
                 'last_page' => $products->lastPage(),
@@ -75,7 +79,7 @@ class SponsorProductApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $product,
+            'data' => ProductPricingService::withEventFields($product, ProductPricingService::activeEvents()),
             'meta' => null,
             'message' => null,
         ]);
