@@ -58,9 +58,7 @@ class QuizDefinitionService
             $questions[] = ['id' => $question->id, ...$this->question($question->only(['question_type', 'question_text', 'options', 'correct_answer', 'points', 'sort_order', 'answer_aliases', 'rubric']))];
         }
 
-        if ($quiz->grading_mode === 'auto' && collect($questions)->contains('question_type', 'case_study')) {
-            throw ValidationException::withMessages(['grading_mode' => 'Studi kasus memerlukan manual/hybrid dan review manusia.']);
-        }
+        $this->assertGradingModeAllows($quiz->grading_mode ?? 'hybrid', array_column($questions, 'question_type'));
         if ($quiz->shuffle_questions) {
             shuffle($questions);
         }
@@ -74,6 +72,14 @@ class QuizDefinitionService
 
         return ['grading_mode' => $quiz->grading_mode ?? 'hybrid', 'placement' => $quiz->placement ?? 'after_material', 'title' => $quiz->title, 'passing_score' => $quiz->passing_score, 'max_attempts' => $quiz->max_attempts,
             'time_limit_minutes' => $quiz->time_limit_minutes, 'grading_policy' => $quiz->grading_policy ?? 'highest', 'questions' => $questions];
+    }
+
+    /** @param iterable<string|null> $questionTypes */
+    public function assertGradingModeAllows(string $gradingMode, iterable $questionTypes): void
+    {
+        if ($gradingMode === 'auto' && collect($questionTypes)->contains('case_study')) {
+            throw ValidationException::withMessages(['grading_mode' => 'Kuis dengan soal studi kasus harus memakai penilaian manual/campuran.']);
+        }
     }
 
     /** @param array<string, mixed> $input

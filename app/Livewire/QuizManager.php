@@ -180,6 +180,7 @@ class QuizManager extends Component
             $quiz = Quiz::findOrFail($this->selectedQuizId);
             abort_unless((bool) auth()->user()?->canManageCourse(app(LmsGradingService::class)->courseIdForQuiz($quiz)), 403);
             abort_if($quiz->learning_material_id != $this->quizMaterialId && $quiz->attempts()->exists(), 409, 'Kuis dengan attempt tidak dapat dipindah materi.');
+            app(QuizDefinitionService::class)->assertGradingModeAllows($this->quizGradingMode, $quiz->questions()->pluck('question_type'));
             $data = app(LmsQuizPlacementService::class)->configure($quiz, $data);
             $quiz->update($data);
             session()->flash('message', 'Quiz updated.');
@@ -302,6 +303,8 @@ class QuizManager extends Component
         $quiz = Quiz::findOrFail($this->managingQuizId);
         abort_unless((bool) auth()->user()?->canManageCourse(app(LmsGradingService::class)->courseIdForQuiz($quiz)), 403);
         $data = ['quiz_id' => $this->managingQuizId, ...app(QuizDefinitionService::class)->question([...$data, 'correct_answer' => (string) $this->questionCorrectAnswer])];
+        app(QuizDefinitionService::class)->assertGradingModeAllows($quiz->grading_mode,
+            $quiz->questions()->whereKeyNot($this->selectedQuestionId)->pluck('question_type')->push($data['question_type']));
         if ($this->selectedQuestionId) {
             QuizQuestion::where('quiz_id', $this->managingQuizId)->findOrFail($this->selectedQuestionId)->update($data);
             session()->flash('message', 'Question updated.');
