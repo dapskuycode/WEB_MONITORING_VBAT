@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\Province;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -46,8 +45,6 @@ class DemographicApiController extends Controller
         }
 
         $validated = $request->validate([
-            'user_id' => 'nullable|integer|exists:users,id',
-            'email' => 'nullable|string|email',
             'name' => 'nullable|string|max:255',
             'birth_date' => 'nullable|date|before:today',
             'gender' => 'nullable|string|in:male,female,laki-laki,perempuan',
@@ -64,23 +61,8 @@ class DemographicApiController extends Controller
             'youtube' => 'nullable|string|max:255',
         ]);
 
-        $user = $request->user('sanctum') ?? $request->user();
-        if (! $user && $request->filled('email')) {
-            $user = User::where('email', $request->input('email'))->first();
-        }
-        if (! $user && ! empty($validated['user_id'])) {
-            $user = User::find($validated['user_id']);
-        }
-        if (! $user) {
-            $user = User::where('role', 'student')->first();
-        }
-
-        if (! $user) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Pengguna tidak ditemukan',
-            ], 404);
-        }
+        // Identity only from token; payload user_id/email are ignored.
+        $user = $request->user();
 
         $fields = [
             'name', 'birth_date', 'gender', 'province_id', 'city_id',
