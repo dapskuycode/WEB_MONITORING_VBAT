@@ -3,12 +3,13 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** One-time 6-digit code for the mobile forgot-password flow (BUG-041). Queued: SMTP time and errors must not show in the API response. */
-class PasswordResetCode extends Notification implements ShouldQueue
+class PasswordResetCode extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 
