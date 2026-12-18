@@ -116,9 +116,9 @@ class AdminUserApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonPath('error.code', 'CANNOT_DELETE_SELF');
 
-        // Delete target user
+        // Delete target user (soft-deleted)
         $this->deleteJson("/api/v1/admin/users/{$createdId}")->assertOk();
-        $this->assertDatabaseMissing('users', ['id' => $createdId]);
+        $this->assertSoftDeleted('users', ['id' => $createdId]);
         $this->assertGreaterThanOrEqual(4, AdminAuditLog::where('actor_id', $admin->id)->count());
     }
 }

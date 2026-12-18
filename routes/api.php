@@ -10,11 +10,13 @@ use App\Http\Controllers\Api\CampaignApiController;
 use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\CourseApiController;
 use App\Http\Controllers\Api\DemographicApiController;
+use App\Http\Controllers\Api\DeviceCatalogApiController;
 use App\Http\Controllers\Api\EntitlementApiController;
 use App\Http\Controllers\Api\EventApiController;
 use App\Http\Controllers\Api\FeedApiController;
 use App\Http\Controllers\Api\GamificationController;
 use App\Http\Controllers\Api\HealthController;
+use App\Http\Controllers\Api\HelpConfigApiController;
 use App\Http\Controllers\Api\InfoContentController;
 use App\Http\Controllers\Api\LearningMaterialApiController;
 use App\Http\Controllers\Api\LegalController;
@@ -225,6 +227,10 @@ Route::prefix('v1')->group(function () {
     Route::get('/search', [SearchApiController::class, 'search']);
     Route::get('/search/popular', [SearchApiController::class, 'popular']);
     Route::get('/alumni/shops', [AlumniShopApiController::class, 'index']);
+    Route::get('/device-brands', [DeviceCatalogApiController::class, 'brands']);
+    Route::get('/device-brands/{slug}/models', [DeviceCatalogApiController::class, 'modelsByBrand']);
+    Route::get('/help/faqs', [HelpConfigApiController::class, 'faqs']);
+    Route::get('/app-config', [HelpConfigApiController::class, 'appConfig']);
 
     // 2. Harga Dinamis & Event Diskon Global — Public read
     Route::get('/shop/events', [EventApiController::class, 'getActiveEvent']);
@@ -389,6 +395,12 @@ Route::prefix('v1')->group(function () {
 
         // Alumni Directory Moderation (super_admin only)
         Route::put('/alumni-shops/{id}/moderate', [AlumniShopApiController::class, 'moderate'])->whereNumber('id');
+
+        // Device Brands & Models + Help FAQs CMS (super_admin only)
+        Route::post('/device-brands', [DeviceCatalogApiController::class, 'storeBrand']);
+        Route::post('/device-brands/{id}/models', [DeviceCatalogApiController::class, 'storeModel'])->whereNumber('id');
+        Route::post('/help/faqs', [HelpConfigApiController::class, 'storeFaq']);
+        Route::delete('/help/faqs/{id}', [HelpConfigApiController::class, 'destroyFaq'])->whereNumber('id');
     });
 
     // 5. Webhooks (public, no auth)
