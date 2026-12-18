@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Payment\CreateTransactionRequest;
 use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
 use App\Services\MidtransService;
@@ -15,7 +16,7 @@ class PaymentApiController extends Controller
     public function __construct(private MidtransService $midtrans) {}
 
     /**
-     * GET /api/payment/packages — Public catalog
+     * GET /api/v1/payment/packages — Public catalog
      */
     public function packages(): JsonResponse
     {
@@ -23,23 +24,53 @@ class PaymentApiController extends Controller
             ->orderBy('sort_order')
             ->get(['id', 'code', 'name', 'description', 'price', 'type', 'subscription_months']);
 
-        return response()->json(['data' => $packages]);
-    }
-
-    /**
-     * POST /api/payment/transactions — Create transaction (auth required)
-     */
-    public function createTransaction(Request $request): JsonResponse
-    {
         return response()->json([
-            'success' => false,
-            'error' => ['code' => 'PURCHASES_UNAVAILABLE'],
-            'message' => 'Pembelian menunggu integrasi pembayaran dan entitlement yang terverifikasi.',
-        ], 503);
+            'success' => true,
+            'data' => $packages,
+        ]);
     }
 
     /**
-     * GET /api/payment/transactions — User transaction history (auth required)
+     * POST /api/v1/payment/transactions — Create Midtrans Snap transaction (VA & QRIS)
+     */
+    public function createTransaction(CreateTransactionRequest $request): JsonResponse
+    {
+        $validated = $request->validated();
+
+        $package = PaymentPackage::where('is_active', true)
+            ->find($validated['package_id']);
+
+        if (! $package) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'PACKAGE_INACTIVE'],
+                'message' => 'Paket belajar sedang tidak aktif.',
+            ], 422);
+        }
+
+        try {
+            $result = $this->midtrans->createTransaction(
+                $request->user(),
+                $package,
+                $validated['payment_method'] ?? 'all',
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Transaksi pembayaran berhasil dibuat.',
+                'data' => $result,
+            ], 201);
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'PAYMENT_GATEWAY_UNAVAILABLE'],
+                'message' => 'Layanan pembayaran sedang tidak tersedia. Silakan coba beberapa saat lagi.',
+            ], 503);
+        }
+    }
+
+    /**
+     * GET /api/v1/payment/transactions — User transaction history (auth required)
      */
     public function transactions(Request $request): JsonResponse
     {
@@ -52,7 +83,7 @@ class PaymentApiController extends Controller
     }
 
     /**
-     * GET /api/payment/transactions/{id} — Get single transaction detail
+     * GET /api/v1/payment/transactions/{id} — Get single transaction detail (ownership enforced)
      */
     public function transactionDetail(int $id): JsonResponse
     {
@@ -60,6 +91,9 @@ class PaymentApiController extends Controller
             ->where('user_id', Auth::id())
             ->findOrFail($id);
 
-        return response()->json(['data' => $transaction]);
+        return response()->json([
+            'success' => true,
+            'data' => $transaction,
+        ]);
     }
 }

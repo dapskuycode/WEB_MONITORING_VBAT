@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AnalyticsExportController;
 use App\Http\Controllers\LmsPreviewController;
+use App\Http\Controllers\PublicVerificationController;
 use App\Livewire\AnalyticsDashboard;
 use App\Livewire\ContentCms;
 use App\Livewire\FeedManager;
@@ -86,5 +87,12 @@ Route::middleware(['auth'])->group(function () {
         })->name('sponsor.campaigns');
     });
 });
+
+Route::get('/verify/{code}', [PublicVerificationController::class, 'verifyCertificate'])
+    ->middleware('throttle:30,1')
+    ->name('public.verify.certificate');
+Route::get('/membership/verify/{membershipNumber}', [PublicVerificationController::class, 'verifyMembership'])
+    ->middleware('throttle:30,1')
+    ->name('public.verify.membership');
 
 require __DIR__.'/settings.php';

@@ -28,20 +28,51 @@ class MidtransService
     }
 
     /**
-     * Create Midtrans Snap transaction
+     * Map mobile checkout payment method choice to Midtrans Snap enabled_payments.
+     *
+     * @return list<string>
      */
-    public function createTransaction(User $user, PaymentPackage $package): array
+    public static function resolveEnabledPayments(?string $method): array
     {
+        return match ($method) {
+            'va_bca' => ['bca_va'],
+            'va_bni' => ['bni_va'],
+            'va_bri' => ['bri_va'],
+            'va_mandiri' => ['echannel'],
+            'qris' => ['other_qris', 'gopay', 'shopeepay'],
+            default => [
+                'bca_va',
+                'bni_va',
+                'bri_va',
+                'echannel',
+                'permata_va',
+                'other_va',
+                'other_qris',
+                'gopay',
+                'shopeepay',
+            ],
+        };
+    }
+
+    /**
+     * Create Midtrans Snap transaction (supports Virtual Account & QRIS)
+     */
+    public function createTransaction(
+        User $user,
+        PaymentPackage $package,
+        ?string $paymentMethod = null,
+    ): array {
         $this->ensureServerKey();
 
         $orderId = 'VBAT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8));
 
-        // Create pending transaction record
+        // Create pending transaction record (amount ALWAYS taken from DB package)
         $transaction = PaymentTransaction::create([
             'user_id' => $user->id,
             'payment_package_id' => $package->id,
             'external_reference' => $orderId,
             'amount' => $package->price,
+            'payment_method' => $paymentMethod ?? 'all',
             'status' => 'pending',
         ]);
 
@@ -50,6 +81,7 @@ class MidtransService
                 'order_id' => $orderId,
                 'gross_amount' => (int) $package->price,
             ],
+            'enabled_payments' => self::resolveEnabledPayments($paymentMethod),
             'customer_details' => [
                 'first_name' => $user->name,
                 'email' => $user->email,
@@ -71,6 +103,7 @@ class MidtransService
             ->post($this->snapUrl, $payload);
 
         if ($response->failed()) {
+            $transaction->update(['status' => 'failed']);
             throw new \RuntimeException('Midtrans API error: ' . $response->body());
         }
 
@@ -80,6 +113,8 @@ class MidtransService
         return [
             'transaction_id' => $transaction->id,
             'order_id' => $orderId,
+            'amount' => (int) $package->price,
+            'payment_method' => $paymentMethod ?? 'all',
             'snap_token' => $data['token'] ?? null,
             'redirect_url' => $data['redirect_url'] ?? null,
         ];
