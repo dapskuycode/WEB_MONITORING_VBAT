@@ -77,10 +77,25 @@ class SponsorProductApiController extends Controller
     public function show(int $id): JsonResponse
     {
         $product = SponsorProduct::with(['sponsor'])->findOrFail($id);
+        $activeEvents = ProductPricingService::activeEvents();
+
+        $related = SponsorProduct::with(['sponsor'])
+            ->where('is_active', true)
+            ->where('id', '!=', $product->id)
+            ->whereHas('sponsor', fn ($s) => $s->where('is_active', true))
+            ->orderByRaw('CASE WHEN sponsor_id = ? THEN 0 ELSE 1 END', [$product->sponsor_id])
+            ->orderBy('order')
+            ->limit(6)
+            ->get()
+            ->map(fn (SponsorProduct $p) => ProductPricingService::withEventFields($p, $activeEvents))
+            ->all();
+
+        $payload = ProductPricingService::withEventFields($product, $activeEvents);
+        $payload['related_products'] = $related;
 
         return response()->json([
             'success' => true,
-            'data' => ProductPricingService::withEventFields($product, ProductPricingService::activeEvents()),
+            'data' => $payload,
             'meta' => null,
             'message' => null,
         ]);

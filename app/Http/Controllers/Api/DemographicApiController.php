@@ -65,6 +65,22 @@ class DemographicApiController extends Controller
             'youtube' => 'nullable|string|max:255',
         ]);
 
+        if (! empty($validated['province_id']) && ! empty($validated['city_id'])) {
+            $cityBelongsToProvince = City::where('id', $validated['city_id'])
+                ->where('province_id', $validated['province_id'])
+                ->exists();
+
+            if (! $cityBelongsToProvince) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Kota/kabupaten tidak sesuai dengan provinsi yang dipilih.',
+                    'errors' => [
+                        'city_id' => ['Kota/kabupaten tidak termasuk dalam provinsi yang dipilih.'],
+                    ],
+                ], 422);
+            }
+        }
+
         $user = $request->user();
 
         if (! $user) {

@@ -195,6 +195,49 @@ class AuthApiController extends Controller
     }
 
     /**
+     * Pre-verify a 6-digit password reset code before navigating to the reset password screen.
+     * Shares the per-user rate limit and attempt budget with resetPassword; never leaks email existence.
+     *
+     * POST /api/v1/auth/verify-reset-code
+     */
+    public function verifyResetCode(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'code' => ['required', 'string', 'digits:6'],
+        ]);
+
+        $user = $this->findUserByEmail($request->email);
+        $codes = fn () => DB::table('password_reset_codes')->where('email', $user?->email);
+
+        $withinCap = $user
+            && RateLimiter::hit('password-reset-user:'.$user->id, self::RESET_CODE_MINUTES * 60) <= self::RESET_CODE_MAX_ATTEMPTS;
+
+        $row = $withinCap
+            ? $codes()
+                ->where('expires_at', '>', now())
+                ->where('attempts', '<', self::RESET_CODE_MAX_ATTEMPTS)
+                ->first()
+            : null;
+
+        if (! $row || ! Hash::check($request->code, $row->code_hash)) {
+            if ($row) {
+                $codes()->increment('attempts');
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode verifikasi tidak valid atau sudah kedaluwarsa.',
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kode verifikasi valid.',
+        ]);
+    }
+
+    /**
      * Set a new password with the emailed code. The code is single-use, every check spends one
      * attempt, and guesses are capped per user per 15 minutes across re-requested codes.
      * On success all Sanctum tokens, web sessions and the remember token are invalidated (BUG-041).
