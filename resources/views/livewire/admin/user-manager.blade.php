@@ -27,12 +27,20 @@
                 class="w-full px-4 py-2.5 bg-white dark:bg-[#242424] border border-slate-200 dark:border-[#3F3F46] rounded-xl text-sm focus:ring-2 focus:ring-[#1a68f0] focus:border-transparent outline-none cursor-pointer"
             >
                 <option value="">Semua Role</option>
-                <option value="siswa">Siswa</option>
+                <option value="student">Siswa</option>
+                <option value="technician">Teknisi</option>
+                <option value="instructor">Instruktur</option>
                 <option value="sponsor">Sponsor</option>
                 <option value="super_admin">Super Admin</option>
-                <option value="owner">Owner</option>
             </select>
         </div>
+        <button
+            type="button"
+            wire:click="openCreateModal"
+            class="px-4 py-2.5 bg-[#1a68f0] hover:bg-blue-600 text-white rounded-xl text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+        >
+            <i class="fas fa-user-plus mr-1.5"></i>Tambah User
+        </button>
     </div>
 
     <!-- Table -->
@@ -62,10 +70,17 @@
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold {{
                                     $user->role === 'super_admin' ? 'bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300' :
                                     ($user->role === 'sponsor' ? 'bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300' :
-                                    ($user->role === 'owner' ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300' :
-                                    'bg-slate-100 dark:bg-[#333338] text-slate-700 dark:text-zinc-300'))
+                                    ($user->role === 'instructor' ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300' :
+                                    ($user->role === 'technician' ? 'bg-sky-100 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300' :
+                                    'bg-slate-100 dark:bg-[#333338] text-slate-700 dark:text-zinc-300')))
                                 }}">
-                                    {{ ucfirst($user->role) }}
+                                    {{ match($user->role) {
+                                        'super_admin' => 'Super Admin',
+                                        'instructor' => 'Instruktur',
+                                        'technician' => 'Teknisi',
+                                        'sponsor' => 'Sponsor',
+                                        default => 'Siswa',
+                                    } }}
                                 </span>
                             </td>
                             <td class="px-5 py-4 text-[#828282] dark:text-[#9CA3AF]">
@@ -117,7 +132,7 @@
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" wire:click.self="closeModal">
             <div class="bg-white dark:bg-[#242424] rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-[#3F3F46]" wire:click.stop>
                 <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#3F3F46]">
-                    <h3 class="text-lg font-bold text-[#212121] dark:text-[#F3F4F6]">Edit User</h3>
+                    <h3 class="text-lg font-bold text-[#212121] dark:text-[#F3F4F6]">{{ $selectedUserId ? 'Edit User' : 'Tambah User' }}</h3>
                     <button type="button" wire:click="closeModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer">
                         <i class="fas fa-times"></i>
                     </button>
@@ -147,12 +162,33 @@
                             wire:model="role"
                             class="w-full px-4 py-2.5 bg-white dark:bg-[#18181B] border border-slate-200 dark:border-[#3F3F46] rounded-xl text-sm focus:ring-2 focus:ring-[#1a68f0] focus:border-transparent outline-none cursor-pointer"
                         >
-                            <option value="siswa">Siswa</option>
+                            <option value="student">Siswa</option>
+                            <option value="technician">Teknisi</option>
+                            <option value="instructor">Instruktur</option>
                             <option value="sponsor">Sponsor</option>
                             <option value="super_admin">Super Admin</option>
-                            <option value="owner">Owner</option>
                         </select>
                         @error('role') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-[#828282] dark:text-[#9CA3AF] mb-1.5">
+                            Kata Sandi {{ $selectedUserId ? '(opsional)' : '(wajib)' }}
+                        </label>
+                        <input
+                            type="password"
+                            wire:model="password"
+                            placeholder="Minimal 8 karakter (huruf & angka)"
+                            class="w-full px-4 py-2.5 bg-white dark:bg-[#18181B] border border-slate-200 dark:border-[#3F3F46] rounded-xl text-sm focus:ring-2 focus:ring-[#1a68f0] focus:border-transparent outline-none"
+                        />
+                        @error('password') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-[#828282] dark:text-[#9CA3AF] mb-1.5">Konfirmasi Kata Sandi</label>
+                        <input
+                            type="password"
+                            wire:model="password_confirmation"
+                            class="w-full px-4 py-2.5 bg-white dark:bg-[#18181B] border border-slate-200 dark:border-[#3F3F46] rounded-xl text-sm focus:ring-2 focus:ring-[#1a68f0] focus:border-transparent outline-none"
+                        />
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-[#828282] dark:text-[#9CA3AF] mb-1.5">Telepon</label>

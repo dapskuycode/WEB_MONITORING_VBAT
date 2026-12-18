@@ -2,8 +2,13 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\AdminAuditLog;
 use App\Models\User;
 use App\Services\ToastService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -17,62 +22,168 @@ class UserManager extends Component
     public $selectedUserId = null;
     public $name = '';
     public $email = '';
-    public $role = 'siswa';
+    public $role = 'student';
     public $phone = '';
+    public $password = '';
+    public $password_confirmation = '';
 
     protected $queryString = ['search', 'roleFilter'];
 
-    public function openEditModal($id)
+    public function openCreateModal(): void
     {
+        $this->resetValidation();
+        $this->reset(['selectedUserId', 'name', 'email', 'phone', 'password', 'password_confirmation']);
+        $this->role = 'student';
+        $this->showModal = true;
+    }
+
+    public function openEditModal($id): void
+    {
+        $this->resetValidation();
         $user = User::findOrFail($id);
         $this->selectedUserId = $user->id;
         $this->name = $user->name;
         $this->email = $user->email;
         $this->role = $user->role;
         $this->phone = $user->phone ?? '';
+        $this->password = '';
+        $this->password_confirmation = '';
         $this->showModal = true;
     }
 
-    public function closeModal()
+    public function closeModal(): void
     {
         $this->showModal = false;
-        $this->reset(['selectedUserId', 'name', 'email', 'role', 'phone']);
+        $this->resetValidation();
+        $this->reset(['selectedUserId', 'name', 'email', 'role', 'phone', 'password', 'password_confirmation']);
+        $this->role = 'student';
     }
 
-    public function save()
+    public function save(): void
     {
-        $this->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $this->selectedUserId,
-            'role' => 'required|in:siswa,sponsor,super_admin,owner',
-        ]);
+        $actor = Auth::user();
+        abort_unless($actor && $actor->isSuperAdmin(), 403);
 
-        $user = User::findOrFail($this->selectedUserId);
-        $user->update([
-            'name' => $this->name,
-            'email' => $this->email,
-            'role' => $this->role,
-            'phone' => $this->phone,
-        ]);
+        $isCreate = $this->selectedUserId === null;
 
-        ToastService::updated($this, 'User');
+        $rules = [
+            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'email' => [
+                'required',
+                'email:rfc',
+                'max:255',
+                $isCreate
+                    ? Rule::unique('users', 'email')
+                    : Rule::unique('users', 'email')->ignore($this->selectedUserId),
+            ],
+            'role' => ['required', Rule::in(User::ROLES)],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]+$/'],
+            'password' => $isCreate
+                ? ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()]
+                : ['nullable', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+        ];
+
+        $this->validate($rules);
+
+        if ($isCreate) {
+            $user = new User();
+            $user->name = $this->name;
+            $user->email = strtolower(trim($this->email));
+            $user->role = $this->role;
+            $user->phone = $this->phone !== '' ? $this->phone : null;
+            $user->password = Hash::make($this->password);
+            $user->save();
+
+            AdminAuditLog::create([
+                'action' => 'user.created',
+                'actor_type' => User::class,
+                'actor_id' => $actor->id,
+                'target_type' => User::class,
+                'target_id' => $user->id,
+                'before_state' => null,
+                'after_state' => $user->only(['name', 'email', 'role', 'phone']),
+                'reason' => 'Created by super_admin via Web Admin',
+            ]);
+
+            ToastService::created($this, 'User');
+        } else {
+            $user = User::findOrFail($this->selectedUserId);
+
+            if ($user->id === $actor->id && $this->role !== 'super_admin') {
+                $this->addError('role', 'Super Admin tidak dapat menurunkan role akunnya sendiri.');
+                return;
+            }
+
+            $before = $user->only(['name', 'email', 'role', 'phone']);
+            $roleChanged = $user->role !== $this->role;
+
+            $user->name = $this->name;
+            $user->email = strtolower(trim($this->email));
+            $user->role = $this->role;
+            $user->phone = $this->phone !== '' ? $this->phone : null;
+            if ($this->password !== '') {
+                $user->password = Hash::make($this->password);
+            }
+            $user->save();
+
+            if ($roleChanged || $this->password !== '') {
+                $user->tokens()->delete();
+            }
+
+            AdminAuditLog::create([
+                'action' => 'user.updated',
+                'actor_type' => User::class,
+                'actor_id' => $actor->id,
+                'target_type' => User::class,
+                'target_id' => $user->id,
+                'before_state' => $before,
+                'after_state' => $user->only(['name', 'email', 'role', 'phone']),
+                'reason' => 'Updated by super_admin via Web Admin',
+            ]);
+
+            ToastService::updated($this, 'User');
+        }
+
         $this->closeModal();
     }
 
-    public function delete($id)
+    public function delete($id): void
     {
-        User::findOrFail($id)->delete();
+        $actor = Auth::user();
+        abort_unless($actor && $actor->isSuperAdmin(), 403);
+
+        $user = User::findOrFail($id);
+        if ($user->id === $actor->id) {
+            session()->flash('error', 'Super Admin tidak dapat menghapus akunnya sendiri.');
+            return;
+        }
+
+        $before = $user->only(['name', 'email', 'role']);
+        $user->tokens()->delete();
+
+        AdminAuditLog::create([
+            'action' => 'user.deleted',
+            'actor_type' => User::class,
+            'actor_id' => $actor->id,
+            'target_type' => User::class,
+            'target_id' => $user->id,
+            'before_state' => $before,
+            'after_state' => null,
+            'reason' => 'Deleted by super_admin via Web Admin',
+        ]);
+
+        $user->delete();
         ToastService::deleted($this, 'User');
     }
 
     public function render()
     {
         $users = User::query()
-            ->when($this->search, fn($q) => $q->where(function($q) {
+            ->when($this->search, fn ($q) => $q->where(function ($q) {
                 $q->where('name', 'like', "%{$this->search}%")
-                  ->orWhere('email', 'like', "%{$this->search}%");
+                    ->orWhere('email', 'like', "%{$this->search}%");
             }))
-            ->when($this->roleFilter, fn($q) => $q->where('role', $this->roleFilter))
+            ->when($this->roleFilter, fn ($q) => $q->where('role', $this->roleFilter))
             ->latest()
             ->paginate(10);
 

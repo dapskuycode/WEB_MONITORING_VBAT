@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AdminApiController;
+use App\Http\Controllers\Api\AdminInfoApiController;
+use App\Http\Controllers\Api\AdminUserApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\BookmarkApiController;
 use App\Http\Controllers\Api\CampaignApiController;
@@ -171,7 +173,7 @@ Route::prefix('v1')->group(function () {
 
     // 1. Sponsor & Product — Public read
     Route::get('/sponsors/tiers', [SponsorApiController::class, 'listTiers']);
-    Route::get('/sponsors/partners', [SponsorApiController::class, 'showcase']);
+    Route::get('/sponsors/showcase', [SponsorApiController::class, 'showcase']);
     Route::get('/sponsors', [SponsorApiController::class, 'index']);
     Route::get('/sponsors/{sponsor}', [SponsorApiController::class, 'show']);
     Route::get('/sponsors/{sponsor}/storefront', [SponsorApiController::class, 'storefront']);
@@ -358,6 +360,19 @@ Route::prefix('v1')->group(function () {
 
         // Push Broadcast (M2)
         Route::post('/push-broadcast', [AdminApiController::class, 'createPushBroadcast']);
+
+        // User Management & Manual Membership Grant (super_admin only)
+        Route::get('/users', [AdminUserApiController::class, 'index']);
+        Route::post('/users', [AdminUserApiController::class, 'store']);
+        Route::put('/users/{id}', [AdminUserApiController::class, 'update'])->whereNumber('id');
+        Route::delete('/users/{id}', [AdminUserApiController::class, 'destroy'])->whereNumber('id');
+        Route::post('/users/{id}/membership', [AdminUserApiController::class, 'grantMembership'])->whereNumber('id');
+
+        // One-way Info Center / Thread Management (super_admin only)
+        Route::get('/info', [AdminInfoApiController::class, 'index']);
+        Route::post('/info', [AdminInfoApiController::class, 'store']);
+        Route::put('/info/{id}', [AdminInfoApiController::class, 'update'])->whereNumber('id');
+        Route::delete('/info/{id}', [AdminInfoApiController::class, 'destroy'])->whereNumber('id');
     });
 
     // 5. Webhooks (public, no auth)

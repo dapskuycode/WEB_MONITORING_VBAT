@@ -12,9 +12,15 @@ class InfoContent extends Model
     protected $fillable = [
         'slug',
         'title',
+        'category',
         'body',
         'is_premium',
         'whatsapp_number',
+        'cta_label',
+        'external_url',
+        'image_url',
+        'is_featured_popup',
+        'created_by',
         'published_at',
     ];
 
@@ -22,6 +28,7 @@ class InfoContent extends Model
     {
         return [
             'is_premium' => 'boolean',
+            'is_featured_popup' => 'boolean',
             'published_at' => 'datetime',
         ];
     }

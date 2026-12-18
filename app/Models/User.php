@@ -23,6 +23,14 @@ class User extends Authenticatable implements PasskeyUser
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
+    public const ROLES = [
+        'student',
+        'technician',
+        'instructor',
+        'sponsor',
+        'super_admin',
+    ];
+
     protected $fillable = [
         'name',
         'email',
@@ -80,9 +88,14 @@ class User extends Authenticatable implements PasskeyUser
         return $this->role === 'sponsor';
     }
 
+    public function isTechnician(): bool
+    {
+        return $this->role === 'technician';
+    }
+
     public function isTeknisi(): bool
     {
-        return $this->role === 'teknisi';
+        return $this->isTechnician();
     }
 
     public function isInstructor(): bool
