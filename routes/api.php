@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminApiController;
 use App\Http\Controllers\Api\AdminInfoApiController;
 use App\Http\Controllers\Api\AdminUserApiController;
+use App\Http\Controllers\Api\AlumniShopApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\BookmarkApiController;
 use App\Http\Controllers\Api\CampaignApiController;
@@ -30,11 +31,13 @@ use App\Http\Controllers\Api\MediaServeController;
 use App\Http\Controllers\Api\MembershipController;
 use App\Http\Controllers\Api\NotificationApiController;
 use App\Http\Controllers\Api\OAuthController;
+use App\Http\Controllers\Api\OfficialStoreApiController;
 use App\Http\Controllers\Api\PaymentApiController;
 use App\Http\Controllers\Api\PlacementApiController;
 use App\Http\Controllers\Api\PlaybackController;
 use App\Http\Controllers\Api\PublicMediaController;
 use App\Http\Controllers\Api\QuizApiController;
+use App\Http\Controllers\Api\SearchApiController;
 use App\Http\Controllers\Api\SponsorApiController;
 use App\Http\Controllers\Api\SponsorProductApiController;
 use App\Http\Controllers\Api\StudentCourseController;
@@ -71,6 +74,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/wishlist/toggle', [TrackerApiController::class, 'toggleWishlist']);
         Route::get('/wishlist/user', [TrackerApiController::class, 'getUserWishlist']);
         Route::post('/auth/logout', [AuthApiController::class, 'logout']);
+        Route::delete('/auth/account', [AuthApiController::class, 'deleteAccount']);
+        Route::get('/user/notification-preferences', [DemographicApiController::class, 'getNotificationPreferences']);
+        Route::put('/user/notification-preferences', [DemographicApiController::class, 'updateNotificationPreferences']);
+        Route::get('/user/alumni-shop', [AlumniShopApiController::class, 'myShop']);
+        Route::put('/user/alumni-shop', [AlumniShopApiController::class, 'upsertMyShop']);
         Route::get('/lms/dashboard', [LmsOutcomeController::class, 'dashboard']);
         Route::get('/lms/history', [LmsOutcomeController::class, 'history']);
         Route::get('/lms/courses/{id}/outcome', [LmsOutcomeController::class, 'course'])->whereNumber('id');
@@ -213,6 +221,10 @@ Route::prefix('v1')->group(function () {
     Route::get('/sponsors/partners', [CampaignApiController::class, 'getBrandPartners']);
     Route::get('/shop/products', [CampaignApiController::class, 'getAllProducts']);
     Route::get('/shop/best-deals', [CampaignApiController::class, 'getBestDeals']);
+    Route::get('/shop/official-store', [OfficialStoreApiController::class, 'index']);
+    Route::get('/search', [SearchApiController::class, 'search']);
+    Route::get('/search/popular', [SearchApiController::class, 'popular']);
+    Route::get('/alumni/shops', [AlumniShopApiController::class, 'index']);
 
     // 2. Harga Dinamis & Event Diskon Global — Public read
     Route::get('/shop/events', [EventApiController::class, 'getActiveEvent']);
@@ -374,6 +386,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/info', [AdminInfoApiController::class, 'store']);
         Route::put('/info/{id}', [AdminInfoApiController::class, 'update'])->whereNumber('id');
         Route::delete('/info/{id}', [AdminInfoApiController::class, 'destroy'])->whereNumber('id');
+
+        // Alumni Directory Moderation (super_admin only)
+        Route::put('/alumni-shops/{id}/moderate', [AlumniShopApiController::class, 'moderate'])->whereNumber('id');
     });
 
     // 5. Webhooks (public, no auth)

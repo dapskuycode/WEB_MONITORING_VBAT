@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AdminAuditLog;
 use App\Models\User;
 use App\Notifications\PasswordResetCode;
 use Illuminate\Http\JsonResponse;
@@ -109,6 +110,78 @@ class AuthApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Logged out successfully',
+        ]);
+    }
+
+    /**
+     * Self-service account deletion (App Store & Play Store compliance).
+     * Requires current_password verification, revokes all tokens/offline licenses/push tokens,
+     * and soft-deletes the account with audit logging.
+     *
+     * DELETE /api/v1/auth/account
+     */
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'string'],
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($request->string('current_password')->toString(), $user->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kata sandi saat ini tidak sesuai.',
+                'errors' => [
+                    'current_password' => ['Kata sandi saat ini tidak sesuai.'],
+                ],
+            ], 422);
+        }
+
+        if ($user->isSuperAdmin() && User::where('role', 'super_admin')->count() <= 1) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'LAST_SUPER_ADMIN'],
+                'message' => 'Tidak dapat menghapus satu-satunya akun Super Admin yang aktif.',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($user, $request) {
+            $user->tokens()->delete();
+
+            if (Schema::hasTable('lms_offline_licenses')) {
+                DB::table('lms_offline_licenses')
+                    ->where('user_id', $user->id)
+                    ->whereNull('revoked_at')
+                    ->update(['revoked_at' => now()]);
+            }
+
+            if (Schema::hasTable('lms_device_push_tokens')) {
+                DB::table('lms_device_push_tokens')
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
+
+            AdminAuditLog::create([
+                'action' => 'account.self_deleted',
+                'actor_type' => User::class,
+                'actor_id' => $user->id,
+                'target_type' => User::class,
+                'target_id' => $user->id,
+                'before_state' => ['email' => $user->email, 'role' => $user->role],
+                'after_state' => ['deleted' => true],
+                'reason' => 'User requested self-service account deletion',
+                'ip_address' => $request->ip(),
+                'user_agent' => substr((string) $request->userAgent(), 0, 255),
+            ]);
+
+            $user->forceFill(['anonymized_at' => now()])->save();
+            $user->delete();
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Akun Anda berhasil dihapus dan seluruh sesi telah dicabut.',
         ]);
     }
 
