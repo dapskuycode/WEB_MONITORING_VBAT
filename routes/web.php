@@ -60,6 +60,7 @@ Route::middleware(['auth'])->group(function () {
         Route::view('admin/campaigns', 'pages.admin.campaigns')->name('admin.campaigns');
         Route::view('admin/events', 'pages.admin.events')->name('admin.events');
         Route::view('admin/best-deals', 'pages.admin.best-deals')->name('admin.best-deals');
+        Route::view('admin/classes', 'pages.admin.classes')->name('admin.classes');
         Route::view('admin/bulk-upload', 'pages.admin.bulk-upload')->name('admin.bulk-upload');
         Route::view('admin/notifications', 'pages.admin.notifications')->name('admin.notifications');
         Route::view('admin/users', 'pages.admin.users')->name('admin.users');
