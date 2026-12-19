@@ -35,6 +35,7 @@ class Entitlement extends Model
         'status',
         'source',
         'transaction_reference',
+        'note',
     ];
 
     protected $casts = [

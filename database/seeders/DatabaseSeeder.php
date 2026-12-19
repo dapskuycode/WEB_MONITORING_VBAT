@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             FeedConfigSeeder::class,
             GamificationSeeder::class,
             PaymentPackageSeeder::class,
+            AccessRuleSeeder::class,
         ]);
     }
 }

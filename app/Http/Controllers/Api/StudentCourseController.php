@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Entitlement;
 use App\Models\User;
+use App\Services\AccessRuleService;
 use App\Services\EntitlementService;
 use App\Services\LmsProgressService;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,6 +31,12 @@ class StudentCourseController extends Controller
         $query = $this->visibleCourses();
         if ($scope === 'mine') {
             $packages = $request->user()->entitlements()->pluck('package_type')->all();
+            $rules = app(AccessRuleService::class);
+            foreach (['android', 'iphone'] as $type) {
+                if ($rules->hasStarted($request->user(), $type)) {
+                    $packages[] = $type;
+                }
+            }
             $types = array_values(array_intersect(Course::TYPES, $packages));
             if (in_array(Entitlement::PACKAGE_BUNDLING, $packages, true)) {
                 $types = array_unique([...$types, 'android', 'iphone']);
