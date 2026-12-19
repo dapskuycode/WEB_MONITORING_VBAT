@@ -157,6 +157,15 @@ class ContentCms extends Component
         abort_unless((bool) auth()->user()?->isLmsManager(), 403);
     }
 
+    /** Tautan dari Manajemen Kelas membuka kelas yang dipilih. */
+    public function mount(): void
+    {
+        $course = request()->integer('course');
+        if ($course > 0) {
+            $this->selectCourse($course);
+        }
+    }
+
     public function updatedSearch(): void
     {
         $this->resetPage();

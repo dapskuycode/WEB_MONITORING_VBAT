@@ -196,7 +196,7 @@
                                         $currentPageIcon = $currentPageIcon ?? 'fa-calendar-alt';
                                         $currentPageTitle = $currentPageTitle ?? 'Event & Diskon Shop';
                                         $currentPageDescription = $currentPageDescription ?: 'Kelola event dan program diskon untuk toko teknisi dan pengguna.';
-                                    } elseif (request()->routeIs('admin.classes', 'admin.bulk-upload')) {
+                                    } elseif (request()->routeIs('admin.classes*', 'admin.sales', 'admin.bulk-upload')) {
                                         $currentPageIcon = $currentPageIcon ?? 'fa-chalkboard-teacher';
                                         $currentPageTitle = $currentPageTitle ?? 'Manajemen Kelas';
                                         $currentPageDescription = $currentPageDescription ?: 'Buat, susun, impor, dan terbitkan kelas belajar mandiri dalam satu tempat.';
