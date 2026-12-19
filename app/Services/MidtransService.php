@@ -66,12 +66,16 @@ class MidtransService
 
         $orderId = 'VBAT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8));
 
+        // Harga dihitung di server dari paket dan aturan promo, tidak pernah dari klien.
+        $price = app(AccessRuleService::class)->bestPrice($user, $package)['price'];
+
         // Create pending transaction record (amount ALWAYS taken from DB package)
         $transaction = PaymentTransaction::create([
             'user_id' => $user->id,
             'payment_package_id' => $package->id,
             'external_reference' => $orderId,
-            'amount' => $package->price,
+            'amount' => $price,
+            'package_snapshot' => $package->terms(),
             'payment_method' => $paymentMethod ?? 'all',
             'status' => 'pending',
         ]);
@@ -79,7 +83,7 @@ class MidtransService
         $payload = [
             'transaction_details' => [
                 'order_id' => $orderId,
-                'gross_amount' => (int) $package->price,
+                'gross_amount' => $price,
             ],
             'enabled_payments' => self::resolveEnabledPayments($paymentMethod),
             'customer_details' => [
@@ -89,7 +93,7 @@ class MidtransService
             ],
             'item_details' => [[
                 'id' => $package->code,
-                'price' => (int) $package->price,
+                'price' => $price,
                 'quantity' => 1,
                 'name' => $package->name,
             ]],
@@ -113,7 +117,7 @@ class MidtransService
         return [
             'transaction_id' => $transaction->id,
             'order_id' => $orderId,
-            'amount' => (int) $package->price,
+            'amount' => $price,
             'payment_method' => $paymentMethod ?? 'all',
             'snap_token' => $data['token'] ?? null,
             'redirect_url' => $data['redirect_url'] ?? null,

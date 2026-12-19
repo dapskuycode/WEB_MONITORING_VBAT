@@ -9,6 +9,7 @@ use App\Models\WebhookLog;
 use App\Services\MidtransService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -160,16 +161,9 @@ class WebhookController extends Controller
         ]);
 
         // Grant entitlement based on package
-        $package = $transaction->package;
-        $entitlements = $package->entitlements;
+        $terms = $transaction->package_snapshot ?? $transaction->package->terms();
 
-        $courseTypes = is_array($entitlements['course_type'] ?? null)
-            ? $entitlements['course_type']
-            : [$entitlements['course_type'] ?? null];
-
-        foreach ($courseTypes as $courseType) {
-            if (!$courseType) continue;
-
+        foreach ($terms['course_types'] as $courseType) {
             // Check existing entitlement (avoid duplicate)
             $existing = Entitlement::where('user_id', $transaction->user_id)
                 ->where('package_type', $courseType)
@@ -184,14 +178,22 @@ class WebhookController extends Controller
                 continue;
             }
 
+            $expiresAt = null; // one_time = permanent
+            if ($terms['access_days']) {
+                // Perpanjangan menambah sisa masa aktif, bukan memotongnya.
+                $current = Entitlement::where('user_id', $transaction->user_id)
+                    ->where('package_type', $courseType)->active()->max('expires_at');
+                $expiresAt = ($current ? Carbon::parse($current) : now())->addDays($terms['access_days']);
+            } elseif ($terms['type'] === 'subscription' && $terms['subscription_months']) {
+                $expiresAt = now()->addMonths($terms['subscription_months']);
+            }
+
             Entitlement::create([
                 'user_id' => $transaction->user_id,
                 'package_type' => $courseType,
                 'status' => Entitlement::STATUS_ACTIVE,
                 'starts_at' => now(),
-                'expires_at' => $package->type === 'subscription' && $package->subscription_months
-                    ? now()->addMonths($package->subscription_months)
-                    : null, // one_time = permanent
+                'expires_at' => $expiresAt,
                 'source' => 'purchase',
                 'transaction_reference' => $transaction->external_reference,
             ]);

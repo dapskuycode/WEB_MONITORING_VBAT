@@ -40,10 +40,23 @@ class PaymentPackageSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 3,
             ],
+            [
+                'code' => 'perpanjangan-tahunan',
+                'name' => 'Perpanjangan Tahunan',
+                'description' => 'Perpanjang akses semua kelas selama 365 hari',
+                'price' => 100000,
+                'type' => 'subscription',
+                'access_days' => 365,
+                'entitlements' => ['course_type' => ['android', 'iphone', 'premium']],
+                'metadata' => ['renewal_only' => true],
+                'is_active' => false,
+                'sort_order' => 4,
+            ],
         ];
 
         foreach ($packages as $data) {
-            PaymentPackage::updateOrCreate(
+            // Paket yang sudah ada dibiarkan supaya harga atur admin tidak tertimpa.
+            PaymentPackage::firstOrCreate(
                 ['code' => $data['code']],
                 $data
             );
