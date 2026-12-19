@@ -10,7 +10,7 @@ use App\Models\User;
 
 class EntitlementService
 {
-    /** @return array{has_access: bool, reason: string, expires_at: ?string, state: string} */
+    /** @return array{has_access: bool, reason: string, expires_at: ?string, state: string, offer_renewal?: bool} */
     public function accessForType(User $user, string $type): array
     {
         if ($type === Course::TYPE_FREE_CLASS) {
@@ -38,6 +38,21 @@ class EntitlementService
                 $latest?->starts_at !== null && $latest->starts_at->isFuture() => 'not_started',
                 default => 'locked_entitlement',
             };
+        }
+
+        $rules = app(AccessRuleService::class);
+        $free = $rules->freeAccess($user, $type);
+        if ($free !== null && ($grants->isEmpty() || ($expiry !== null && ($free['expires_at'] === null || $free['expires_at']->greaterThan($expiry))))) {
+            return [
+                'has_access' => true, 'state' => 'accessible', 'reason' => 'access_rule',
+                'expires_at' => $free['expires_at']?->toIso8601String(),
+            ];
+        }
+        if ($grants->isEmpty() && ($ended = $rules->renewalDue($user, $type)) !== null) {
+            return [
+                'has_access' => false, 'state' => 'expired', 'reason' => 'expired',
+                'expires_at' => $ended->toIso8601String(), 'offer_renewal' => true,
+            ];
         }
 
         return [

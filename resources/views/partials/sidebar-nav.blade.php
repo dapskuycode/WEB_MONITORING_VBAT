@@ -191,14 +191,14 @@
             </a>
 
             <a 
-                href="{{ route('admin.bulk-upload') }}" 
+                href="{{ route('admin.classes') }}" 
                 wire:navigate 
-                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.bulk-upload') ? 'bg-[#EBF3FE] text-[#1a68f0] dark:bg-blue-950/50 dark:text-blue-400 font-semibold' : 'text-slate-800 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800' }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('admin.classes*', 'admin.sales', 'admin.bulk-upload') ? 'bg-[#EBF3FE] text-[#1a68f0] dark:bg-blue-950/50 dark:text-blue-400 font-semibold' : 'text-slate-800 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800' }}"
                 :class="sidebarOpen ? '' : 'justify-center px-0'"
-                :title="!sidebarOpen ? 'Bulk Upload Materi Kelas' : ''"
+                :title="!sidebarOpen ? 'Manajemen Kelas' : ''"
             >
-                <i class="fas fa-cloud-upload-alt w-5 h-5 shrink-0 {{ request()->routeIs('admin.bulk-upload') ? 'text-[#1a68f0] dark:text-blue-400' : 'text-slate-500 dark:text-zinc-400' }}"></i>
-                <span x-show="sidebarOpen" x-transition.opacity class="truncate">Bulk Upload Materi Kelas</span>
+                <i class="fas fa-chalkboard-teacher w-5 h-5 shrink-0 {{ request()->routeIs('admin.classes*', 'admin.sales', 'admin.bulk-upload') ? 'text-[#1a68f0] dark:text-blue-400' : 'text-slate-500 dark:text-zinc-400' }}"></i>
+                <span x-show="sidebarOpen" x-transition.opacity class="truncate">Manajemen Kelas</span>
             </a>
 
             @if(auth()->user()?->isSuperAdmin() || auth()->user()?->isInstructor())

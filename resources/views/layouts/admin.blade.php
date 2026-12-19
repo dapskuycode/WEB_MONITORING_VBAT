@@ -196,10 +196,10 @@
                                         $currentPageIcon = $currentPageIcon ?? 'fa-calendar-alt';
                                         $currentPageTitle = $currentPageTitle ?? 'Event & Diskon Shop';
                                         $currentPageDescription = $currentPageDescription ?: 'Kelola event dan program diskon untuk toko teknisi dan pengguna.';
-                                    } elseif (request()->routeIs('admin.bulk-upload')) {
-                                        $currentPageIcon = $currentPageIcon ?? 'fa-cloud-upload-alt';
-                                        $currentPageTitle = $currentPageTitle ?? 'Bulk Upload Materi Kelas Video';
-                                        $currentPageDescription = $currentPageDescription ?: 'Unggah materi pembelajaran dalam jumlah banyak menggunakan template Excel atau CSV.';
+                                    } elseif (request()->routeIs('admin.classes*', 'admin.sales', 'admin.bulk-upload')) {
+                                        $currentPageIcon = $currentPageIcon ?? 'fa-chalkboard-teacher';
+                                        $currentPageTitle = $currentPageTitle ?? 'Manajemen Kelas';
+                                        $currentPageDescription = $currentPageDescription ?: 'Buat, susun, impor, dan terbitkan kelas belajar mandiri dalam satu tempat.';
                                     } elseif (request()->routeIs('admin.notifications')) {
                                         $currentPageIcon = $currentPageIcon ?? 'fa-bell';
                                         $currentPageTitle = $currentPageTitle ?? 'Push Notification Manager (FCM)';
