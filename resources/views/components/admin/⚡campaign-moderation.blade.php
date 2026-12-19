@@ -1,19 +1,41 @@
 <?php
 
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use App\Models\Campaign;
+use App\Models\Sponsor;
+use App\Support\CampaignMediaRules;
 
 new class extends Component
 {
+    use WithFileUploads;
+
     public $campaigns;
+    public $sponsors = [];
     public $statusFilter = 'all';
     public $placementFilter = 'all';
     public $editingLimitId = null;
     public $newLimit = 1000;
     public $newWeight = 1;
 
+    // Form Upload Banner Admin (semua slot: Hero 16:9, Horizontal 3:1, Card 4:5, Pop-Up)
+    public bool $showCreateModal = false;
+    public string $newTitle = '';
+    public $newSponsorId = '';
+    public string $newPlacementType = 'hero_slider';
+    public string $newMediaType = 'image';
+    public $newMediaFile = null;
+    public string $newTargetUrl = '';
+    public string $newDescription = '';
+    public string $newStartDate = '';
+    public string $newEndDate = '';
+    public int $newDailyLimit = 1000;
+    public int $newCampaignWeight = 10;
+    public string $feedbackMessage = '';
+
     public function mount()
     {
+        $this->sponsors = Sponsor::where('is_active', true)->orderBy('name')->get();
         $this->loadCampaigns();
     }
 
@@ -68,12 +90,83 @@ new class extends Component
 
     public function getActiveHeroCountProperty()
     {
-        return Campaign::active()->where('placement_type', 'hero_slider')->count();
+        return Campaign::active()->whereIn('placement_type', ['hero_slider', 'hero'])->count();
+    }
+
+    public function getActiveHorizontalCountProperty()
+    {
+        return Campaign::active()->whereIn('placement_type', ['shop_horizontal', 'horizontal', 'horizontal_infeed'])->count();
+    }
+
+    public function getActiveCardCountProperty()
+    {
+        return Campaign::active()->whereIn('placement_type', ['card_slider', 'card', 'card_infeed'])->count();
     }
 
     public function getActivePopupCountProperty()
     {
-        return Campaign::active()->where('placement_type', 'popup_modal')->count();
+        return Campaign::active()->whereIn('placement_type', ['popup_modal', 'popup'])->count();
+    }
+
+    public function openCreateModal()
+    {
+        $this->resetValidation();
+        $this->feedbackMessage = '';
+        $this->newTitle = '';
+        $this->newSponsorId = $this->sponsors->first()?->id ?? '';
+        $this->newPlacementType = $this->placementFilter !== 'all' ? $this->placementFilter : 'hero_slider';
+        $this->newMediaType = 'image';
+        $this->newMediaFile = null;
+        $this->newTargetUrl = '';
+        $this->newDescription = '';
+        $this->newStartDate = now()->toDateString();
+        $this->newEndDate = now()->addDays(30)->toDateString();
+        $this->newDailyLimit = 1000;
+        $this->newCampaignWeight = 10;
+        $this->showCreateModal = true;
+    }
+
+    public function createBanner()
+    {
+        $this->validate([
+            'newTitle' => 'required|string|max:255',
+            'newSponsorId' => 'required|exists:sponsors,id',
+            'newPlacementType' => 'required|in:hero_slider,shop_horizontal,card_slider,popup_modal',
+            'newMediaType' => 'required|in:image,video',
+            'newMediaFile' => CampaignMediaRules::media(true),
+            'newTargetUrl' => 'nullable|string|max:500',
+            'newDescription' => 'nullable|string|max:1000',
+            'newStartDate' => 'nullable|date',
+            'newEndDate' => 'nullable|date|after_or_equal:newStartDate',
+            'newDailyLimit' => 'required|integer|min:0',
+            'newCampaignWeight' => 'required|integer|min:1|max:100',
+        ], [
+            'newTitle.required' => 'Judul banner wajib diisi.',
+            'newSponsorId.required' => 'Pilih mitra sponsor terlebih dahulu.',
+            'newMediaFile.required' => 'File gambar/video banner wajib diunggah.',
+        ]);
+
+        $path = $this->newMediaFile->store('campaigns', 'public');
+
+        Campaign::create([
+            'sponsor_id' => $this->newSponsorId,
+            'title' => $this->newTitle,
+            'placement_type' => $this->newPlacementType,
+            'media_type' => $this->newMediaType,
+            'media_path' => $path,
+            'target_url' => $this->newTargetUrl ?: null,
+            'description' => $this->newDescription ?: null,
+            'start_date' => $this->newStartDate ?: null,
+            'end_date' => $this->newEndDate ?: null,
+            'daily_limit' => $this->newDailyLimit,
+            'weight' => $this->newCampaignWeight,
+            'status' => 'approved',
+        ]);
+
+        $this->showCreateModal = false;
+        $this->newMediaFile = null;
+        $this->feedbackMessage = 'Banner berhasil diunggah dan langsung tayang di aplikasi.';
+        $this->loadCampaigns();
     }
 
     public function editLimits($id)
@@ -113,25 +206,48 @@ new class extends Component
 ?>
 
 <div class="space-y-6 text-[#212121] dark:text-zinc-100">
-    <!-- Filter Bar: Slot Indicators (Left) + Filter Dropdowns (Right) -->
+    @if ($feedbackMessage)
+        <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between">
+            <span>{{ $feedbackMessage }}</span>
+            <button wire:click="$set('feedbackMessage', '')" class="text-emerald-600 hover:text-emerald-800 ml-3">&times;</button>
+        </div>
+    @endif
+
+    <!-- Filter Bar: Slot Indicators (Left) + Filter Dropdowns & Upload CTA (Right) -->
     <div class="p-3.5 sm:p-4 bg-white dark:bg-zinc-900 rounded-[12px] border border-slate-200/80 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 shadow-sm">
         <!-- Left: Slot Indicators -->
-        <div class="flex flex-wrap items-center gap-2.5">
-            <!-- Slot Hero -->
-            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-xs font-bold text-blue-700 dark:text-blue-400">
-                <i class="fas fa-bookmark"></i>
-                <span>Slot Hero: {{ $this->activeHeroCount }} dari 6</span>
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Slot A: Hero -->
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-xs font-bold text-blue-700 dark:text-blue-400">
+                <i class="fas fa-images"></i>
+                <span>Hero (A): {{ $this->activeHeroCount }}/6</span>
+            </div>
+
+            <!-- Slot B: Horizontal -->
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 text-xs font-bold text-indigo-700 dark:text-indigo-400">
+                <i class="fas fa-arrows-alt-h"></i>
+                <span>Horizontal (B): {{ $this->activeHorizontalCount }}/6</span>
+            </div>
+
+            <!-- Slot C: Card -->
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                <i class="fas fa-th-large"></i>
+                <span>Card (C): {{ $this->activeCardCount }}/10</span>
             </div>
 
             <!-- Pop Up Aktif -->
-            <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900/60 text-xs font-bold text-orange-700 dark:text-orange-400">
+            <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900/60 text-xs font-bold text-orange-700 dark:text-orange-400">
                 <i class="fas fa-window-maximize"></i>
-                <span>Pop Up Aktif: {{ $this->activePopupCount }} dari 1</span>
+                <span>Pop Up: {{ $this->activePopupCount }}</span>
             </div>
         </div>
 
-        <!-- Right: Filter Dropdowns -->
+        <!-- Right: Filter Dropdowns + Upload Banner Button -->
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button wire:click="openCreateModal" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1a68f0] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>Upload Banner</span>
+            </button>
             <!-- Placement Filter Dropdown -->
             <div class="relative">
                 <select wire:model.live="placementFilter" class="appearance-none px-3.5 py-2 pr-8 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs sm:text-sm font-semibold text-[#212121] dark:text-zinc-100 hover:border-slate-300 dark:hover:border-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#1a68f0]/20 focus:border-[#1a68f0] transition cursor-pointer">
@@ -180,10 +296,10 @@ new class extends Component
                             $isVideo = $camp->media_type === 'video' || str_ends_with(strtolower($mediaUrl ?? ''), '.mp4');
                             
                             $placementLabel = match($camp->placement_type) {
-                                'hero_slider' => 'Hero Slide (16:9)',
-                                'shop_horizontal' => 'Horizontal Slider',
-                                'card_slider' => 'Card Slider',
-                                'popup_modal' => 'Pop Up Iklan',
+                                'hero_slider', 'hero' => 'Hero Slide · Slot A (16:9)',
+                                'shop_horizontal', 'horizontal', 'horizontal_infeed' => 'Horizontal Slider · Slot B (3:1)',
+                                'card_slider', 'card', 'card_infeed' => 'Card Slider · Slot C (4:5)',
+                                'popup_modal', 'popup' => 'Pop Up Iklan',
                                 default => $camp->placement_type,
                             };
                         @endphp
@@ -262,6 +378,105 @@ new class extends Component
             </table>
         </div>
     </div>
+
+    <!-- Modal Upload Banner Admin -->
+    @if ($showCreateModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/75 p-4 backdrop-blur-sm overflow-y-auto">
+            <div class="bg-white dark:bg-[#242424] border border-[#E0E0E0] dark:border-[#3F3F46] rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4 text-[#212121] dark:text-[#F3F4F6] my-auto">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-[#3F3F46] pb-3">
+                    <div>
+                        <h3 class="text-base font-bold">Upload Banner Baru</h3>
+                        <p class="text-xs text-[#828282] dark:text-zinc-400">Banner yang diunggah Admin otomatis disetujui & tampil melalui API.</p>
+                    </div>
+                    <button wire:click="$set('showCreateModal', false)" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+                </div>
+
+                <form wire:submit.prevent="createBanner" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Judul Banner *</label>
+                        <input type="text" wire:model="newTitle" placeholder="Contoh: Promo Spesial Sparepart Original" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] focus:outline-none focus:border-[#1a68f0]">
+                        @error('newTitle') <span class="text-[11px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Mitra Sponsor *</label>
+                            <select wire:model="newSponsorId" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] focus:outline-none focus:border-[#1a68f0]">
+                                <option value="">-- Pilih Sponsor --</option>
+                                @foreach ($sponsors as $sp)
+                                    <option value="{{ $sp->id }}">{{ $sp->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('newSponsorId') <span class="text-[11px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Penempatan Slot *</label>
+                            <select wire:model="newPlacementType" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] focus:outline-none focus:border-[#1a68f0]">
+                                <option value="hero_slider">Hero Slider · Slot A (16:9)</option>
+                                <option value="shop_horizontal">Horizontal Pemisah · Slot B (3:1)</option>
+                                <option value="card_slider">Card Slider Mosaic · Slot C (4:5)</option>
+                                <option value="popup_modal">Pop-Up Iklan Startup</option>
+                            </select>
+                            @error('newPlacementType') <span class="text-[11px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Tipe Media</label>
+                            <select wire:model="newMediaType" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] focus:outline-none focus:border-[#1a68f0]">
+                                <option value="image">Gambar (JPG / PNG / WEBP)</option>
+                                <option value="video">Video (MP4)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Unggah File Media *</label>
+                            <input type="file" wire:model="newMediaFile" accept="image/*,video/mp4" class="w-full text-xs text-slate-600 dark:text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            @error('newMediaFile') <span class="text-[11px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold mb-1">URL Tujuan (Opsional — https:// atau vbat://)</label>
+                        <input type="text" wire:model="newTargetUrl" placeholder="https://shopee.co.id/... atau vbat://sponsor/1" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] focus:outline-none focus:border-[#1a68f0]">
+                        @error('newTargetUrl') <span class="text-[11px] text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Mulai Tayang</label>
+                            <input type="date" wire:model="newStartDate" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Berakhir</label>
+                            <input type="date" wire:model="newEndDate" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Limit Harian (0 = tanpa batas)</label>
+                            <input type="number" wire:model="newDailyLimit" min="0" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Prioritas / Bobot (1–100)</label>
+                            <input type="number" wire:model="newCampaignWeight" min="1" max="100" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338]">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-[#3F3F46]">
+                        <button type="button" wire:click="$set('showCreateModal', false)" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-[#333338] text-[#828282] dark:text-[#9CA3AF] hover:bg-slate-200 transition-colors">Batal</button>
+                        <button type="submit" wire:loading.attr="disabled" class="px-4 py-2 text-xs font-bold rounded-lg bg-[#1a68f0] hover:bg-blue-700 text-white shadow-sm transition-colors">
+                            <span wire:loading.remove wire:target="createBanner">Simpan & Tayangkan</span>
+                            <span wire:loading wire:target="createBanner">Mengunggah...</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 
     <!-- Modal Edit Limit & Bobot -->
     @if ($editingLimitId)

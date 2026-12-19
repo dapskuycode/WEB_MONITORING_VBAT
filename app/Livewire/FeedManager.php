@@ -23,7 +23,7 @@ class FeedManager extends Component
     public $selectedCampaignId = null;
     public $campaignTitle = '';
     public $campaignSponsorId = null;
-    public $campaignPlacementType = 'hero';
+    public $campaignPlacementType = 'hero_slider';
     public $campaignMediaFile = null;
     public $campaignMediaType = 'image';
     public $campaignTargetUrl = '';
@@ -101,7 +101,7 @@ class FeedManager extends Component
         $this->validate([
             'campaignTitle' => 'required|string|max:255',
             'campaignSponsorId' => 'required|exists:sponsors,id',
-            'campaignPlacementType' => 'required|in:hero,card,horizontal,popup',
+            'campaignPlacementType' => 'required|in:hero_slider,shop_horizontal,card_slider,popup_modal,hero,card,horizontal,popup',
             'campaignTargetUrl' => 'nullable|url',
             'campaignMediaFile' => CampaignMediaRules::media(false),
             'campaignDailyLimit' => 'required|integer|min:0',
@@ -116,10 +116,18 @@ class FeedManager extends Component
             'campaignWeight.max' => 'Bobot maksimal 100.',
         ]);
 
+        $normalizedPlacement = match ($this->campaignPlacementType) {
+            'hero' => 'hero_slider',
+            'horizontal' => 'shop_horizontal',
+            'card' => 'card_slider',
+            'popup' => 'popup_modal',
+            default => $this->campaignPlacementType,
+        };
+
         $data = [
             'title' => $this->campaignTitle,
             'sponsor_id' => $this->campaignSponsorId,
-            'placement_type' => $this->campaignPlacementType,
+            'placement_type' => $normalizedPlacement,
             'media_type' => $this->campaignMediaType,
             'target_url' => $this->campaignTargetUrl,
             'description' => $this->campaignDescription,
@@ -174,7 +182,7 @@ class FeedManager extends Component
         $this->selectedCampaignId = null;
         $this->campaignTitle = '';
         $this->campaignSponsorId = null;
-        $this->campaignPlacementType = 'hero';
+        $this->campaignPlacementType = 'hero_slider';
         $this->campaignMediaFile = null;
         $this->campaignMediaType = 'image';
         $this->campaignTargetUrl = '';
@@ -183,7 +191,7 @@ class FeedManager extends Component
         $this->campaignWeight = 1;
         $this->campaignStartDate = '';
         $this->campaignEndDate = '';
-        $this->campaignStatus = 'draft';
+        $this->campaignStatus = 'approved';
     }
 
     // ===== BEST DEAL CRUD =====

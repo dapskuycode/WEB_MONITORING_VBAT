@@ -59,10 +59,10 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Placement Type *</label>
                         <select wire:model="campaignPlacementType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                            <option value="hero">Hero</option>
-                            <option value="card">Card</option>
-                            <option value="horizontal">Horizontal</option>
-                            <option value="popup">Popup</option>
+                            <option value="hero_slider">Hero Slider Beranda (16:9 · Slot A)</option>
+                            <option value="shop_horizontal">Banner Horizontal Pemisah (3:1 · Slot B)</option>
+                            <option value="card_slider">Card Slider Mosaic (4:5 · Slot C)</option>
+                            <option value="popup_modal">Pop-Up Iklan Startup</option>
                         </select>
                     </div>
 
@@ -117,9 +117,9 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Status</label>
                         <select wire:model="campaignStatus" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                            <option value="approved">Approved (Tayang)</option>
+                            <option value="pending">Pending</option>
                             <option value="draft">Draft</option>
-                            <option value="pending_review">Pending Review</option>
-                            <option value="active">Active</option>
                             <option value="paused">Paused</option>
                             <option value="rejected">Rejected</option>
                         </select>
@@ -147,10 +147,10 @@
                     </select>
                     <select wire:model.live="placementFilter" class="block w-full rounded-md border-gray-300 shadow-sm">
                         <option value="">-- All Placements --</option>
-                        <option value="hero">Hero</option>
-                        <option value="card">Card</option>
-                        <option value="horizontal">Horizontal</option>
-                        <option value="popup">Popup</option>
+                        <option value="hero_slider">Hero Slider (16:9)</option>
+                        <option value="shop_horizontal">Horizontal Slider (3:1)</option>
+                        <option value="card_slider">Card Slider (4:5)</option>
+                        <option value="popup_modal">Pop-Up Iklan</option>
                     </select>
                     <select wire:model.live="statusFilter" class="block w-full rounded-md border-gray-300 shadow-sm">
                         <option value="">-- All Status --</option>

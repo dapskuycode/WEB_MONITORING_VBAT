@@ -21,7 +21,7 @@ class CampaignApiController extends Controller
     {
         $campaigns = Campaign::with('sponsor')
             ->active()
-            ->where('placement_type', 'hero_slider')
+            ->whereIn('placement_type', ['hero_slider', 'hero'])
             ->orderByDesc('weight')
             ->orderByDesc('id')
             ->take(6)
@@ -127,7 +127,7 @@ class CampaignApiController extends Controller
     {
         $campaigns = Campaign::with('sponsor')
             ->active()
-            ->where('placement_type', 'shop_horizontal')
+            ->whereIn('placement_type', ['shop_horizontal', 'horizontal', 'horizontal_infeed'])
             ->orderByDesc('weight')
             ->orderByDesc('id')
             ->take(6)
@@ -151,7 +151,7 @@ class CampaignApiController extends Controller
     {
         $campaigns = Campaign::with('sponsor')
             ->active()
-            ->where('placement_type', 'card_slider')
+            ->whereIn('placement_type', ['card_slider', 'card', 'card_infeed'])
             ->orderByDesc('weight')
             ->orderByDesc('id')
             ->take(10)
@@ -176,7 +176,7 @@ class CampaignApiController extends Controller
     {
         $campaigns = Campaign::with('sponsor')
             ->active()
-            ->where('placement_type', 'popup_modal')
+            ->whereIn('placement_type', ['popup_modal', 'popup'])
             ->orderByDesc('weight')
             ->orderByDesc('id')
             ->take(8)
