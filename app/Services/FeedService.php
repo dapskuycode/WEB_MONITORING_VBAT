@@ -253,7 +253,7 @@ class FeedService
             'description' => $p->description,
             'price' => (float) $p->price,
             'discount_price' => (float) $discountPrice,
-            'image' => $image ?: 'assets/images/product_1.png',
+            'image' => $image ?? '',
             'shopee_url' => $p->shopee_url,
             'tokopedia_url' => $p->tokopedia_url,
             'rating' => $p->rating ? (string) $p->rating : null,

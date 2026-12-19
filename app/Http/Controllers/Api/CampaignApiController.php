@@ -91,7 +91,7 @@ class CampaignApiController extends Controller
                             'description' => $p->description,
                             'price' => (float) $p->price,
                             'category' => $p->category ?? 'Sparepart',
-                            'image' => $image ?: 'assets/images/product_1.png',
+                            'image' => $image ?? '',
                             'link' => $p->shopee_url ?: ($p->tokopedia_url ?: ($s->website_url ?: 'https://shopee.co.id')),
                             'rating' => '4.9',
                             'sold' => '150+',

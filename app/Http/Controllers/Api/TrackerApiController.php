@@ -155,17 +155,30 @@ class TrackerApiController extends Controller
     {
         $userId = $request->user('sanctum')->id;
 
-        $wishlists = UserWishlist::with('sponsorProduct')
+        $wishlists = UserWishlist::with('sponsorProduct.sponsor')
             ->where('user_id', $userId)
             ->get();
 
         $items = $wishlists->map(function ($w) {
             $p = $w->sponsorProduct;
+            $image = $p?->image_path;
+            if ($image && ! str_starts_with($image, 'http') && ! str_starts_with($image, 'assets/')) {
+                $image = url('storage/'.ltrim($image, '/'));
+            }
+            $logo = $p?->sponsor?->logo_path;
+            if ($logo && ! str_starts_with($logo, 'http') && ! str_starts_with($logo, 'assets/')) {
+                $logo = url('storage/'.ltrim($logo, '/'));
+            }
+
             return [
                 'id' => $p?->id,
                 'name' => $p?->name ?? 'Produk Sponsor',
                 'price' => 'Rp' . number_format($p?->price ?? 0, 0, ',', '.'),
-                'image' => $p?->image_path ?? 'assets/images/product_battery.png',
+                'image' => $image ?? '',
+                'partner' => $p?->sponsor?->name ?? '',
+                'tier' => $p?->sponsor?->tier ?? '',
+                'partner_logo' => $logo ?? '',
+                'sponsor_logo' => $logo ?? '',
                 'link' => $p?->shopee_url ?? ($p?->tokopedia_url ?? ''),
             ];
         });

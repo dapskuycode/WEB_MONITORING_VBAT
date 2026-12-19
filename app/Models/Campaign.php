@@ -173,7 +173,7 @@ class Campaign extends Model
     public function getMediaUrlAttribute(): string
     {
         if (! $this->media_path) {
-            return asset('assets/images/banner_braderparts.png');
+            return '';
         }
         if (str_starts_with($this->media_path, 'http')) {
             return $this->media_path;
@@ -211,6 +211,6 @@ class Campaign extends Model
             }
         }
 
-        return asset('assets/images/banner_braderparts.png');
+        return '';
     }
 }
