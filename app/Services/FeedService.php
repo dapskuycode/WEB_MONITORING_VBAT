@@ -243,10 +243,8 @@ class FeedService
             ? ProductPricingService::eventPrice((float) $p->price, $event)['discount_price']
             : (float) ($p->discount_price ?: $p->price);
 
-        $image = $p->image_path;
-        if ($image && ! str_starts_with($image, 'http') && ! str_starts_with($image, 'assets/')) {
-            $image = url('storage/'.$image);
-        }
+        $image = $this->resolvePublicUrl($p->image_path);
+        $sponsorLogo = $this->resolvePublicUrl($p->sponsor?->logo_path);
 
         return [
             'content_type' => 'product',
@@ -260,10 +258,14 @@ class FeedService
             'tokopedia_url' => $p->tokopedia_url,
             'rating' => $p->rating ? (string) $p->rating : null,
             'sold' => $p->sold_count !== null ? (string) $p->sold_count . '+' : null,
+            'partner_logo' => $sponsorLogo,
+            'sponsor_logo' => $sponsorLogo,
             'sponsor' => [
                 'id' => $p->sponsor?->id,
                 'name' => $p->sponsor?->name ?? 'Mitra Resmi',
                 'tier' => $p->sponsor?->tier ?? 'PARTNER',
+                'logo' => $sponsorLogo,
+                'logo_url' => $sponsorLogo,
             ],
             'created_at' => $p->created_at?->toIso8601String(),
         ];
@@ -299,10 +301,8 @@ class FeedService
      */
     private function formatBannerItem(Campaign $c): array
     {
-        $mediaPath = $c->media_path;
-        if ($mediaPath && ! str_starts_with($mediaPath, 'http') && ! str_starts_with($mediaPath, 'assets/')) {
-            $mediaPath = url('storage/'.$mediaPath);
-        }
+        $mediaPath = $this->resolvePublicUrl($c->media_path);
+        $sponsorLogo = $this->resolvePublicUrl($c->sponsor?->logo_path);
 
         return [
             'content_type' => 'banner',
@@ -314,8 +314,29 @@ class FeedService
             'target_url' => $c->target_url,
             'placement_type' => $c->placement_type,
             'sponsor_name' => $c->sponsor?->name ?? 'Sponsor',
+            'sponsor_logo' => $sponsorLogo,
+            'logo' => $sponsorLogo,
             'tier' => $c->sponsor ? strtoupper($c->sponsor->tier ?? 'PARTNER') : 'PARTNER',
         ];
+    }
+
+    private function resolvePublicUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+        $trimmed = trim($path);
+        if ($trimmed === '') {
+            return null;
+        }
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, 'assets/')) {
+            return $trimmed;
+        }
+        if (str_starts_with($trimmed, '/storage/')) {
+            return url($trimmed);
+        }
+
+        return url('storage/'.ltrim($trimmed, '/'));
     }
 
     /**

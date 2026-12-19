@@ -63,10 +63,7 @@ class CampaignApiController extends Controller
             ->values()
             ->map(function ($s) {
                 $tierUpper = strtoupper($s->tier ?? 'PARTNER');
-                $logo = $s->logo_path;
-                if ($logo && ! str_starts_with($logo, 'http') && ! str_starts_with($logo, 'assets/')) {
-                    $logo = url('storage/'.$logo);
-                }
+                $logo = $this->resolvePublicUrl($s->logo_path);
 
                 return [
                     'id' => $s->id,
@@ -80,15 +77,13 @@ class CampaignApiController extends Controller
                         default => 'OFFICIAL PARTNER',
                     },
                     'description' => $s->description ?: 'Mitra resmi penyedia perlengkapan dan suku cadang smartphone terverifikasi.',
-                    'logo' => $logo ?: 'assets/images/logo_braderparts.png',
+                    'logo' => $logo ?? '',
+                    'logo_url' => $logo,
                     'website_url' => $s->website_url ?: 'https://shopee.co.id',
                     'whatsapp' => $s->whatsapp,
                     'verified' => true,
-                    'products' => $s->products->map(function ($p) use ($s) {
-                        $image = $p->image_path;
-                        if ($image && ! str_starts_with($image, 'http') && ! str_starts_with($image, 'assets/')) {
-                            $image = url('storage/'.$image);
-                        }
+                    'products' => $s->products->map(function ($p) use ($s, $logo, $tierUpper) {
+                        $image = $this->resolvePublicUrl($p->image_path);
 
                         return [
                             'id' => $p->id,
@@ -101,6 +96,17 @@ class CampaignApiController extends Controller
                             'rating' => '4.9',
                             'sold' => '150+',
                             'sponsor_name' => $s->name,
+                            'partner' => $s->name,
+                            'tier' => $tierUpper,
+                            'partner_logo' => $logo,
+                            'sponsor_logo' => $logo,
+                            'sponsor' => [
+                                'id' => $s->id,
+                                'name' => $s->name,
+                                'tier' => $tierUpper,
+                                'logo' => $logo,
+                                'logo_url' => $logo,
+                            ],
                         ];
                     }),
                 ];
@@ -227,10 +233,8 @@ class CampaignApiController extends Controller
                 $category = 'Aksesoris';
             }
 
-            $image = $p->image_path;
-            if ($image && ! str_starts_with($image, 'http') && ! str_starts_with($image, 'assets/')) {
-                $image = url('storage/'.$image);
-            }
+            $image = $this->resolvePublicUrl($p->image_path);
+            $sponsorLogo = $this->resolvePublicUrl($p->sponsor?->logo_path);
 
             return [
                 'id' => $p->id,
@@ -247,10 +251,14 @@ class CampaignApiController extends Controller
                 'tokopedia_url' => $p->tokopedia_url,
                 'rating' => '4.9',
                 'sold' => '250+',
+                'partner_logo' => $sponsorLogo,
+                'sponsor_logo' => $sponsorLogo,
                 'sponsor' => [
                     'id' => $p->sponsor?->id,
                     'name' => $p->sponsor ? $p->sponsor->name : 'Mitra Resmi',
                     'tier' => $p->sponsor ? $p->sponsor->tier : 'PARTNER',
+                    'logo' => $sponsorLogo,
+                    'logo_url' => $sponsorLogo,
                 ],
             ];
         });
@@ -313,10 +321,8 @@ class CampaignApiController extends Controller
                 $category = 'Aksesoris';
             }
 
-            $image = $p->image_path;
-            if ($image && ! str_starts_with($image, 'http') && ! str_starts_with($image, 'assets/')) {
-                $image = url('storage/'.$image);
-            }
+            $image = $this->resolvePublicUrl($p->image_path);
+            $sponsorLogo = $this->resolvePublicUrl($p->sponsor?->logo_path);
 
             $badgeText = isset($p->pivot) && isset($p->pivot->badge_text) ? $p->pivot->badge_text : 'BEST DEAL';
             if ($isDiscountedByEvent && $discountPercent > 0) {
@@ -338,10 +344,14 @@ class CampaignApiController extends Controller
                 'tokopedia_url' => $p->tokopedia_url,
                 'rating' => '4.9',
                 'sold' => '250+',
+                'partner_logo' => $sponsorLogo,
+                'sponsor_logo' => $sponsorLogo,
                 'sponsor' => [
                     'id' => $p->sponsor?->id,
                     'name' => $p->sponsor ? $p->sponsor->name : 'Sponsor',
                     'tier' => $p->sponsor ? $p->sponsor->tier : 'PARTNER',
+                    'logo' => $sponsorLogo,
+                    'logo_url' => $sponsorLogo,
                 ],
             ];
         });
@@ -373,10 +383,7 @@ class CampaignApiController extends Controller
 
         $sponsorName = $c->sponsor ? $c->sponsor->name : 'Sponsor';
         $sponsorTier = $c->sponsor ? strtoupper($c->sponsor->tier ?? 'PARTNER') : 'PARTNER';
-        $sponsorLogo = $c->sponsor?->logo_path;
-        if ($sponsorLogo && ! str_starts_with($sponsorLogo, 'http') && ! str_starts_with($sponsorLogo, 'assets/')) {
-            $sponsorLogo = url('storage/'.$sponsorLogo);
-        }
+        $sponsorLogo = $this->resolvePublicUrl($c->sponsor?->logo_path);
 
         return [
             'id' => $c->id,
@@ -391,14 +398,36 @@ class CampaignApiController extends Controller
             'start_date' => $c->start_date?->toDateString(),
             'end_date' => $c->end_date?->toDateString(),
             'sponsor_name' => $sponsorName,
+            'sponsor_logo' => $sponsorLogo,
+            'logo' => $sponsorLogo,
             'tier' => $sponsorTier,
             'sponsor' => [
                 'id' => $c->sponsor?->id,
                 'name' => $sponsorName,
                 'tier' => $sponsorTier,
                 'logo' => $sponsorLogo,
+                'logo_url' => $sponsorLogo,
                 'whatsapp' => $c->sponsor?->whatsapp,
             ],
         ];
+    }
+
+    private function resolvePublicUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+        $trimmed = trim($path);
+        if ($trimmed === '') {
+            return null;
+        }
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, 'assets/')) {
+            return $trimmed;
+        }
+        if (str_starts_with($trimmed, '/storage/')) {
+            return url($trimmed);
+        }
+
+        return url('storage/'.ltrim($trimmed, '/'));
     }
 }

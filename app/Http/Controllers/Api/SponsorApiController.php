@@ -143,7 +143,7 @@ class SponsorApiController extends Controller
                 // tidak ditampilkan oleh aplikasi.
                 'website_url' => $sponsor->website_url ?? '',
                 'marketplace_url' => $sponsor->marketplace_url ?? '',
-                'products' => $sponsor->products->map(function ($p) {
+                'products' => $sponsor->products->map(function ($p) use ($sponsor, $logo) {
                     $pImage = $p->image_path;
                     if ($pImage && ! str_starts_with($pImage, 'http') && ! str_starts_with($pImage, 'assets/')) {
                         $pImage = Storage::disk('public')->url($pImage);
@@ -158,6 +158,10 @@ class SponsorApiController extends Controller
                         'rating' => (string) ($p->rating ?? ''),
                         'sold' => $p->sold_count ? ((string) $p->sold_count) : '',
                         'link' => $p->shopee_url ?: ($p->tokopedia_url ?: ''),
+                        'partner' => $sponsor->name,
+                        'partner_logo' => $logo,
+                        'sponsor_logo' => $logo,
+                        'tier' => strtoupper($sponsor->tier ?? ''),
                     ];
                 })->values(),
             ];

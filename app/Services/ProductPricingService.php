@@ -62,12 +62,40 @@ class ProductPricingService
     public static function withEventFields(SponsorProduct $product, Collection $activeEvents): array
     {
         $event = self::activeEventFor($product, $activeEvents);
+        $payload = $product->toArray();
 
-        return $product->toArray() + [
+        $sponsorLogo = self::resolvePublicUrl($product->sponsor?->logo_path);
+        if (isset($payload['sponsor']) && is_array($payload['sponsor'])) {
+            $payload['sponsor']['logo'] = $sponsorLogo;
+            $payload['sponsor']['logo_url'] = $sponsorLogo;
+        }
+
+        return $payload + [
+            'partner_logo' => $sponsorLogo,
+            'sponsor_logo' => $sponsorLogo,
             'event_id' => $event?->id,
             'event_price' => $event ? self::eventPrice((float) $product->price, $event)['discount_price'] : null,
             'event_starts_at' => $event?->start_at?->toIso8601String(),
             'event_ends_at' => $event?->end_at?->toIso8601String(),
         ];
+    }
+
+    private static function resolvePublicUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+        $trimmed = trim($path);
+        if ($trimmed === '') {
+            return null;
+        }
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, 'assets/')) {
+            return $trimmed;
+        }
+        if (str_starts_with($trimmed, '/storage/')) {
+            return url($trimmed);
+        }
+
+        return url('storage/'.ltrim($trimmed, '/'));
     }
 }

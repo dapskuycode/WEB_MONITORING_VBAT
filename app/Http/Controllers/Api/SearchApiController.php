@@ -29,7 +29,7 @@ class SearchApiController extends Controller
             ]);
         }
 
-        $products = SponsorProduct::with('sponsor:id,name,tier')
+        $products = SponsorProduct::with('sponsor:id,name,tier,logo_path')
             ->where('is_active', true)
             ->where(function ($sub) use ($q) {
                 $sub->where('name', 'like', "%{$q}%")
@@ -37,15 +37,21 @@ class SearchApiController extends Controller
             })
             ->limit($limit)
             ->get()
-            ->map(fn (SponsorProduct $p) => [
-                'id' => $p->id,
-                'name' => $p->name,
-                'price' => (int) round((float) $p->price),
-                'discount_price' => $p->discount_price ? (int) round((float) $p->discount_price) : null,
-                'image_url' => $p->image_path,
-                'store' => $p->sponsor?->name ?? 'Mitra VBAT',
-                'tier' => $p->sponsor?->tier ?? 'Silver',
-            ])->values();
+            ->map(function (SponsorProduct $p) {
+                $sponsorLogo = $this->resolvePublicUrl($p->sponsor?->logo_path);
+
+                return [
+                    'id' => $p->id,
+                    'name' => $p->name,
+                    'price' => (int) round((float) $p->price),
+                    'discount_price' => $p->discount_price ? (int) round((float) $p->discount_price) : null,
+                    'image_url' => $this->resolvePublicUrl($p->image_path),
+                    'store' => $p->sponsor?->name ?? 'Mitra VBAT',
+                    'tier' => $p->sponsor?->tier ?? 'Silver',
+                    'partner_logo' => $sponsorLogo,
+                    'sponsor_logo' => $sponsorLogo,
+                ];
+            })->values();
 
         $courses = Course::query()
             ->where(function ($sub) use ($q) {
@@ -69,12 +75,17 @@ class SearchApiController extends Controller
             })
             ->limit($limit)
             ->get()
-            ->map(fn (Sponsor $s) => [
-                'id' => $s->id,
-                'name' => $s->name,
-                'tier' => $s->tier,
-                'logo' => $s->logo_path,
-            ])->values();
+            ->map(function (Sponsor $s) {
+                $logo = $this->resolvePublicUrl($s->logo_path);
+
+                return [
+                    'id' => $s->id,
+                    'name' => $s->name,
+                    'tier' => $s->tier,
+                    'logo' => $logo,
+                    'logo_url' => $logo,
+                ];
+            })->values();
 
         $info = InfoContent::published()
             ->where(function ($sub) use ($q) {
@@ -118,5 +129,24 @@ class SearchApiController extends Controller
                 'Multimeter',
             ],
         ]);
+    }
+
+    private function resolvePublicUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+        $trimmed = trim($path);
+        if ($trimmed === '') {
+            return null;
+        }
+        if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, 'assets/')) {
+            return $trimmed;
+        }
+        if (str_starts_with($trimmed, '/storage/')) {
+            return url($trimmed);
+        }
+
+        return url('storage/'.ltrim($trimmed, '/'));
     }
 }

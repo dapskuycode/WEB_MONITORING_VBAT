@@ -51,6 +51,12 @@ class PlacementApiController extends Controller
                     'name' => $c->sponsor->name,
                     'slug' => $c->sponsor->slug,
                     'tier' => $c->sponsor->tier?->name,
+                    'logo' => $c->sponsor->logo_path
+                        ? (str_starts_with($c->sponsor->logo_path, 'http') ? $c->sponsor->logo_path : url('storage/'.ltrim($c->sponsor->logo_path, '/')))
+                        : null,
+                    'logo_url' => $c->sponsor->logo_path
+                        ? (str_starts_with($c->sponsor->logo_path, 'http') ? $c->sponsor->logo_path : url('storage/'.ltrim($c->sponsor->logo_path, '/')))
+                        : null,
                 ],
                 'weight' => $c->weight,
                 'start_date' => $c->start_date?->toDateString(),
