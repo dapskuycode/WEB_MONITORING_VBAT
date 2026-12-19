@@ -13,12 +13,13 @@ class PaymentTransaction extends Model
     protected $fillable = [
         'user_id', 'payment_package_id', 'external_reference', 'amount',
         'status', 'midtrans_response', 'payment_method', 'notes',
-        'settled_at', 'cancelled_at',
+        'settled_at', 'cancelled_at', 'package_snapshot',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'midtrans_response' => 'json',
+        'package_snapshot' => 'array',
         'settled_at' => 'datetime',
         'cancelled_at' => 'datetime',
     ];

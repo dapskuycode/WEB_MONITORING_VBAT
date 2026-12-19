@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Payment\CreateTransactionRequest;
+use App\Models\Entitlement;
 use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
+use App\Models\User;
+use App\Services\AccessRuleService;
 use App\Services\MidtransService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,11 +21,22 @@ class PaymentApiController extends Controller
     /**
      * GET /api/v1/payment/packages — Public catalog
      */
-    public function packages(): JsonResponse
+    public function packages(Request $request, AccessRuleService $rules): JsonResponse
     {
+        $user = $request->user('sanctum');
         $packages = PaymentPackage::where('is_active', true)
             ->orderBy('sort_order')
-            ->get(['id', 'code', 'name', 'description', 'price', 'type', 'subscription_months']);
+            ->get()
+            ->map(function (PaymentPackage $package) use ($user, $rules) {
+                $data = $package->only(['id', 'code', 'name', 'description', 'price', 'type', 'subscription_months', 'original_price', 'access_days']);
+                $data['course_types'] = $package->courseTypes();
+                $data['renewal_only'] = $package->isRenewalOnly();
+                if ($user) {
+                    $data['final_price'] = $rules->bestPrice($user, $package)['price'];
+                }
+
+                return $data;
+            });
 
         return response()->json([
             'success' => true,
@@ -38,13 +52,22 @@ class PaymentApiController extends Controller
         $validated = $request->validated();
 
         $package = PaymentPackage::where('is_active', true)
-            ->find($validated['package_id']);
+            ->whereKey($validated['package_id'])
+            ->first();
 
         if (! $package) {
             return response()->json([
                 'success' => false,
                 'error' => ['code' => 'PACKAGE_INACTIVE'],
                 'message' => 'Paket belajar sedang tidak aktif.',
+            ], 422);
+        }
+
+        if ($package->isRenewalOnly() && ! $this->hadAccess($request->user(), $package)) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'RENEWAL_NOT_ELIGIBLE'],
+                'message' => 'Paket perpanjangan hanya untuk pengguna yang sudah pernah memiliki akses.',
             ], 422);
         }
 
@@ -95,5 +118,14 @@ class PaymentApiController extends Controller
             'success' => true,
             'data' => $transaction,
         ]);
+    }
+
+    private function hadAccess(User $user, PaymentPackage $package): bool
+    {
+        $types = $package->courseTypes();
+        $rules = app(AccessRuleService::class);
+
+        return $user->entitlements()->whereIn('package_type', [...$types, Entitlement::PACKAGE_BUNDLING])->exists()
+            || array_filter($types, fn (string $type) => $rules->hasStarted($user, $type)) !== [];
     }
 }
