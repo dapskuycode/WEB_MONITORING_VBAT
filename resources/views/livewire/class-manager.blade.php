@@ -23,7 +23,7 @@
             </select>
             <div class="ml-auto flex gap-2">
                 <a href="{{ route('admin.bulk-upload') }}" wire:navigate class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800"><i class="fas fa-cloud-upload-alt"></i> Import Excel</a>
-                <a href="{{ route('admin.content') }}" wire:navigate class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1a68f0] hover:bg-blue-700 text-white text-sm font-semibold"><i class="fas fa-plus"></i> Kelas Baru</a>
+                <a href="{{ route('admin.classes.create') }}" wire:navigate class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1a68f0] hover:bg-blue-700 text-white text-sm font-semibold"><i class="fas fa-plus"></i> Kelas Baru</a>
             </div>
         </div>
 
@@ -47,7 +47,9 @@
                             <td class="py-3 pr-4">{{ $course->lessons_count }}</td>
                             <td class="py-3 pr-4 text-slate-500 dark:text-zinc-400">{{ $course->updated_at?->diffForHumans() }}</td>
                             <td class="py-3 text-right whitespace-nowrap">
-                                <a href="{{ route('admin.content') }}" wire:navigate class="text-[#1a68f0] font-semibold hover:underline">Edit</a>
+                                <a href="{{ route('admin.classes.show', $course->id) }}" wire:navigate class="text-[#1a68f0] font-semibold hover:underline">Kelola</a>
+                                <span class="text-slate-300 mx-1">·</span>
+                                <a href="{{ route('admin.content', ['course' => $course->id]) }}" class="text-[#1a68f0] font-semibold hover:underline">Kurikulum</a>
                                 <span class="text-slate-300 mx-1">·</span>
                                 <a href="{{ route('admin.lms.preview', $course->id) }}" target="_blank" rel="noopener" class="text-[#1a68f0] font-semibold hover:underline">Pratinjau</a>
                             </td>

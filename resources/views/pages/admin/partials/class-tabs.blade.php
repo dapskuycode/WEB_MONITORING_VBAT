@@ -1,5 +1,6 @@
 <nav aria-label="Manajemen Kelas" class="flex flex-wrap gap-2">
     <a href="{{ route('admin.classes') }}" wire:navigate class="px-4 py-2 rounded-xl text-sm font-semibold border transition-colors {{ $active === 'list' ? 'bg-[#1a68f0] border-[#1a68f0] text-white' : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50' }}">Daftar Kelas</a>
+    <a href="{{ route('admin.sales') }}" wire:navigate class="px-4 py-2 rounded-xl text-sm font-semibold border transition-colors {{ $active === 'sales' ? 'bg-[#1a68f0] border-[#1a68f0] text-white' : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50' }}">Paket &amp; Aturan</a>
     <a href="{{ route('admin.bulk-upload') }}" wire:navigate class="px-4 py-2 rounded-xl text-sm font-semibold border transition-colors {{ $active === 'import' ? 'bg-[#1a68f0] border-[#1a68f0] text-white' : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50' }}">Import Excel</a>
     <a href="{{ route('admin.content') }}" wire:navigate class="px-4 py-2 rounded-xl text-sm font-semibold border bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 hover:bg-slate-50">Editor Kurikulum</a>
 </nav>

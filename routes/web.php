@@ -61,6 +61,9 @@ Route::middleware(['auth'])->group(function () {
         Route::view('admin/events', 'pages.admin.events')->name('admin.events');
         Route::view('admin/best-deals', 'pages.admin.best-deals')->name('admin.best-deals');
         Route::view('admin/classes', 'pages.admin.classes')->name('admin.classes');
+        Route::view('admin/classes/create', 'pages.admin.class-detail')->name('admin.classes.create');
+        Route::get('admin/classes/{course}', fn (int $course) => view('pages.admin.class-detail', ['course' => $course]))->whereNumber('course')->name('admin.classes.show');
+        Route::view('admin/sales', 'pages.admin.sales')->name('admin.sales');
         Route::view('admin/bulk-upload', 'pages.admin.bulk-upload')->name('admin.bulk-upload');
         Route::view('admin/notifications', 'pages.admin.notifications')->name('admin.notifications');
         Route::view('admin/users', 'pages.admin.users')->name('admin.users');
