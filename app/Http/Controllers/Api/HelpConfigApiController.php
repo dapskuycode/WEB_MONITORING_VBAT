@@ -45,6 +45,16 @@ class HelpConfigApiController extends Controller
                 'community_whatsapp' => (string) env('VBAT_COMMUNITY_WHATSAPP', '62811268717'),
                 'supported_roles' => User::ROLES,
                 'min_app_version' => (string) env('VBAT_MIN_APP_VERSION', '1.0.0'),
+                'features' => [
+                    'payments_enabled' => filter_var(env('VBAT_FEATURE_PAYMENTS', true), FILTER_VALIDATE_BOOLEAN),
+                    'show_transaction_history' => filter_var(env('VBAT_FEATURE_TRANSACTION_HISTORY', true), FILTER_VALIDATE_BOOLEAN),
+                    'wishlist_enabled' => filter_var(env('VBAT_FEATURE_WISHLIST', true), FILTER_VALIDATE_BOOLEAN),
+                    'follow_enabled' => filter_var(env('VBAT_FEATURE_FOLLOW', false), FILTER_VALIDATE_BOOLEAN),
+                    'image_search_enabled' => filter_var(env('VBAT_FEATURE_IMAGE_SEARCH', false), FILTER_VALIDATE_BOOLEAN),
+                    'discussion_enabled' => filter_var(env('VBAT_FEATURE_DISCUSSION', false), FILTER_VALIDATE_BOOLEAN),
+                    'language_menu_enabled' => filter_var(env('VBAT_FEATURE_LANGUAGE_MENU', false), FILTER_VALIDATE_BOOLEAN),
+                    'superadmin_mobile_menu' => filter_var(env('VBAT_FEATURE_SUPERADMIN_MOBILE', false), FILTER_VALIDATE_BOOLEAN),
+                ],
             ],
         ]);
     }

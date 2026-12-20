@@ -45,6 +45,10 @@ class CampaignApiController extends Controller
      */
     public function getBrandPartners(): JsonResponse
     {
+        $activeEvent = DiscountEvent::active()->with('products')->latest()->first();
+        $hasActiveEvent = $activeEvent !== null;
+        $eventProductIds = $hasActiveEvent ? $activeEvent->products->pluck('id')->toArray() : [];
+
         $sponsors = Sponsor::with(['products' => function ($q) {
             $q->where('is_active', true);
         }])
@@ -61,7 +65,7 @@ class CampaignApiController extends Controller
                 return $tierRanks[strtolower($s->tier ?? 'partner')] ?? 5;
             })
             ->values()
-            ->map(function ($s) {
+            ->map(function ($s) use ($hasActiveEvent, $activeEvent, $eventProductIds) {
                 $tierUpper = strtoupper($s->tier ?? 'PARTNER');
                 $logo = $this->resolvePublicUrl($s->logo_path);
 
@@ -82,19 +86,29 @@ class CampaignApiController extends Controller
                     'website_url' => $s->website_url ?: 'https://shopee.co.id',
                     'whatsapp' => $s->whatsapp,
                     'verified' => true,
-                    'products' => $s->products->map(function ($p) use ($s, $logo, $tierUpper) {
+                    'products' => $s->products->map(function ($p) use ($s, $logo, $tierUpper, $hasActiveEvent, $activeEvent, $eventProductIds) {
                         $image = $this->resolvePublicUrl($p->image_path);
+                        $pricing = $this->computeProductPricing($p, $hasActiveEvent, $activeEvent, $eventProductIds);
+                        $stats = $this->formatProductStats($p);
 
                         return [
                             'id' => $p->id,
                             'name' => $p->name,
                             'description' => $p->description,
-                            'price' => (float) $p->price,
+                            'price' => $pricing['base_price'],
+                            'discount_price' => $pricing['discount_price'],
+                            'discount_percentage' => $pricing['discount_percentage'],
+                            'is_event_discount' => $pricing['is_event_discount'],
+                            'badge' => $pricing['discount_percentage'] > 0
+                                ? "DISKON {$pricing['discount_percentage']}%"
+                                : ($p->is_featured ? 'UNGGULAN' : null),
                             'category' => $p->category ?? 'Sparepart',
                             'image' => $image ?? '',
+                            'shopee_url' => $p->shopee_url,
+                            'tokopedia_url' => $p->tokopedia_url,
                             'link' => $p->shopee_url ?: ($p->tokopedia_url ?: ($s->website_url ?: 'https://shopee.co.id')),
-                            'rating' => '4.9',
-                            'sold' => '150+',
+                            'rating' => $stats['rating'],
+                            'sold' => $stats['sold'],
                             'sponsor_name' => $s->name,
                             'partner' => $s->name,
                             'tier' => $tierUpper,
@@ -209,18 +223,12 @@ class CampaignApiController extends Controller
             ->get();
 
         $products = $rawProducts->map(function ($p) use ($hasActiveEvent, $activeEvent, $eventProductIds) {
-            $basePrice = (float) $p->price;
-            $isDiscountedByEvent = $hasActiveEvent && in_array($p->id, $eventProductIds);
-
-            if ($isDiscountedByEvent) {
-                ['discount_price' => $discountPrice, 'discount_percentage' => $discountPercent]
-                    = ProductPricingService::eventPrice($basePrice, $activeEvent);
-            } else {
-                $discountPrice = (float) ($p->discount_price ?: $basePrice);
-                $discountPercent = ($basePrice > 0 && $discountPrice < $basePrice)
-                    ? (int) round((($basePrice - $discountPrice) / $basePrice) * 100)
-                    : 0;
-            }
+            $pricing = $this->computeProductPricing($p, $hasActiveEvent, $activeEvent, $eventProductIds);
+            $stats = $this->formatProductStats($p);
+            $basePrice = $pricing['base_price'];
+            $discountPrice = $pricing['discount_price'];
+            $discountPercent = $pricing['discount_percentage'];
+            $isDiscountedByEvent = $pricing['is_event_discount'];
 
             $category = 'Tools';
             if (str_contains($p->name, 'LCD')) {
@@ -249,8 +257,8 @@ class CampaignApiController extends Controller
                 'image' => $image,
                 'shopee_url' => $p->shopee_url,
                 'tokopedia_url' => $p->tokopedia_url,
-                'rating' => '4.9',
-                'sold' => '250+',
+                'rating' => $stats['rating'],
+                'sold' => $stats['sold'],
                 'partner_logo' => $sponsorLogo,
                 'sponsor_logo' => $sponsorLogo,
                 'sponsor' => [
@@ -299,16 +307,12 @@ class CampaignApiController extends Controller
         }
 
         $products = $rawProducts->map(function ($p) use ($hasActiveEvent, $activeEvent, $eventProductIds) {
-            $basePrice = (float) $p->price;
-            $isDiscountedByEvent = $hasActiveEvent && in_array($p->id, $eventProductIds);
-
-            if ($isDiscountedByEvent) {
-                ['discount_price' => $discountPrice, 'discount_percentage' => $discountPercent]
-                    = ProductPricingService::eventPrice($basePrice, $activeEvent);
-            } else {
-                $discountPrice = $basePrice;
-                $discountPercent = 0;
-            }
+            $pricing = $this->computeProductPricing($p, $hasActiveEvent, $activeEvent, $eventProductIds);
+            $stats = $this->formatProductStats($p);
+            $basePrice = $pricing['base_price'];
+            $discountPrice = $pricing['discount_price'];
+            $discountPercent = $pricing['discount_percentage'];
+            $isDiscountedByEvent = $pricing['is_event_discount'];
 
             $category = 'Tools';
             if (str_contains($p->name, 'LCD')) {
@@ -324,8 +328,8 @@ class CampaignApiController extends Controller
             $image = $this->resolvePublicUrl($p->image_path);
             $sponsorLogo = $this->resolvePublicUrl($p->sponsor?->logo_path);
 
-            $badgeText = isset($p->pivot) && isset($p->pivot->badge_text) ? $p->pivot->badge_text : 'BEST DEAL';
-            if ($isDiscountedByEvent && $discountPercent > 0) {
+            $badgeText = isset($p->pivot) && isset($p->pivot->badge_text) ? $p->pivot->badge_text : null;
+            if ($discountPercent > 0) {
                 $badgeText = "DISKON {$discountPercent}%";
             }
 
@@ -342,8 +346,8 @@ class CampaignApiController extends Controller
                 'image' => $image,
                 'shopee_url' => $p->shopee_url,
                 'tokopedia_url' => $p->tokopedia_url,
-                'rating' => '4.9',
-                'sold' => '250+',
+                'rating' => $stats['rating'],
+                'sold' => $stats['sold'],
                 'partner_logo' => $sponsorLogo,
                 'sponsor_logo' => $sponsorLogo,
                 'sponsor' => [
@@ -364,6 +368,63 @@ class CampaignApiController extends Controller
             'total_items' => $products->count(),
             'data' => $products,
         ]);
+    }
+
+    /**
+     * Single source of truth for product pricing across Shop, Best Deal, and Store endpoints.
+     *
+     * @param  array<int, int>  $eventProductIds
+     * @return array{base_price: float, discount_price: float, discount_percentage: int, is_event_discount: bool}
+     */
+    private function computeProductPricing(
+        SponsorProduct $p,
+        bool $hasActiveEvent,
+        ?DiscountEvent $activeEvent,
+        array $eventProductIds
+    ): array {
+        $basePrice = (float) $p->price;
+        $isDiscountedByEvent = $hasActiveEvent && $activeEvent !== null && in_array($p->id, $eventProductIds, true);
+
+        if ($isDiscountedByEvent) {
+            ['discount_price' => $discountPrice, 'discount_percentage' => $discountPercent]
+                = ProductPricingService::eventPrice($basePrice, $activeEvent);
+        } else {
+            $rawDiscount = $p->discount_price !== null ? (float) $p->discount_price : null;
+            if ($rawDiscount !== null && $rawDiscount > 0 && $rawDiscount < $basePrice) {
+                $discountPrice = $rawDiscount;
+                $discountPercent = (int) round((($basePrice - $discountPrice) / $basePrice) * 100);
+            } else {
+                $discountPrice = $basePrice;
+                $discountPercent = 0;
+            }
+        }
+
+        return [
+            'base_price' => $basePrice,
+            'discount_price' => $discountPrice,
+            'discount_percentage' => $discountPercent,
+            'is_event_discount' => $isDiscountedByEvent,
+        ];
+    }
+
+    /**
+     * Return real DB rating & sold count (null when unset so mobile never renders fake metrics).
+     *
+     * @return array{rating: ?string, sold: ?string}
+     */
+    private function formatProductStats(SponsorProduct $p): array
+    {
+        $rating = ($p->rating !== null && (float) $p->rating > 0)
+            ? number_format((float) $p->rating, 1, '.', '')
+            : null;
+        $sold = ($p->sold_count !== null && (int) $p->sold_count > 0)
+            ? (string) (int) $p->sold_count
+            : null;
+
+        return [
+            'rating' => $rating,
+            'sold' => $sold,
+        ];
     }
 
     /**
