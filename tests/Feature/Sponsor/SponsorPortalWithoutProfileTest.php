@@ -8,8 +8,6 @@ use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\User;
 use Database\Seeders\SponsorTierSeeder;
-use Illuminate\Contracts\Debug\ExceptionHandler;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -134,17 +132,19 @@ class SponsorPortalWithoutProfileTest extends TestCase
         $user = User::factory()->create(['role' => 'sponsor']);
         $own = Sponsor::factory()->create(['user_id' => $user->id, 'tier' => 'diamond']);
 
-        // findOrFail scoped to the own sponsor_id: ModelNotFoundException is rendered as HTTP 404.
-        $this->assertNotFoundFor(fn () => Livewire::actingAs($user)
+        // findOrFail is scoped to the own sponsor_id, so foreign records are HTTP 404.
+        Livewire::actingAs($user)
             ->test('sponsor.sponsor-products')
             ->assertDontSee(self::NOTICE)
-            ->call('deleteProduct', $this->product->id));
+            ->call('deleteProduct', $this->product->id)
+            ->assertNotFound();
 
         $this->assertNotSoftDeleted('sponsor_products', ['id' => $this->product->id]);
 
-        $this->assertNotFoundFor(fn () => Livewire::actingAs($user)
+        Livewire::actingAs($user)
             ->test('sponsor.sponsor-hero-slider')
-            ->call('deleteCampaign', $this->campaign->id));
+            ->call('deleteCampaign', $this->campaign->id)
+            ->assertNotFound();
 
         $this->assertDatabaseHas('campaigns', ['id' => $this->campaign->id]);
 
@@ -156,19 +156,6 @@ class SponsorPortalWithoutProfileTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('sponsor_products', ['name' => 'Produk Milik Sendiri', 'sponsor_id' => $own->id]);
-    }
-
-    private function assertNotFoundFor(callable $callback): void
-    {
-        try {
-            $callback();
-        } catch (ModelNotFoundException $e) {
-            $this->assertSame(404, $this->app[ExceptionHandler::class]->render(request(), $e)->getStatusCode());
-
-            return;
-        }
-
-        $this->fail('Expected a 404 (ModelNotFoundException).');
     }
 
     #[DataProvider('writeActions')]
