@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Campaign;
 use App\Models\SponsorProduct;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -72,5 +73,25 @@ class WishlistTrackerIdentityTest extends TestCase
         $this->postJson('/api/v1/track', ['event_type' => 'click', 'product_id' => $this->product->id, 'user_id' => $this->victim->id, 'email' => $this->victim->email])->assertOk();
         $this->assertDatabaseHas('campaign_logs', ['user_id' => $this->attacker->id, 'event_type' => 'click']);
         $this->assertDatabaseMissing('campaign_logs', ['user_id' => $this->victim->id]);
+    }
+
+    public function test_track_with_unknown_ids_is_logged_without_references(): void
+    {
+        $this->postJson('/api/v1/track', ['event_type' => 'click', 'campaign_id' => 999999])->assertOk();
+        $this->postJson('/api/v1/track', ['event_type' => 'click', 'product_id' => 999999])->assertOk();
+
+        $this->assertDatabaseCount('campaign_logs', 2);
+        $this->assertDatabaseMissing('campaign_logs', ['campaign_id' => 999999]);
+        $this->assertDatabaseMissing('campaign_logs', ['sponsor_product_id' => 999999]);
+    }
+
+    public function test_track_keeps_references_that_exist(): void
+    {
+        $campaign = Campaign::factory()->create();
+        $this->product->delete();
+
+        $this->postJson('/api/v1/track', ['event_type' => 'click', 'campaign_id' => $campaign->id, 'product_id' => $this->product->id])->assertOk();
+
+        $this->assertDatabaseHas('campaign_logs', ['campaign_id' => $campaign->id, 'sponsor_product_id' => $this->product->id]);
     }
 }

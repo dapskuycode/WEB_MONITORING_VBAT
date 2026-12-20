@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Campaign;
 use App\Models\CampaignLog;
 use App\Models\SponsorProduct;
 use App\Models\UserWishlist;
@@ -46,10 +47,10 @@ class TrackerApiController extends Controller
             }
         }
 
-        // 1. Simpan Log Tracker
+        // 1. Simpan Log Tracker. Apps can send stale ids, so unknown ones are stored as null to satisfy the foreign keys.
         CampaignLog::create([
-            'campaign_id' => $validated['campaign_id'] ?? null,
-            'sponsor_product_id' => $product?->id ?? ($validated['product_id'] ?? null),
+            'campaign_id' => Campaign::whereKey($validated['campaign_id'] ?? null)->value('id'),
+            'sponsor_product_id' => $product?->id ?? SponsorProduct::withTrashed()->whereKey($validated['product_id'] ?? null)->value('id'),
             'user_id' => $userId,
             'event_type' => $validated['event_type'],
             'ip_address' => $ip,
