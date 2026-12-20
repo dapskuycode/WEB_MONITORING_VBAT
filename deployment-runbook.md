@@ -67,7 +67,16 @@ php artisan optimize
 ### 7. Restart Queue Workers
 ```bash
 php artisan queue:restart
-# Supervisor auto-restarts workers
+```
+
+The scheduler starts a queue worker every minute, so one cron entry for the web user runs both. Install it once per server:
+```bash
+* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Check scheduler, queue worker and FCM as the web user, because root can read files the worker cannot. `problems` must be empty:
+```bash
+sudo -u www php artisan lms:ops-status
 ```
 
 ### 8. Verify Deployment

@@ -30,7 +30,7 @@ Status `sent` pada kanal push berarti FCM menerima pesan, bukan bukti HP menerim
 ### Scanner dan operasional
 
 - Scanner default kembali `clamscan`; binary kosong ditolak. Bypass hanya bila `LMS_ALLOW_UNSCANNED_UPLOADS=true` dan environment `local/testing`. Production tetap membutuhkan scanner. Record ready hasil bypass lama tidak otomatis dipindai ulang; audit/re-scan dataset existing sebelum rilis. Bypass format/parser bukan bukti scan virus.
-- `lms:ops-status` menampilkan apakah konfigurasi project/credential push dan antivirus tersedia, tanpa menampilkan rahasia. Status ini tidak menguji koneksi provider atau membuktikan binary scanner dapat dijalankan.
+- `lms:ops-status` menguji scheduler, queue worker (lewat job percobaan), dan login ke FCM, tanpa menampilkan rahasia. Daftar `problems` kosong berarti ketiganya jalan. Status ini tidak membuktikan binary scanner dapat dijalankan.
 - Command timeout kuis aktual `lms:expire-quiz-attempts`; cleanup lisensi setiap 15 menit; reminder tugas setiap jam. Gunakan source `routes/console.php` untuk schedule aktual.
 - Backup mencakup database dan seluruh disk `lms` aktual (`storage/app/private/lms` menurut `config/filesystems.php`), bukan nama direktori/tabel rekaan pada runbook lama. Rehearsal restore masih harus dilakukan pada lingkungan target.
 

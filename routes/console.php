@@ -3,6 +3,7 @@
 use App\Models\LearningMaterial;
 use App\Models\LmsUpload;
 use App\Models\QuizAttempt;
+use App\Services\FcmAccessToken;
 use App\Services\LmsFileService;
 use App\Services\LmsNotificationService;
 use App\Services\LmsOfflineService;
@@ -10,10 +11,13 @@ use App\Services\LmsUploadService;
 use App\Services\QuizAttemptService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -109,7 +113,14 @@ Artisan::command('lms:cleanup-offline-licenses', function () {
 })->purpose('Mark expired offline reading licenses as expired');
 Schedule::command('lms:cleanup-offline-licenses')->everyFifteenMinutes()->withoutOverlapping();
 
-Artisan::command('lms:ops-status', function () {
+// The one system cron entry (schedule:run) also keeps a queue worker alive, so no separate process manager is required.
+// The worker exits after 55 seconds and is started again by the next run, which also picks up newly deployed code.
+Schedule::command('queue:work --tries=3 --timeout=80 --max-time=55')->everyMinute()->withoutOverlapping(5)->runInBackground();
+
+Schedule::call(static fn () => Cache::put('lms:scheduler-heartbeat', now()->timestamp, now()->addWeek()))
+    ->everyMinute()->name('lms:scheduler-heartbeat');
+
+Artisan::command('lms:ops-status {--wait=20 : Seconds to wait for a queue worker to run the probe job}', function () {
     $quarantine = Schema::hasTable('lms_uploads') ? LmsUpload::where('status', 'quarantine')->count() : 0;
     $expiredAttempts = Schema::hasTable('quiz_attempts')
         ? QuizAttempt::where('status', 'active')->where('deadline_at', '<=', now())->count()
@@ -123,14 +134,58 @@ Artisan::command('lms:ops-status', function () {
     $failedDispatches = Schema::hasTable('lms_notification_dispatches')
         ? DB::table('lms_notification_dispatches')->where('status', 'failed')->count()
         : 0;
+
+    $project = config('lms.fcm_project_id');
+    $credentials = config('lms.fcm_credentials');
+    $credentialsReadable = is_string($credentials) && is_file($credentials) && is_readable($credentials);
+    $projectMatches = $credentialsReadable && filled($project)
+        && (json_decode((string) file_get_contents($credentials), true)['project_id'] ?? null) === $project;
+    $pushAuthenticated = false;
+    if ($projectMatches) {
+        try {
+            $pushAuthenticated = app(FcmAccessToken::class)->get() !== '';
+        } catch (Throwable) {
+            // Reported below without details: provider errors can contain credential data.
+        }
+    }
+
+    $schedulerRunning = now()->timestamp - (int) Cache::get('lms:scheduler-heartbeat') < 180;
+    $pendingJobs = Queue::size();
+
+    $probe = 'lms:queue-probe:'.Str::uuid();
+    dispatch(static function () use ($probe) {
+        Cache::put($probe, true, now()->addMinutes(10));
+    });
+    $deadline = microtime(true) + (int) $this->option('wait');
+    while (! ($workerRunning = Cache::has($probe)) && microtime(true) < $deadline) {
+        usleep(500000);
+    }
+    $failedJobs = Schema::hasTable('failed_jobs') ? DB::table('failed_jobs')->count() : 0;
+
+    $problems = array_keys(array_filter([
+        'Scheduler tidak berjalan: pasang cron `php artisan schedule:run` setiap menit.' => ! $schedulerRunning,
+        'Queue worker tidak memproses job: periksa cron scheduler, lalu storage/logs.' => ! $workerRunning,
+        'LMS_FCM_PROJECT_ID belum diisi di .env.' => blank($project),
+        'LMS_FCM_CREDENTIALS belum diisi, atau berkasnya tidak bisa dibaca oleh user ini.' => ! $credentialsReadable,
+        'project_id di berkas kredensial FCM berbeda dengan LMS_FCM_PROJECT_ID.' => $credentialsReadable && filled($project) && ! $projectMatches,
+        'Google menolak kredensial FCM, atau server tidak bisa menghubungi Google.' => $projectMatches && ! $pushAuthenticated,
+        "Ada {$failedJobs} job gagal: lihat `php artisan queue:failed`." => $failedJobs > 0,
+    ]));
+
     $this->info(json_encode([
-        'push_project_configured' => filled(config('lms.fcm_project_id')),
-        'push_credentials_available' => is_string(config('lms.fcm_credentials')) && is_file(config('lms.fcm_credentials')),
+        'push_project_configured' => filled($project),
+        'push_credentials_available' => $credentialsReadable,
+        'push_authenticated' => $pushAuthenticated,
+        'scheduler_running' => $schedulerRunning,
+        'queue_worker_running' => $workerRunning,
+        'pending_jobs' => $pendingJobs,
+        'failed_jobs' => $failedJobs,
         'antivirus_configured' => filled(config('lms.clamscan_binary')),
         'quarantine_uploads' => $quarantine,
         'overdue_quiz_attempts' => $expiredAttempts,
         'active_offline_licenses' => $activeLicenses,
         'queued_notification_dispatches' => $queuedDispatches,
         'failed_notification_dispatches' => $failedDispatches,
-    ], JSON_THROW_ON_ERROR));
+        'problems' => $problems,
+    ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 })->purpose('Report operational queue, scan, attempt timeout, offline license, and notification dispatch counts');
