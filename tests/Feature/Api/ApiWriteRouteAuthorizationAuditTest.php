@@ -40,7 +40,7 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
         'POST api/v1/lms/offline/devices/{deviceId}/revoke' => 'LmsOfflineService::revokeDevice own user or super_admin — LmsBatch11Test',
         'POST api/v1/media/access-check' => 'read-only check per material via canAccessMaterial, no state change — LmsAccessMediaTest, LmsAuthoringTest',
         'POST api/v1/membership/activate' => 'disabled: always 409 PURCHASE_VERIFICATION_REQUIRED — LmsAccessMediaTest',
-        'POST api/v1/payment/transactions' => 'disabled: always 503 PURCHASES_UNAVAILABLE — LmsAccessMediaTest',
+        'POST api/v1/payment/transactions' => 'transaction for token user only, price computed server-side, renewal packages gated by hadAccess — PaymentFlowSecurityTest, ClassSalesTest',
         'POST api/v1/entitlements/courses/{courseId}/kta-certificate' => 'disabled: always 503 CERTIFICATE_ISSUANCE_UNAVAILABLE (EntitlementApiController::issueKtaCertificate) — no dedicated test',
         'POST api/v1/learning-materials/{material}/progress' => 'disabled: always 410 PLAYBACK_SESSION_REQUIRED — ReviewFindingsTest',
         'POST api/v1/quizzes/{id}/start-attempt' => 'disabled: always 410 TRUSTED_ATTEMPT_REQUIRED (QuizApiController::startAttempt) — no dedicated test',
@@ -50,7 +50,10 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
     /** Authenticated routes that only act on the caller's own data (identity from token). */
     private const SELF_SCOPED = [
         'POST api/v1/auth/logout' => 'deletes the current access token only — AuthApiTest',
+        'DELETE api/v1/auth/account' => 'deletes request->user() only, requires current_password — Phase3FeaturesSecurityTest',
         'POST api/v1/user/demographics' => 'updates request->user() only — AdminHierarchyAndGenderSanitationTest, LmsBoundaryTest',
+        'PUT api/v1/user/notification-preferences' => 'updates request->user() only — Phase3FeaturesSecurityTest',
+        'PUT api/v1/user/alumni-shop' => 'shop keyed by token user id, public only after super_admin moderation — Phase3FeaturesSecurityTest',
         'POST api/v1/user/notifications/{id}/read' => 'markAsRead scoped to user id — NotificationApiTest',
         'POST api/v1/user/notifications/read-all' => 'markAllAsRead scoped to user id — NotificationApiTest',
         'POST api/v1/wishlist/toggle' => 'identity from token, payload user_id ignored — WishlistTrackerIdentityTest',
@@ -77,6 +80,7 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
         'POST api/v1/auth/register' => 'public sign-up (AuthApiController::register) — no dedicated API test',
         'POST api/v1/auth/login' => 'public login, throttle:10,1 — AuthApiTest',
         'POST api/v1/auth/forgot-password' => 'public, throttle:password-forgot, same response for unknown email (BUG-041) — PasswordResetCodeTest',
+        'POST api/v1/auth/verify-reset-code' => 'public, throttle:password-reset, shares the per-user attempt cap with reset-password, same 422 for unknown email — Phase2SecurityAndIntegrationTest',
         'POST api/v1/auth/reset-password' => 'public, throttle:password-reset, hashed single-use code with 5 attempts (BUG-041) — PasswordResetCodeTest',
         'POST api/v1/auth/oauth/callback' => 'disabled: always 503 OAUTH_UNAVAILABLE until provider token verification exists — LmsBoundaryTest',
         'POST api/v1/track' => 'anonymous interaction log, identity only from token — WishlistTrackerIdentityTest',
