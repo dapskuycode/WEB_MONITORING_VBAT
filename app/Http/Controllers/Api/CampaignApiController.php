@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BestDeal;
 use App\Models\Campaign;
 use App\Models\DiscountEvent;
+use App\Models\PlacementConfig;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Services\ProductPricingService;
@@ -15,24 +16,21 @@ class CampaignApiController extends Controller
 {
     /**
      * Poin 1.1 Hero Slider Banner (Area Paling Atas Beranda):
-     * Menampilkan kampanye promosi khusus hero slider beranda (maksimal 6 slide).
+     * Menampilkan kampanye promosi khusus hero slider beranda sesuai PlacementConfig & daily_limit.
      */
     public function getHeroSliders(): JsonResponse
     {
-        $campaigns = Campaign::with('sponsor')
-            ->active()
-            ->whereIn('placement_type', ['hero_slider', 'hero'])
-            ->orderByDesc('weight')
-            ->orderByDesc('id')
-            ->take(6)
-            ->get()
-            ->map(function ($c) {
-                return $this->formatCampaignPayload($c);
-            });
+        ['campaigns' => $campaigns, 'placement' => $placement] = $this->selectCampaignsForPlacement(
+            placementTypes: ['hero_slider', 'hero'],
+            configType: 'hero_slider',
+            defaultMaxSlots: 6,
+            defaultInterval: null,
+        );
 
         return response()->json([
             'status' => 'success',
             'total_slides' => $campaigns->count(),
+            'placement' => $placement,
             'data' => $campaigns,
         ]);
     }
@@ -139,44 +137,38 @@ class CampaignApiController extends Controller
      */
     public function getShopHorizontalBanners(): JsonResponse
     {
-        $campaigns = Campaign::with('sponsor')
-            ->active()
-            ->whereIn('placement_type', ['shop_horizontal', 'horizontal', 'horizontal_infeed'])
-            ->orderByDesc('weight')
-            ->orderByDesc('id')
-            ->take(6)
-            ->get()
-            ->map(function ($c) {
-                return $this->formatCampaignPayload($c);
-            });
+        ['campaigns' => $campaigns, 'placement' => $placement] = $this->selectCampaignsForPlacement(
+            placementTypes: ['shop_horizontal', 'horizontal', 'horizontal_infeed'],
+            configType: 'horizontal_infeed',
+            defaultMaxSlots: 6,
+            defaultInterval: 12,
+        );
 
         return response()->json([
             'status' => 'success',
             'total_slides' => $campaigns->count(),
+            'placement' => $placement,
             'data' => $campaigns,
         ]);
     }
 
     /**
      * Card Slider Promosi Beranda (Grid Mosaic):
-     * Menampilkan promo card slider vertikal/square di halaman beranda.
+     * Menampilkan promo card slider vertikal/square di halaman beranda sesuai PlacementConfig.
      */
     public function getCardSliders(): JsonResponse
     {
-        $campaigns = Campaign::with('sponsor')
-            ->active()
-            ->whereIn('placement_type', ['card_slider', 'card', 'card_infeed'])
-            ->orderByDesc('weight')
-            ->orderByDesc('id')
-            ->take(10)
-            ->get()
-            ->map(function ($c) {
-                return $this->formatCampaignPayload($c);
-            });
+        ['campaigns' => $campaigns, 'placement' => $placement] = $this->selectCampaignsForPlacement(
+            placementTypes: ['card_slider', 'card', 'card_infeed'],
+            configType: 'card_infeed',
+            defaultMaxSlots: 10,
+            defaultInterval: 8,
+        );
 
         return response()->json([
             'status' => 'success',
             'total_cards' => $campaigns->count(),
+            'placement' => $placement,
             'data' => $campaigns,
         ]);
     }
@@ -184,25 +176,22 @@ class CampaignApiController extends Controller
     /**
      * Pop Up Iklan Startup Dialog:
      * Menampilkan dialog modal multi-sponsor slider saat aplikasi dibuka,
-     * difilter berdasarkan rentang waktu aktif (start_date & end_date).
+     * difilter berdasarkan rentang waktu aktif (start_date & end_date), PlacementConfig, & daily_limit.
      */
     public function getPopupBanners(): JsonResponse
     {
-        $campaigns = Campaign::with('sponsor')
-            ->active()
-            ->whereIn('placement_type', ['popup_modal', 'popup'])
-            ->orderByDesc('weight')
-            ->orderByDesc('id')
-            ->take(8)
-            ->get()
-            ->map(function ($c) {
-                return $this->formatCampaignPayload($c);
-            });
+        ['campaigns' => $campaigns, 'placement' => $placement] = $this->selectCampaignsForPlacement(
+            placementTypes: ['popup_modal', 'popup'],
+            configType: 'popup',
+            defaultMaxSlots: 8,
+            defaultInterval: null,
+        );
 
         return response()->json([
             'status' => 'success',
             'has_popups' => $campaigns->isNotEmpty(),
             'total_popups' => $campaigns->count(),
+            'placement' => $placement,
             'data' => $campaigns,
         ]);
     }
@@ -428,6 +417,76 @@ class CampaignApiController extends Controller
     }
 
     /**
+     * Select active campaigns for a placement honoring PlacementConfig (max_slots, share_of_voice,
+     * insertion_interval) and each campaign's daily_limit.
+     *
+     * @param  array<int, string>  $placementTypes
+     * @return array{campaigns: \Illuminate\Support\Collection<int, array<string, mixed>>, placement: array<string, mixed>}
+     */
+    private function selectCampaignsForPlacement(
+        array $placementTypes,
+        string $configType,
+        int $defaultMaxSlots,
+        ?int $defaultInterval,
+    ): array {
+        $config = PlacementConfig::active()
+            ->where('placement_type', $configType)
+            ->orderBy('sort_order')
+            ->first();
+
+        $maxSlots = max(1, (int) ($config?->max_slots ?? $defaultMaxSlots));
+        $insertionInterval = $config?->insertion_interval ?? $defaultInterval;
+
+        $sovMap = PlacementConfig::active()
+            ->where('placement_type', $configType)
+            ->whereNotNull('tier_id')
+            ->pluck('share_of_voice', 'tier_id')
+            ->toArray();
+
+        $today = now()->toDateString();
+
+        $campaigns = Campaign::with('sponsor')
+            ->active()
+            ->whereIn('placement_type', $placementTypes)
+            ->orderByDesc('weight')
+            ->orderByDesc('id')
+            ->take($maxSlots * 3)
+            ->get()
+            ->filter(function (Campaign $c) use ($today) {
+                if ((int) ($c->daily_limit ?? 0) <= 0) {
+                    return true;
+                }
+                $todayImpressions = $c->logs()
+                    ->where('event_type', 'impression')
+                    ->whereDate('created_at', $today)
+                    ->count();
+
+                return $todayImpressions < (int) $c->daily_limit;
+            })
+            ->sortByDesc(function (Campaign $c) use ($sovMap) {
+                $tierId = $c->sponsor?->tier_id;
+                $sov = ($tierId !== null && isset($sovMap[$tierId])) ? (float) $sovMap[$tierId] : 0.0;
+
+                return ((float) ($c->weight ?? 1)) * (1.0 + $sov);
+            })
+            ->take($maxSlots)
+            ->values()
+            ->map(fn (Campaign $c) => $this->formatCampaignPayload($c));
+
+        return [
+            'campaigns' => $campaigns,
+            'placement' => [
+                'placement_type' => $configType,
+                'max_slots' => $maxSlots,
+                'insertion_interval' => $insertionInterval,
+                'share_of_voice' => (float) ($config?->share_of_voice ?? 0),
+                'target_probability' => (float) ($config?->target_probability ?? 0),
+                'fallback_behavior' => $config?->fallback_behavior ?? 'hide_empty',
+            ],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function formatCampaignPayload(Campaign $c): array
@@ -458,6 +517,8 @@ class CampaignApiController extends Controller
             'target_url' => $c->target_url,
             'start_date' => $c->start_date?->toDateString(),
             'end_date' => $c->end_date?->toDateString(),
+            'weight' => (int) ($c->weight ?? 0),
+            'daily_limit' => (int) ($c->daily_limit ?? 0),
             'sponsor_name' => $sponsorName,
             'sponsor_logo' => $sponsorLogo,
             'logo' => $sponsorLogo,

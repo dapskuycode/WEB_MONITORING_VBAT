@@ -45,8 +45,9 @@ class FeedService
         $activeEvents = ProductPricingService::activeEvents();
         $items = $products->map(fn ($p) => $this->formatProductItem($p, $activeEvents));
 
-        // Insert banners
-        $config = FeedConfig::active()->forFeed('shop')->first();
+        // Insert banners based on active FeedConfig
+        $config = FeedConfig::active()->forFeed('shop')->orderBy('sort_order')->first();
+        $bannerMeta = $this->resolveBannerConfigMeta($config, 'shop');
         $items = $this->insertBanners($items, $config, 'shop');
 
         return [
@@ -55,6 +56,9 @@ class FeedService
                 'next_cursor' => $nextCursor,
                 'has_more' => $hasMore,
                 'per_page' => $perPage,
+                'banner_interval' => $bannerMeta['banner_interval'],
+                'max_banners' => $bannerMeta['max_banners'],
+                'banner_type' => $bannerMeta['banner_type'],
             ],
         ];
     }
@@ -154,8 +158,9 @@ class FeedService
             ]));
         }
 
-        // Insert banners
-        $config = FeedConfig::active()->forFeed('home')->first();
+        // Insert banners based on active FeedConfig
+        $config = FeedConfig::active()->forFeed('home')->orderBy('sort_order')->first();
+        $bannerMeta = $this->resolveBannerConfigMeta($config, 'home');
         $formattedItems = $this->insertBanners($formattedItems, $config, 'home');
 
         return [
@@ -164,6 +169,9 @@ class FeedService
                 'next_cursor' => $nextCursor,
                 'has_more' => $hasMore,
                 'per_page' => $perPage,
+                'banner_interval' => $bannerMeta['banner_interval'],
+                'max_banners' => $bannerMeta['max_banners'],
+                'banner_type' => $bannerMeta['banner_type'],
             ],
         ];
     }
@@ -193,23 +201,77 @@ class FeedService
     }
 
     /**
-     * Insert banner items into feed at configured intervals.
+     * Resolve banner insertion frequency and cap from FeedConfig.
+     *
+     * @return array{banner_interval: int, max_banners: int, banner_type: string}
+     */
+    private function resolveBannerConfigMeta(?FeedConfig $config, string $feedType): array
+    {
+        $defaultInterval = $feedType === 'shop' ? 12 : 8;
+        $interval = max(1, (int) ($config?->insertion_interval ?? $defaultInterval));
+        $rawMax = $config?->max_banners ?? ($config?->metadata['max_banners'] ?? 5);
+        $maxBanners = max(0, (int) $rawMax);
+        $bannerType = $config?->banner_type ?? ($feedType === 'shop' ? 'shop_horizontal' : 'hero_slider');
+
+        return [
+            'banner_interval' => $interval,
+            'max_banners' => $maxBanners,
+            'banner_type' => $bannerType,
+        ];
+    }
+
+    /**
+     * Expand canonical placement_type to include legacy aliases.
+     *
+     * @return array<int, string>
+     */
+    private function placementTypeAliases(string $bannerType): array
+    {
+        return match ($bannerType) {
+            'shop_horizontal', 'horizontal', 'horizontal_infeed' => ['shop_horizontal', 'horizontal', 'horizontal_infeed'],
+            'hero_slider', 'hero' => ['hero_slider', 'hero'],
+            'card_slider', 'card', 'card_infeed' => ['card_slider', 'card', 'card_infeed'],
+            'popup_modal', 'popup' => ['popup_modal', 'popup'],
+            default => [$bannerType],
+        };
+    }
+
+    /**
+     * Insert banner items into feed at configured intervals, honoring max_banners and daily_limit.
      *
      * @param Collection<int, array<string, mixed>> $items
      * @return Collection<int, array<string, mixed>>
      */
     private function insertBanners(Collection $items, ?FeedConfig $config, string $feedType): Collection
     {
-        $interval = $config?->insertion_interval ?? 12;
-        $bannerType = $config?->banner_type ?? ($feedType === 'shop' ? 'shop_horizontal' : 'hero_slider');
+        $meta = $this->resolveBannerConfigMeta($config, $feedType);
+        $interval = $meta['banner_interval'];
+        $maxBanners = $meta['max_banners'];
+        if ($maxBanners <= 0) {
+            return $items;
+        }
 
+        $today = now()->toDateString();
         $banners = Campaign::with('sponsor')
             ->active()
-            ->where('placement_type', $bannerType)
+            ->whereIn('placement_type', $this->placementTypeAliases($meta['banner_type']))
             ->orderByDesc('weight')
             ->orderByDesc('id')
-            ->take(5)
-            ->get();
+            ->take($maxBanners * 2)
+            ->get()
+            ->filter(function (Campaign $c) use ($today) {
+                if ((int) ($c->daily_limit ?? 0) <= 0) {
+                    return true;
+                }
+                $impressionsToday = $c->logs()
+                    ->where('event_type', 'impression')
+                    ->whereDate('created_at', $today)
+                    ->count();
+
+                return $impressionsToday < (int) $c->daily_limit;
+            })
+            ->take($maxBanners)
+            ->values();
 
         if ($banners->isEmpty()) {
             return $items;
