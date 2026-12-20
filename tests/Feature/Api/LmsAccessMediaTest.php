@@ -7,6 +7,7 @@ use App\Models\Entitlement;
 use App\Models\LearningMaterial;
 use App\Models\Lesson;
 use App\Models\LmsUpload;
+use App\Models\PaymentPackage;
 use App\Models\User;
 use App\Services\EntitlementService;
 use App\Services\MediaAuthorizationService;
@@ -86,8 +87,11 @@ class LmsAccessMediaTest extends TestCase
         $student = User::factory()->create();
         $this->postJson('/api/v1/membership/activate', ['user_id' => $student->id, 'package' => 'bundling'])->assertUnauthorized();
         $this->actingAs($student)->postJson('/api/v1/membership/activate', ['email' => $student->email, 'package' => 'bundling'])->assertStatus(409)->assertJsonPath('error.code', 'PURCHASE_VERIFICATION_REQUIRED');
-        $this->postJson('/api/v1/payment/transactions', ['package_id' => 1])->assertStatus(503)->assertJsonPath('error.code', 'PURCHASES_UNAVAILABLE');
-        $this->assertDatabaseCount('payment_transactions', 0);
+        config()->set('services.midtrans.server_key', 'SB-Mid-server-test-key');
+        Http::fake(['https://app.sandbox.midtrans.com/*' => Http::response(['token' => 'snap-token', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap'], 201)]);
+        $package = PaymentPackage::factory()->create(['is_active' => true]);
+        $this->postJson('/api/v1/payment/transactions', ['package_id' => $package->id])->assertCreated();
+        $this->assertDatabaseHas('payment_transactions', ['user_id' => $student->id, 'status' => 'pending']);
         $this->assertDatabaseCount('entitlements', 0);
         $this->assertDatabaseCount('memberships', 0);
     }
