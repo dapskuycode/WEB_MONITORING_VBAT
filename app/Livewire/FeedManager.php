@@ -179,7 +179,7 @@ class FeedManager extends Component
             $campaign = Campaign::create($data);
         }
 
-        session()->flash('message', $this->selectedCampaignId ? 'Campaign updated.' : 'Campaign created.');
+        session()->flash('message', $this->selectedCampaignId ? 'Kampanye diperbarui.' : 'Kampanye ditambahkan.');
         $this->resetCampaignForm();
     }
 
@@ -203,7 +203,7 @@ class FeedManager extends Component
     public function deleteCampaign($id)
     {
         Campaign::findOrFail($id)->delete();
-        session()->flash('message', 'Campaign deleted.');
+        session()->flash('message', 'Kampanye dihapus.');
         $this->resetCampaignForm();
     }
 
@@ -265,7 +265,7 @@ class FeedManager extends Component
             $bestDeal->products()->sync($this->bestDealProducts);
         }
 
-        session()->flash('message', $this->selectedBestDealId ? 'Best Deal updated.' : 'Best Deal created.');
+        session()->flash('message', $this->selectedBestDealId ? 'Best Deal diperbarui.' : 'Best Deal ditambahkan.');
         $this->resetBestDealForm();
     }
 
@@ -285,7 +285,7 @@ class FeedManager extends Component
     public function deleteBestDeal($id)
     {
         BestDeal::findOrFail($id)->delete();
-        session()->flash('message', 'Best Deal deleted.');
+        session()->flash('message', 'Best Deal dihapus.');
         $this->resetBestDealForm();
     }
 
@@ -319,7 +319,7 @@ class FeedManager extends Component
             ]
         );
 
-        session()->flash('message', 'Placement config saved.');
+        session()->flash('message', 'Penempatan disimpan.');
         $this->resetPlacementForm();
     }
 
@@ -336,7 +336,7 @@ class FeedManager extends Component
     public function deletePlacementConfig($id)
     {
         PlacementConfig::findOrFail($id)->delete();
-        session()->flash('message', 'Placement config deleted.');
+        session()->flash('message', 'Penempatan dihapus.');
         $this->resetPlacementForm();
     }
 
@@ -365,7 +365,7 @@ class FeedManager extends Component
             ]
         );
 
-        session()->flash('message', 'Feed config saved.');
+        session()->flash('message', 'Konfigurasi feed disimpan.');
         $this->resetFeedForm();
     }
 
@@ -381,7 +381,7 @@ class FeedManager extends Component
     public function deleteFeedConfig($id)
     {
         FeedConfig::findOrFail($id)->delete();
-        session()->flash('message', 'Feed config deleted.');
+        session()->flash('message', 'Konfigurasi feed dihapus.');
         $this->resetFeedForm();
     }
 
