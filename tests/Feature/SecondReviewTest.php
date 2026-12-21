@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -385,5 +386,22 @@ class SecondReviewTest extends TestCase
         $user->forceFill(['password' => null])->save();
 
         Livewire::actingAs($user)->test('pages::settings.delete-user-modal')->assertSee('dihapus dari aplikasi VBAT Ponsel');
+    }
+
+    public function test_mh_the_broadcast_migration_can_run_again_after_a_partial_failure(): void
+    {
+        $migration = require database_path('migrations/2026_12_23_100000_add_delivery_status_to_push_notifications.php');
+        $migration->up(); // the column kind exists already, as after a failure halfway
+
+        $this->assertTrue(Schema::hasColumn('push_notifications', 'kind'));
+    }
+
+    public function test_mh_the_new_migrations_can_run_again(): void
+    {
+        foreach (['2026_12_26_100000_add_admin_confirmation_to_access_rule_emails', '2026_12_26_110000_add_deactivated_at_to_access_rules'] as $name) {
+            (require database_path("migrations/{$name}.php"))->up();
+        }
+
+        $this->assertTrue(Schema::hasColumns('access_rule_emails', ['confirmed_user_id', 'confirmed_by', 'confirmed_at', 'google_conflict_at']));
     }
 }

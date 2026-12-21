@@ -9,8 +9,13 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // MySQL commits each ALTER on its own: after a failure halfway, a re-run must skip what is already there.
+        if (! Schema::hasColumn('push_notifications', 'kind')) {
+            Schema::table('push_notifications', function (Blueprint $table) {
+                $table->string('kind', 20)->default('promo'); // promo | announcement
+            });
+        }
         Schema::table('push_notifications', function (Blueprint $table) {
-            $table->string('kind', 20)->default('promo'); // promo | announcement
             // Devices, as answered by FCM. Null: not recorded.
             $table->unsignedInteger('success_count')->nullable()->default(null)->change();
             $table->unsignedInteger('failure_count')->nullable()->default(null)->change();
