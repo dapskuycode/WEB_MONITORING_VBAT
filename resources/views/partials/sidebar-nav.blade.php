@@ -248,7 +248,7 @@
             </a>
 
             @if(auth()->user()?->isSuperAdmin())
-                @foreach([['admin.transactions', 'fa-receipt', 'Transaksi'], ['admin.memberships', 'fa-id-card', 'KTA Anggota'], ['admin.certificates', 'fa-certificate', 'Sertifikat']] as [$route, $icon, $label])
+                @foreach([['admin.transactions', 'fa-receipt', 'Transaksi'], ['admin.memberships', 'fa-id-card', 'KTA Anggota'], ['admin.certificates', 'fa-certificate', 'Sertifikat'], ['admin.info', 'fa-circle-info', 'Pusat Informasi']] as [$route, $icon, $label])
                     <a
                         href="{{ route($route) }}"
                         wire:navigate

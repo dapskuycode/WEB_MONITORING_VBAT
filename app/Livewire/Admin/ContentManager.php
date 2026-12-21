@@ -2,136 +2,155 @@
 
 namespace App\Livewire\Admin;
 
+use App\Http\Requests\Admin\StoreInfoContentRequest;
+use App\Models\AdminAuditLog;
 use App\Models\InfoContent;
-use App\Models\LegalContent;
-use App\Services\ToastService;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
+/**
+ * Info center posts.
+ */
 class ContentManager extends Component
 {
+    use WithFileUploads;
     use WithPagination;
 
-    public $activeTab = 'info';
+    public bool $editing = false;
 
-    public $showInfoModal = false;
+    #[Locked]
+    public ?int $infoId = null;
 
-    public $showLegalModal = false;
+    public string $title = '';
 
-    // Info form
-    public $infoId;
+    public string $category = 'Pengumuman';
 
-    public $infoSlug;
+    public string $body = '';
 
-    public $infoTitle;
+    public bool $is_premium = false;
 
-    public $infoContent;
+    public ?string $whatsapp_number = null;
 
-    public $infoPremiumOnly = false;
+    public ?string $cta_label = null;
 
-    public $infoWhatsappNumber;
+    public ?string $external_url = null;
 
-    // Legal form
-    public $legalId;
+    public bool $is_featured_popup = false;
 
-    public $legalType;
+    public bool $publish_now = true;
 
-    public $legalVersion;
+    public $image = null;
 
-    public $legalContent;
+    public ?string $image_url = null;
 
-    public function openInfoModal($id = null)
+    public bool $remove_image = false;
+
+    public ?string $flash = null;
+
+    public function boot(): void
     {
-        if ($id) {
-            $info = InfoContent::find($id);
-            $this->infoId = $info->id;
-            $this->infoSlug = $info->slug;
-            $this->infoTitle = $info->title;
-            $this->infoContent = $info->content;
-            $this->infoPremiumOnly = $info->is_premium_only;
-            $this->infoWhatsappNumber = $info->whatsapp_number;
-        } else {
-            $this->resetInfoForm();
-        }
-        $this->showInfoModal = true;
+        abort_unless((bool) auth()->user()?->isSuperAdmin(), 403);
     }
 
-    public function resetInfoForm()
+    public function newInfo(): void
     {
-        $this->infoId = null;
-        $this->infoSlug = null;
-        $this->infoTitle = null;
-        $this->infoContent = null;
-        $this->infoPremiumOnly = false;
-        $this->infoWhatsappNumber = null;
+        $this->closeForm();
+        $this->editing = true;
     }
 
-    public function saveInfo()
+    public function editInfo(int $id): void
     {
-        InfoContent::updateOrCreate(
-            ['id' => $this->infoId],
-            [
-                'slug' => $this->infoSlug,
-                'title' => $this->infoTitle,
-                'content' => $this->infoContent,
-                'is_premium_only' => $this->infoPremiumOnly,
-                'whatsapp_number' => $this->infoWhatsappNumber,
-            ]
+        $item = InfoContent::findOrFail($id);
+        $this->closeForm();
+        $this->fill($item->only(['title', 'category', 'body', 'is_premium', 'whatsapp_number', 'cta_label', 'external_url', 'is_featured_popup', 'image_url']));
+        $this->infoId = $item->id;
+        $this->publish_now = $item->published_at !== null;
+        $this->editing = true;
+    }
+
+    public function closeForm(): void
+    {
+        $this->reset(['editing', 'infoId', 'title', 'category', 'body', 'is_premium', 'whatsapp_number', 'cta_label', 'external_url', 'is_featured_popup', 'publish_now', 'image', 'image_url', 'remove_image']);
+        $this->resetValidation();
+    }
+
+    public function saveInfo(): void
+    {
+        $rules = StoreInfoContentRequest::baseRules();
+        unset($rules['image_url']); // the panel uploads a file instead
+        $data = $this->validate(
+            [...$rules, 'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']],
+            (new StoreInfoContentRequest)->messages(),
         );
 
-        $this->showInfoModal = false;
-        ToastService::saved($this, 'Info content');
-    }
+        $item = $this->infoId ? InfoContent::findOrFail($this->infoId) : new InfoContent(['created_by' => auth()->id()]);
+        $before = $item->exists ? $this->snapshot($item) : null;
 
-    public function deleteInfo($id)
-    {
-        InfoContent::find($id)->delete();
-        ToastService::deleted($this, 'Info content');
-    }
-
-    public function openLegalModal($id = null)
-    {
-        if ($id) {
-            $legal = LegalContent::find($id);
-            $this->legalId = $legal->id;
-            $this->legalType = $legal->type;
-            $this->legalVersion = $legal->version;
-            $this->legalContent = $legal->content;
-        } else {
-            $this->resetLegalForm();
-        }
-        $this->showLegalModal = true;
-    }
-
-    public function resetLegalForm()
-    {
-        $this->legalId = null;
-        $this->legalType = 'terms';
-        $this->legalVersion = '1.0';
-        $this->legalContent = null;
-    }
-
-    public function saveLegal()
-    {
-        LegalContent::create([
-            'type' => $this->legalType,
-            'version' => $this->legalVersion,
-            'content' => $this->legalContent,
-            'effective_at' => now(),
+        $item->slug ??= InfoContent::uniqueSlug($data['title']);
+        $item->fill([
+            'title' => $data['title'],
+            'category' => $data['category'],
+            'body' => $data['body'],
+            'is_premium' => $this->is_premium,
+            'whatsapp_number' => $this->whatsapp_number ?: null,
+            'cta_label' => $this->cta_label ?: null,
+            'external_url' => $this->external_url ?: null,
+            'is_featured_popup' => $this->is_featured_popup,
+            'published_at' => $this->publish_now ? ($item->published_at ?? now()) : null,
         ]);
+        if ($this->image) {
+            $item->image_url = Storage::disk('public')->url($this->image->store('info', 'public'));
+        } elseif ($this->remove_image) {
+            $item->image_url = null;
+        }
+        $item->save();
 
-        $this->showLegalModal = false;
-        ToastService::created($this, 'Legal version');
+        $this->audit($before ? 'info_content.updated' : 'info_content.created', $item, $before, $this->snapshot($item));
+        $this->flash = $this->publish_now ? 'Informasi terbit di aplikasi.' : 'Informasi disimpan sebagai draf.';
+        $this->closeForm();
     }
 
-    public function render()
+    public function deleteInfo(int $id): void
     {
-        $infoContents = InfoContent::latest()->paginate(10);
-        $legalContents = LegalContent::latest()->paginate(10);
+        $item = InfoContent::findOrFail($id);
+        $item->delete();
+        $this->audit('info_content.deleted', $item, $this->snapshot($item), null);
+        $this->flash = 'Informasi dihapus.';
+        $this->closeForm();
+    }
 
+    public function render(): View
+    {
         return view('livewire.admin.content-manager', [
-            'infoContents' => $infoContents,
-            'legalContents' => $legalContents,
+            'categories' => StoreInfoContentRequest::CATEGORIES,
+            'items' => InfoContent::latest('id')->paginate(10),
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function snapshot(InfoContent $item): array
+    {
+        return $item->only(['slug', 'title', 'category', 'body', 'is_premium', 'external_url', 'is_featured_popup', 'published_at']);
+    }
+
+    private function audit(string $action, InfoContent $item, ?array $before, ?array $after): void
+    {
+        AdminAuditLog::create([
+            'action' => $action,
+            'actor_type' => User::class,
+            'actor_id' => auth()->id(),
+            'target_type' => InfoContent::class,
+            'target_id' => $item->id,
+            'before_state' => $before,
+            'after_state' => $after,
+            'reason' => 'Changed by super_admin in the web panel',
+            'ip_address' => request()->ip(),
+            'user_agent' => substr((string) request()->userAgent(), 0, 255),
         ]);
     }
 }

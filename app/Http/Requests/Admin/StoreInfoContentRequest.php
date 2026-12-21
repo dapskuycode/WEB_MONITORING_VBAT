@@ -9,9 +9,10 @@ class StoreInfoContentRequest extends FormRequest
 {
     public const CATEGORIES = [
         'Pengumuman',
-        'Magang',
+        'Ruang Konsultasi',
         'Lowongan',
-        'Pelatihan',
+        'Magang',
+        'Upgrade Kelas Offline',
         'Alumni',
     ];
 
@@ -21,6 +22,12 @@ class StoreInfoContentRequest extends FormRequest
     }
 
     public function rules(): array
+    {
+        return self::baseRules();
+    }
+
+    /** Shared with the web panel. */
+    public static function baseRules(): array
     {
         return [
             'title' => ['required', 'string', 'min:4', 'max:200'],

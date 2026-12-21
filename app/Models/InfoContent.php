@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class InfoContent extends Model
 {
@@ -31,6 +32,17 @@ class InfoContent extends Model
             'is_featured_popup' => 'boolean',
             'published_at' => 'datetime',
         ];
+    }
+
+    public static function uniqueSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'info';
+        $slug = $base;
+        for ($suffix = 1; self::where('slug', $slug)->exists(); $suffix++) {
+            $slug = "{$base}-{$suffix}";
+        }
+
+        return $slug;
     }
 
     public function scopePublished($query)

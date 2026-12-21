@@ -10,7 +10,6 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class AdminInfoApiController extends Controller
 {
@@ -40,16 +39,8 @@ class AdminInfoApiController extends Controller
         $actor = $request->user();
 
         $item = DB::transaction(function () use ($validated, $actor, $request) {
-            $baseSlug = Str::slug($validated['title']);
-            $slug = $baseSlug !== '' ? $baseSlug : 'info';
-            $suffix = 1;
-            while (InfoContent::where('slug', $slug)->exists()) {
-                $slug = "{$baseSlug}-{$suffix}";
-                $suffix++;
-            }
-
             $item = InfoContent::create([
-                'slug' => $slug,
+                'slug' => InfoContent::uniqueSlug($validated['title']),
                 'title' => $validated['title'],
                 'category' => $validated['category'],
                 'body' => $validated['body'],

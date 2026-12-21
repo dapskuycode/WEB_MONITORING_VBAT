@@ -43,7 +43,7 @@ class AdminInfoApiTest extends TestCase
         // Valid publish with YouTube/Facebook HTTPS link
         $res = $this->postJson('/api/v1/admin/info', [
             'title' => 'Live Bedah Skema iPhone 14 di YouTube',
-            'category' => 'Pelatihan',
+            'category' => 'Upgrade Kelas Offline',
             'body' => 'Saksikan sesi bedah skema langsung bersama instruktur VBAT melalui channel resmi YouTube.',
             'cta_label' => 'Tonton di YouTube',
             'external_url' => 'https://youtube.com/watch?v=vbat123',
@@ -53,7 +53,7 @@ class AdminInfoApiTest extends TestCase
         $id = $res->json('data.id');
         $this->assertDatabaseHas('info_contents', [
             'id' => $id,
-            'category' => 'Pelatihan',
+            'category' => 'Upgrade Kelas Offline',
             'external_url' => 'https://youtube.com/watch?v=vbat123',
         ]);
         $this->assertDatabaseHas('admin_audit_logs', [
@@ -63,7 +63,7 @@ class AdminInfoApiTest extends TestCase
         ]);
 
         // Public guest can read published info via GET /api/v1/info
-        $this->getJson('/api/v1/info?category=Pelatihan')
+        $this->getJson('/api/v1/info?category=Upgrade Kelas Offline')
             ->assertOk()
             ->assertJsonPath('data.0.external_url', 'https://youtube.com/watch?v=vbat123');
 
