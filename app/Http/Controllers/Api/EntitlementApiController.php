@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Services\EntitlementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class EntitlementApiController extends Controller
 {
@@ -46,11 +47,18 @@ class EntitlementApiController extends Controller
                 'data' => $manifest,
                 'message' => 'Download manifest generated successfully',
             ]);
-        } catch (\Exception $e) {
+        } catch (HttpExceptionInterface $e) { // the access check in the service
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage(),
-            ], 403);
+                'message' => 'Anda belum memiliki akses ke kelas ini.',
+            ], $e->getStatusCode());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan di server. Silakan coba lagi.',
+            ], 500);
         }
     }
 

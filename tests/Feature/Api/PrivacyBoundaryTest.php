@@ -7,6 +7,7 @@ use App\Models\AdminAuditLog;
 use App\Models\AlumniShop;
 use App\Models\Certificate;
 use App\Models\Course;
+use App\Models\Entitlement;
 use App\Models\LearningMaterial;
 use App\Models\Lesson;
 use App\Models\Membership;
@@ -15,6 +16,7 @@ use App\Models\PaymentPackage;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\User;
+use App\Services\EntitlementService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -234,6 +236,29 @@ class PrivacyBoundaryTest extends TestCase
 
         $this->getJson('/api/v1/search?q=Servis')->assertOk()->assertJsonCount(1, 'data.courses')
             ->assertJsonPath('data.courses.0.id', $iphone->id)->assertJsonPath('data.courses.0.course_type', 'iphone');
+    }
+
+    public function test_download_manifest_needs_access(): void
+    {
+        $course = Course::factory()->create();
+        Sanctum::actingAs($user = User::factory()->create());
+        $url = "/api/v1/entitlements/courses/{$course->id}/manifest";
+
+        $this->getJson($url)->assertForbidden()->assertJsonPath('success', false)->assertJsonPath('message', 'Anda belum memiliki akses ke kelas ini.');
+
+        Entitlement::create(['user_id' => $user->id, 'package_type' => 'android', 'status' => 'active', 'starts_at' => now()->subDay()]);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.course.id', $course->id);
+    }
+
+    public function test_download_manifest_never_returns_exception_text(): void
+    {
+        $course = Course::factory()->create();
+        Sanctum::actingAs(User::factory()->create());
+        $this->partialMock(EntitlementService::class)->shouldReceive('getDownloadManifest')
+            ->andThrow(new \RuntimeException('SQLSTATE[23000] secret_column'));
+        $response = $this->getJson("/api/v1/entitlements/courses/{$course->id}/manifest")->assertStatus(500)->assertJsonPath('success', false);
+        $this->assertStringNotContainsString('SQLSTATE', $response->getContent());
+        $this->assertStringNotContainsString('secret_column', $response->getContent());
     }
 
     public function test_feed_products_carry_the_discount_percentage(): void
