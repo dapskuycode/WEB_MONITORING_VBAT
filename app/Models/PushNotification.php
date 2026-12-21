@@ -14,6 +14,7 @@ class PushNotification extends Model
         'deep_link',
         'image_url',
         'target_audience',
+        'kind',
         'scheduled_at',
         'sent_at',
         'status',

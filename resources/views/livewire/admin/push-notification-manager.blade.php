@@ -150,7 +150,7 @@
                             <th class="px-5 py-3.5">Audiens</th>
                             <th class="px-5 py-3.5 text-center">Status</th>
                             <th class="px-5 py-3.5">Waktu Eksekusi</th>
-                            <th class="px-5 py-3.5 text-center">Terkirim</th>
+                            <th class="px-5 py-3.5 text-center" title="Jumlah perangkat yang pesannya diterima FCM, bukan bukti pesan dibaca">Diterima FCM</th>
                             <th class="px-5 py-3.5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -176,6 +176,11 @@
                                             <i class="fas fa-check-circle text-[10px]"></i>
                                             <span>Terkirim</span>
                                         </span>
+                                    @elseif($notif->status === 'scheduled' && $notif->scheduled_at?->lt(now()->subDay()))
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                                            <i class="fas fa-clock text-[10px]"></i>
+                                            <span>Terlewat</span>
+                                        </span>
                                     @elseif($notif->status === 'scheduled')
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
                                             <i class="fas fa-calendar-alt text-[10px]"></i>
@@ -192,7 +197,16 @@
                                     {{ $notif->sent_at ? $notif->sent_at->format('d/m/Y H:i') : ($notif->scheduled_at ? ('Jadwal: ' . $notif->scheduled_at->format('d/m/Y H:i')) : '-') }}
                                 </td>
                                 <td class="px-5 py-4 text-center font-mono font-bold text-xs text-[#212121] dark:text-[#F3F4F6]">
-                                    {{ number_format($notif->success_count ?? 0) }}
+                                    @if($notif->status !== 'sent')
+                                        -
+                                    @elseif($notif->success_count === null)
+                                        tidak tercatat
+                                    @else
+                                        {{ number_format($notif->success_count) }} perangkat
+                                        @if($notif->failure_count)
+                                            <div class="text-[10px] text-[#828282] dark:text-[#9CA3AF] mt-1">{{ number_format($notif->failure_count) }} gagal</div>
+                                        @endif
+                                    @endif
                                 </td>
                                 <td class="px-5 py-4 text-right">
                                     <button 
@@ -268,14 +282,24 @@
                         @error('message') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
+                    <div>
+                        <label for="broadcast-kind" class="block text-xs font-bold text-[#212121] dark:text-[#F3F4F6] mb-1.5">Jenis pesan</label>
+                        <select id="broadcast-kind" wire:model="kind" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] text-[#212121] dark:text-[#F3F4F6] focus:outline-none focus:border-[#1a68f0]">
+                            <option value="announcement">Pengumuman</option>
+                            <option value="promo">Promo</option>
+                        </select>
+                        <p class="text-[11px] text-[#828282] dark:text-[#9CA3AF] mt-0.5">Promo hanya berbunyi di HP pengguna yang menyalakan notifikasi promo. Semua penerima tetap menemukannya di kotak masuk. Pesan atas nama sponsor selalu dianggap promo.</p>
+                        @error('kind') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <label class="block text-xs font-bold text-[#212121] dark:text-[#F3F4F6] mb-1.5">Target Audiens</label>
                             <select wire:model="target_audience" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] text-[#212121] dark:text-[#F3F4F6] focus:outline-none focus:border-[#1a68f0]">
                                 <option value="all">Semua Pengguna</option>
-                                <option value="android">Khusus Pengguna Android</option>
-                                <option value="iphone">Khusus Pengguna iPhone/iOS</option>
-                                <option value="premium">Teknisi / Siswa Premium</option>
+                                <option value="android">Punya akses kelas Android</option>
+                                <option value="iphone">Punya akses kelas iPhone</option>
+                                <option value="premium">Punya akses kelas apa pun (premium)</option>
                             </select>
                         </div>
                         <div>
@@ -302,6 +326,7 @@
                             Deep Link / URL Tujuan <span class="text-[11px] font-normal text-slate-400">(Opsional)</span>
                         </label>
                         <input type="text" wire:model="deep_link" placeholder="Contoh: /shop atau https://tokopedia.com/..." class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-[#3F3F46] bg-white dark:bg-[#333338] text-[#212121] dark:text-[#F3F4F6] focus:outline-none focus:border-[#1a68f0]">
+                        @error('deep_link') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
                     </div>
                 </div>
 

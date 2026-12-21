@@ -829,27 +829,9 @@ parameters:
 			path: app/Livewire/Admin/ProfileFieldManager.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\PushNotification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PushNotification\>\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Livewire/Admin/PushNotificationManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\PushNotification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PushNotification\>\:\:\$title\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Livewire/Admin/PushNotificationManager.php
-
-		-
 			message: '#^Call to an undefined method App\\Models\\PushNotification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PushNotification\>\:\:delete\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: app/Livewire/Admin/PushNotificationManager.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\PushNotification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PushNotification\>\:\:update\(\)\.$#'
-			identifier: method.notFound
-			count: 2
 			path: app/Livewire/Admin/PushNotificationManager.php
 
 		-

@@ -91,7 +91,8 @@ class LmsNotificationService
     {
         return match (true) {
             in_array($eventType, ['payment_settled', 'access_expiring'], true) => 'transaction',
-            $eventType === 'info_published' => 'forum',
+            in_array($eventType, ['info_published', 'broadcast_announcement'], true) => 'forum',
+            $eventType === 'broadcast_promo' => 'promo',
             $eventType === 'streak_reminder', str_starts_with($eventType, 'assignment_'), str_starts_with($eventType, 'quiz_') => 'reminder',
             default => null,
         };
@@ -189,7 +190,7 @@ class LmsNotificationService
             $notificationId = $row->notification_id;
             if (! $notificationId) {
                 $meta = $row->meta ? json_decode($row->meta, true, 512, JSON_THROW_ON_ERROR) : [];
-                $notificationId = $this->inbox->create('user', (int) $row->user_id, $row->event_type, $row->title, $row->body, $row->deep_link,
+                $notificationId = $this->inbox->create('user', (int) $row->user_id, $row->event_type, $row->title, $row->body, $row->deep_link ?: null,
                     [...$meta, 'event_key' => $row->event_key, 'deep_link' => $row->deep_link])->id;
             }
             DB::table('lms_notification_dispatches')->where('id', $dispatchId)->update([
@@ -208,6 +209,7 @@ class LmsNotificationService
         $tokens = $wantsPush
             ? DB::table('lms_device_push_tokens')->where('user_id', $dispatch->user_id)->where('status', 'active')->pluck('push_token')->all()
             : [];
+        $broadcastId = json_decode($dispatch->meta ?? '[]', true, 512, JSON_THROW_ON_ERROR)['broadcast_id'] ?? null;
         $receipts = [];
         $failed = false;
         foreach ($tokens as $token) {
@@ -242,9 +244,18 @@ class LmsNotificationService
                 $failed = true;
                 $error = preg_match('/^push_(not_configured|credentials_unavailable|authentication_failed|provider_http_[0-9]{3})$/', $e->getMessage()) ? $e->getMessage() : 'push_delivery_failed';
             }
-            DB::table('lms_push_deliveries')->updateOrInsert(['dispatch_id' => $dispatchId, 'token_hash' => $hash], [
-                'status' => $status, 'provider_receipt' => $receipt, 'error_code' => $error, 'created_at' => now(), 'updated_at' => now(),
-            ]);
+            DB::transaction(function () use ($dispatchId, $hash, $status, $receipt, $error, $broadcastId, $delivery) {
+                DB::table('lms_push_deliveries')->updateOrInsert(['dispatch_id' => $dispatchId, 'token_hash' => $hash], [
+                    'status' => $status, 'provider_receipt' => $receipt, 'error_code' => $error, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+                if ($broadcastId !== null) {
+                    // An earlier delivery that is tried again was a failure and is counted as one.
+                    DB::table('push_notifications')->where('id', $broadcastId)->incrementEach([
+                        'success_count' => (int) ($status === 'sent'),
+                        'failure_count' => (int) ($status !== 'sent') - (int) ($delivery !== null),
+                    ]);
+                }
+            });
         }
 
         return DB::transaction(function () use ($dispatchId, $dispatch, $lease, $failed, $receipts) {

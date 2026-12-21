@@ -4,8 +4,10 @@ use App\Models\Badge;
 use App\Models\LearningMaterial;
 use App\Models\LmsUpload;
 use App\Models\PaymentTransaction;
+use App\Models\PushNotification;
 use App\Models\QuizAttempt;
 use App\Models\User;
+use App\Services\BroadcastService;
 use App\Services\FcmAccessToken;
 use App\Services\GamificationService;
 use App\Services\LmsFileService;
@@ -123,6 +125,16 @@ Artisan::command('notifications:streak-reminder', function () {
 // Both send one message per person and day, so the later runs only catch up after an outage. The short lock lets them do so after a crash.
 Schedule::command('notifications:access-expiry')->cron('0 9-23 * * *')->timezone('Asia/Jakarta')->withoutOverlapping(30);
 Schedule::command('notifications:streak-reminder')->cron('0 19-23 * * *')->timezone('Asia/Jakarta')->withoutOverlapping(30);
+
+Artisan::command('notifications:send-scheduled', function () {
+    // After a longer outage an old message does more harm than good; the admin panel shows it as missed.
+    $due = PushNotification::where('status', 'scheduled')->whereBetween('scheduled_at', [now()->subDay(), now()])->get();
+    foreach ($due as $broadcast) {
+        app(BroadcastService::class)->dispatch($broadcast);
+    }
+    $this->info("Scheduled broadcasts sent: {$due->count()}");
+})->purpose('Send the approved broadcasts whose scheduled time has come');
+Schedule::command('notifications:send-scheduled')->everyMinute()->withoutOverlapping(5);
 
 Artisan::command('lms:cleanup-offline-licenses', function () {
     $expired = app(LmsOfflineService::class)->cleanupExpiredLicenses();

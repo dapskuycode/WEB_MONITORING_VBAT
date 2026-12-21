@@ -20,11 +20,13 @@ class NotificationApiController extends Controller
     /**
      * Ambil daftar notifikasi yang sudah terkirim / siap ditampilkan di inbox aplikasi.
      */
-    public function getNotifications(): JsonResponse
+    public function getNotifications(Request $request): JsonResponse
     {
+        $user = $request->user('sanctum');
         // This inbox is public, so it only carries messages addressed to everyone.
-        $notifications = PushNotification::where('target_audience', 'all')
-            ->where(fn ($q) => $q->where('status', 'sent')->orWhereNotNull('sent_at'))
+        $notifications = PushNotification::where('target_audience', 'all')->where('status', 'sent')
+            // Everyone who had an account at the time finds the message in the personal inbox. A null count means it was never delivered there.
+            ->when($user, fn ($q) => $q->where(fn ($q) => $q->whereNull('success_count')->orWhere('sent_at', '<', $user->created_at ?? '1970-01-01')))
             ->latest('sent_at')
             ->latest('id')
             ->limit(30)

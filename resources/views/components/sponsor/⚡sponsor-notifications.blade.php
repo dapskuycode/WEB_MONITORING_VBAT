@@ -68,11 +68,17 @@ new class extends Component
         $this->showModal = true;
     }
 
+    /** A sent message is final; changing one that waits or is scheduled asks for a new approval. */
+    private function editable($id): PushNotification
+    {
+        return PushNotification::where('sponsor_id', $this->sponsor->id)->where('status', '!=', 'sent')->findOrFail($id);
+    }
+
     public function editNotification($id)
     {
         $this->sponsor = $this->ownedSponsor();
 
-        $notif = PushNotification::where('sponsor_id', $this->sponsor->id)->findOrFail($id);
+        $notif = $this->editable($id);
         $this->editingId = $notif->id;
         $this->title = $notif->title;
         $this->message = $notif->message;
@@ -115,19 +121,15 @@ new class extends Component
             'target_audience' => $this->target_audience,
         ];
 
-        if ($this->sendType === 'instant') {
-            $data['sent_at'] = now();
-            $data['scheduled_at'] = null;
-            $data['status'] = 'pending'; // In approval workflow it waits or sent
-        } else {
-            $data['scheduled_at'] = $this->scheduled_at ? \Carbon\Carbon::parse($this->scheduled_at) : now()->addDay();
-            $data['sent_at'] = null;
-            $data['status'] = 'pending';
-        }
+        $data['status'] = 'pending'; // sent_at is set when an admin approves it
+        $data['scheduled_at'] = match (true) {
+            $this->sendType === 'instant' => null,
+            (bool) $this->scheduled_at => \Carbon\Carbon::parse($this->scheduled_at),
+            default => now()->addDay(),
+        };
 
         if ($this->editingId) {
-            $notif = PushNotification::where('sponsor_id', $this->sponsor->id)->findOrFail($this->editingId);
-            $notif->update($data);
+            $this->editable($this->editingId)->update($data);
             $this->successMessage = 'Pengajuan notifikasi berhasil diperbarui!';
         } else {
             PushNotification::create($data);
@@ -189,7 +191,7 @@ new class extends Component
                 </div>
                 <div class="min-w-0">
                     <h4 class="font-bold text-sm text-[#212121] dark:text-white leading-snug">Target Segmentasi Audiens</h4>
-                    <p class="text-xs text-[#828282] dark:text-zinc-400 mt-0.5 leading-relaxed">Targetkan siaran ke seluruh pengguna aktif atau spesifik OS (Android/iOS).</p>
+                    <p class="text-xs text-[#828282] dark:text-zinc-400 mt-0.5 leading-relaxed">Targetkan siaran ke semua pengguna atau peserta kelas Android/iPhone. Sebagai promo, pesan berbunyi hanya di HP pengguna yang menyalakan notifikasi promo.</p>
                 </div>
             </div>
 
@@ -245,8 +247,8 @@ new class extends Component
                             @php
                                 $audienceMap = [
                                     'all' => 'Semua Teknisi',
-                                    'android' => 'Khusus Android',
-                                    'iphone' => 'Khusus iPhone',
+                                    'android' => 'Peserta kelas Android',
+                                    'iphone' => 'Peserta kelas iPhone',
                                     'premium' => 'Member Premium'
                                 ];
                                 $labelAudience = $audienceMap[$notif->target_audience] ?? ucfirst($notif->target_audience);
@@ -264,7 +266,7 @@ new class extends Component
                                     {{ $notif->sent_at->translatedFormat('d M Y, H:i') }} WIB
                                 </div>
                                 <span class="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
-                                    <i class="fas fa-check-circle text-[9px]"></i> Langsung Terkirim
+                                    <i class="fas fa-check-circle text-[9px]"></i> Dikirim
                                 </span>
                             @elseif($notif->scheduled_at)
                                 <div class="text-slate-700 dark:text-zinc-300 font-medium">
@@ -274,7 +276,7 @@ new class extends Component
                                     <i class="fas fa-clock text-[9px]"></i> Terjadwal
                                 </span>
                             @else
-                                <span class="text-[#828282]">-</span>
+                                <span class="text-[#828282]">Setelah disetujui</span>
                             @endif
                         </td>
 
@@ -285,7 +287,12 @@ new class extends Component
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     Disetujui & Terkirim
                                 </span>
-                            @elseif($notif->status === 'pending' || $notif->status === 'scheduled')
+                            @elseif($notif->status === 'scheduled')
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/50">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    Disetujui & Terjadwal
+                                </span>
+                            @elseif($notif->status === 'pending')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800/50">
                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                     Menunggu Approval
@@ -305,12 +312,14 @@ new class extends Component
                         <!-- Column 5: Aksi (Clean, minimal icon-only buttons for Edit and Delete in subtle gray) -->
                         <td class="py-4 px-6 align-middle text-right">
                             <div class="inline-flex items-center gap-1">
+                                @if($notif->status !== 'sent')
                                 <button type="button" 
                                         wire:click="editNotification({{ $notif->id }})" 
                                         class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-[#1a68f0] hover:bg-slate-100 dark:hover:bg-zinc-800 transition cursor-pointer"
                                         title="Edit Pengajuan">
                                     <i class="fas fa-pencil-alt text-xs"></i>
                                 </button>
+                                @endif
                                 <button type="button" 
                                         wire:click="deleteNotification({{ $notif->id }})" 
                                         wire:confirm="Apakah Anda yakin ingin menghapus pengajuan notifikasi ini?"
@@ -419,8 +428,8 @@ new class extends Component
                         <select wire:model="target_audience" 
                                 class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1a68f0]/30 focus:border-[#1a68f0] transition shadow-2xs">
                             <option value="all">Semua Teknisi</option>
-                            <option value="android">Khusus Android</option>
-                            <option value="iphone">Khusus iPhone</option>
+                            <option value="android">Peserta kelas Android</option>
+                            <option value="iphone">Peserta kelas iPhone</option>
                             <option value="premium">Member Premium</option>
                         </select>
                     </div>

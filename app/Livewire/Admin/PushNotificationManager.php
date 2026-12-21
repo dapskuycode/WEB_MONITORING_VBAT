@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Models\PushNotification;
 use App\Models\Sponsor;
 use App\Services\AdminNotificationService;
+use App\Services\BroadcastService;
 use App\Services\ToastService;
 use Livewire\Component;
 
@@ -23,6 +24,8 @@ class PushNotificationManager extends Component
 
     public $target_audience = 'all';
 
+    public string $kind = 'announcement'; // 'announcement' | 'promo'
+
     public $sponsor_id = null;
 
     public $sendType = 'instant'; // 'instant' | 'scheduled'
@@ -31,7 +34,7 @@ class PushNotificationManager extends Component
 
     public function openCreateModal()
     {
-        $this->reset(['title', 'message', 'deep_link', 'scheduled_at', 'sponsor_id']);
+        $this->reset(['title', 'message', 'deep_link', 'scheduled_at', 'sponsor_id', 'kind']);
         $this->target_audience = 'all';
         $this->sendType = 'instant';
         $this->showModal = true;
@@ -48,58 +51,59 @@ class PushNotificationManager extends Component
             'title' => 'required|string|max:255',
             'message' => 'required|string|max:1000',
             'target_audience' => 'required|in:all,android,iphone,premium',
+            'kind' => 'required|in:announcement,promo',
+            'deep_link' => 'nullable|string|max:255',
             'sponsor_id' => 'nullable|exists:sponsors,id',
-            'scheduled_at' => 'nullable|required_if:sendType,scheduled|date',
+            'scheduled_at' => 'exclude_unless:sendType,scheduled|required|date|after:now',
         ], [
             'title.required' => 'Judul notifikasi wajib diisi.',
             'message.required' => 'Isi pesan notifikasi wajib diisi.',
             'target_audience.required' => 'Target audiens pengguna wajib dipilih.',
-            'scheduled_at.required_if' => 'Waktu jadwal wajib diisi untuk pengiriman terjadwal.',
+            'scheduled_at.required' => 'Waktu jadwal wajib diisi untuk pengiriman terjadwal.',
+            'scheduled_at.after' => 'Waktu jadwal harus di masa depan.',
         ]);
 
-        $status = $this->sendType === 'instant' ? 'sent' : 'scheduled';
-        $sentAt = $this->sendType === 'instant' ? now() : null;
-        $scheduledAt = $this->sendType === 'scheduled' ? $this->scheduled_at : null;
-
+        $scheduled = $this->sendType === 'scheduled';
         $notif = PushNotification::create([
             'sponsor_id' => $this->sponsor_id ?: null,
             'title' => $this->title,
             'message' => $this->message,
             'deep_link' => $this->deep_link ?: null,
             'target_audience' => $this->target_audience,
-            'scheduled_at' => $scheduledAt,
-            'sent_at' => $sentAt,
-            'status' => $status,
-            'success_count' => $this->sendType === 'instant' ? rand(80, 150) : 0,
-            'failure_count' => 0,
+            'kind' => $this->sponsor_id ? 'promo' : $this->kind,
+            'scheduled_at' => $scheduled ? $this->scheduled_at : null,
+            'status' => $scheduled ? 'scheduled' : 'draft',
         ]);
+        if (! $scheduled) {
+            app(BroadcastService::class)->dispatch($notif);
+        }
 
         app(AdminNotificationService::class)->notify(
             type: 'push_notification.created',
             title: 'Push Notification Dibuat',
-            body: "Push notification '{$notif->title}' berhasil dibuat ({$status}).",
+            body: "Push notification '{$notif->title}' berhasil dibuat ({$notif->status}).",
             targetType: 'push_notification',
             targetId: $notif->id
         );
 
-        ToastService::success($this, 'Notifikasi Berhasil Dikirim', 'Push notification telah berhasil disimpan dan disiarkan.');
+        ToastService::success($this, $scheduled ? 'Notifikasi Dijadwalkan' : 'Notifikasi Sedang Dikirim',
+            $scheduled ? 'Notifikasi akan dikirim pada waktu yang dipilih.' : 'Pesan masuk ke kotak masuk penerima. Jumlah perangkat bertambah selama pengiriman berjalan.');
         $this->showModal = false;
     }
 
     public function approve($notificationId)
     {
-        $notif = PushNotification::findOrFail($notificationId);
-        $notif->update([
-            'status' => 'sent',
-            'sent_at' => now(),
-            'success_count' => rand(100, 250),
-            'failure_count' => rand(0, 3),
-        ]);
+        $notif = PushNotification::whereKey($notificationId)->where('status', 'pending')->firstOrFail();
+        if ($notif->scheduled_at?->isFuture()) {
+            $notif->update(['status' => 'scheduled']);
+        } else {
+            app(BroadcastService::class)->dispatch($notif);
+        }
 
         app(AdminNotificationService::class)->notify(
             type: 'push_notification.approved',
             title: 'Notifikasi Sponsor Disetujui',
-            body: "Pengajuan notifikasi sponsor '{$notif->title}' telah disetujui dan disiarkan ke pengguna.",
+            body: "Pengajuan notifikasi sponsor '{$notif->title}' telah disetujui ({$notif->status}).",
             targetType: 'push_notification',
             targetId: $notif->id
         );
@@ -109,7 +113,7 @@ class PushNotificationManager extends Component
 
     public function reject($notificationId)
     {
-        $notif = PushNotification::findOrFail($notificationId);
+        $notif = PushNotification::whereKey($notificationId)->where('status', 'pending')->firstOrFail();
         $notif->update(['status' => 'rejected']);
 
         app(AdminNotificationService::class)->notify(

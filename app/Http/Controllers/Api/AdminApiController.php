@@ -16,6 +16,7 @@ use App\Models\SponsorProduct;
 use App\Models\TierBenefit;
 use App\Services\AdminNotificationService;
 use App\Services\AnalyticsEventService;
+use App\Services\BroadcastService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -533,6 +534,7 @@ class AdminApiController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:1000'],
             'target_role' => ['nullable', 'string', 'in:all,student,sponsor'],
+            'kind' => ['nullable', 'string', 'in:promo,announcement'],
             'deep_link_type' => ['nullable', 'string', 'max:64'],
             'deep_link_id' => ['nullable', 'integer'],
         ]);
@@ -548,11 +550,10 @@ class AdminApiController extends Controller
             'deep_link' => isset($validated['deep_link_type'])
                 ? $validated['deep_link_type'].':'.($validated['deep_link_id'] ?? '')
                 : null,
-            'status' => 'sent',
-            'sent_at' => now(),
-            'success_count' => 0,
-            'failure_count' => 0,
+            'kind' => $validated['kind'] ?? 'announcement',
+            'status' => 'draft',
         ]);
+        app(BroadcastService::class)->dispatch($pushNotification);
 
         // Also create an admin notification for the audit trail
         $this->notificationService->notify(
