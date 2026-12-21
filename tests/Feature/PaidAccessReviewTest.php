@@ -5,11 +5,15 @@ namespace Tests\Feature;
 use App\Livewire\SalesManager;
 use App\Models\AccessRule;
 use App\Models\AdminAuditLog;
+use App\Models\Course;
+use App\Models\LearningMaterial;
+use App\Models\Lesson;
 use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Models\WebhookLog;
 use App\Services\EntitlementService;
+use App\Services\LmsHardwareGate;
 use Database\Seeders\AccessRuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -408,5 +412,78 @@ class PaidAccessReviewTest extends TestCase
 
         $this->seed(AccessRuleSeeder::class);
         $this->assertTrue(AccessRule::where('name', 'Alumni Free Premium')->sole()->offer_renewal);
+    }
+
+    public function test_i4_switching_off_the_ended_rule_keeps_the_renewal_offer(): void
+    {
+        $course = Course::factory()->create(['type' => 'android']);
+        $user = User::factory()->create(['email' => 'alumni@example.com']);
+        $rule = $this->alumniRule();
+        $renewal = $this->renewal();
+        $this->travelTo('2027-01-02 08:00:00');
+        $rule->update(['is_active' => false]);
+
+        $access = $this->access($user);
+        $this->assertSame([false, 'expired', true], [$access['has_access'], $access['state'], $access['offer_renewal'] ?? false]);
+        $this->assertStringStartsWith('2027-01-01', $access['expires_at']);
+        $this->actingAs($user, 'sanctum')->getJson('/api/v1/lms/courses')->assertJsonPath('data.0.id', $course->id);
+        $this->checkout($user, $renewal)->assertCreated();
+    }
+
+    public function test_i4_a_rule_switched_off_early_ends_access_and_offers_the_renewal(): void
+    {
+        $user = User::factory()->create(['email' => 'alumni@example.com']);
+        $rule = $this->alumniRule(attributes: ['ends_at' => null]);
+        $this->travelTo('2026-12-26 08:00:00');
+        $rule->update(['is_active' => false]);
+
+        $this->assertSame(['expired', '2026-12-26T08:00:00+07:00'], [$this->access($user)['state'], $this->access($user)['expires_at']]);
+        $this->checkout($user, $this->renewal())->assertCreated();
+    }
+
+    public function test_i4_a_rule_that_never_became_active_offers_nothing(): void
+    {
+        $user = User::factory()->create(['email' => 'alumni@example.com']);
+        $this->alumniRule(attributes: ['is_active' => false, 'activated_at' => null]);
+        $this->travelTo('2027-01-02 08:00:00');
+
+        $this->assertSame('locked_entitlement', $this->access($user)['state']);
+        $this->checkout($user, $this->renewal())->assertStatus(422);
+    }
+
+    public function test_i4_someone_who_registers_after_a_promo_is_not_a_former_user(): void
+    {
+        $renewal = $this->renewal();
+        $ended = $this->rule();
+        $this->travelTo('2027-01-05 08:00:00');
+        $late = User::factory()->create();
+
+        $this->assertSame('locked_entitlement', $this->access($late)['state']);
+        $this->checkout($late, $renewal)->assertStatus(422);
+        $ended->update(['is_active' => false]);
+        $this->checkout($late, $renewal)->assertStatus(422);
+    }
+
+    public function test_m2_free_class_access_opens_hardware_solution_after_completion(): void
+    {
+        $user = User::factory()->create();
+        $course = Course::factory()->create(['type' => 'android']);
+        $lesson = Lesson::factory()->create(['course_id' => $course->id, 'status' => 'published', 'sort_order' => 1]);
+        $material = LearningMaterial::factory()->create(['lesson_id' => $lesson->id, 'status' => 'published', 'sort_order' => 1, 'material_type' => 'text_content',
+            'content_text' => 'Materi', 'is_required' => true, 'quiz_required' => false]);
+        $this->rule(['course_types' => ['android', 'iphone']]);
+        $gate = fn () => app(LmsHardwareGate::class)->forBase($user, $course);
+        $this->assertSame('course_incomplete', $gate()['reason']);
+
+        $url = "/api/v1/lms/materials/{$material->id}";
+        $hash = $this->actingAs($user, 'sanctum')->getJson("{$url}/content")->json('data.source_hash');
+        foreach (['reached_end', 'confirm'] as $step) {
+            $this->postJson("{$url}/complete", ['step' => $step, 'source_hash' => $hash])->assertOk();
+        }
+
+        $this->assertTrue($gate()['has_access']);
+        $this->assertStringStartsWith('2027-01-01', $gate()['expires_at']);
+        $this->travelTo('2027-01-02 08:00:00');
+        $this->assertFalse($gate()['has_access']);
     }
 }

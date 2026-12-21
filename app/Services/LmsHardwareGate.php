@@ -25,13 +25,15 @@ class LmsHardwareGate
             return $closed('course_incomplete');
         }
         $premium = $user->entitlements()->where('package_type', Entitlement::PACKAGE_PREMIUM)->active()->get();
-        $free = app(AccessRuleService::class)->freeAccess($user, Entitlement::PACKAGE_PREMIUM);
-        if ($premium->isEmpty() && $free === null) {
+        // Free access to the class counts as premium, just as a purchase of the class includes it.
+        $rules = app(AccessRuleService::class);
+        $free = array_filter([$rules->freeAccess($user, Entitlement::PACKAGE_PREMIUM), $rules->freeAccess($user, $course->type)]);
+        if ($premium->isEmpty() && $free === []) {
             return $closed('premium_required', 'locked_entitlement');
         }
         $premiumEnds = $premium->pluck('expires_at');
-        if ($free !== null) {
-            $premiumEnds->push($free['expires_at']);
+        foreach ($free as $grant) {
+            $premiumEnds->push($grant['expires_at']);
         }
         $premiumExpiry = $premiumEnds->contains(null) ? null : $premiumEnds->max()?->toIso8601String();
         $ends = array_filter([$access['expires_at'], $premiumExpiry]);
