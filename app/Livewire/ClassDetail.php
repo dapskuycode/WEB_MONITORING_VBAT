@@ -156,7 +156,14 @@ class ClassDetail extends Component
                 'starts_at' => now(), 'expires_at' => $this->endOfDay($this->grantUntil),
                 'source' => 'admin', 'note' => $this->grantReason,
             ]);
-            $audit->log('admin', auth()->user()?->id, 'entitlement.granted', $entitlement, null, null, $entitlement->getAttributes());
+            $granted = $entitlement->getAttributes();
+            if ($type !== Entitlement::PACKAGE_PREMIUM) {
+                // Hardware Solution also needs premium, for the same period as the class.
+                $premium = $entitlement->replicate()->fill(['package_type' => Entitlement::PACKAGE_PREMIUM]);
+                $premium->save();
+                $granted['premium_entitlement_id'] = $premium->id;
+            }
+            $audit->log('admin', auth()->user()?->id, 'entitlement.granted', $entitlement, null, null, $granted);
         });
         $this->reset('grantEmail', 'grantUntil', 'grantReason');
         $this->flash = 'Akses diberikan ke '.$user->email.'.';

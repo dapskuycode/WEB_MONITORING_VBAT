@@ -260,6 +260,25 @@ class ClassSalesTest extends TestCase
             AuditLog::where('action', 'like', 'entitlement.%')->orderBy('id')->pluck('action')->all());
     }
 
+    public function test_akses_manual_membuka_hardware_solution_dengan_masa_yang_sama(): void
+    {
+        $user = $this->student();
+        $grant = fn (string $type) => Livewire::actingAs($this->admin)->test(ClassDetail::class, ['courseId' => Course::factory()->create(['type' => $type])->id])
+            ->set('grantEmail', $user->email)->set('grantUntil', '2027-01-31')->set('grantReason', 'Hadiah lomba')
+            ->call('grant')->assertHasNoErrors();
+
+        $grant('android');
+        $this->assertSame(
+            ['android' => '2027-01-31 23:59:59', 'premium' => '2027-01-31 23:59:59'],
+            $user->entitlements()->active()->get()->mapWithKeys(fn ($e) => [$e->package_type => $e->expires_at->format('Y-m-d H:i:s')])->all(),
+        );
+        $this->assertSame($user->entitlements()->where('package_type', 'premium')->sole()->id, AuditLog::sole()->new_values['premium_entitlement_id'] ?? null);
+
+        $grant('hardware_solution');
+        $this->assertSame(2, $user->entitlements()->where('package_type', 'premium')->count());
+        $this->assertSame(3, $user->entitlements()->count());
+    }
+
     public function test_alasan_wajib_saat_memberi_akses(): void
     {
         $course = Course::factory()->create();

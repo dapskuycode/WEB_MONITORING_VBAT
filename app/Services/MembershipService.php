@@ -10,9 +10,11 @@ class MembershipService
 {
     public static function createFromPurchase(User $user, array $purchaseData): Membership
     {
-        // Idempotent: check if membership exists
+        // One card per user: a timed or inactive card becomes permanent and keeps its number.
         $existing = $user->membership;
-        if ($existing && $existing->status === 'active') {
+        if ($existing) {
+            $existing->update(['status' => 'active', 'expires_at' => null]);
+
             return $existing;
         }
 

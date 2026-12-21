@@ -115,11 +115,17 @@ class MidtransWebhookSignatureTest extends TestCase
             'transaction_reference' => self::ORDER_ID,
         ]);
         $this->assertTrue(Entitlement::hasAccess($transaction->user_id, 'android'));
-        $this->assertDatabaseCount('entitlements', 1);
+        $this->assertDatabaseCount('entitlements', 2); // class + premium
         $log = WebhookLog::sole();
         $this->assertSame('processed', $log->status);
         $this->assertTrue($log->signature_valid);
         $this->assertSame('settlement', $log->payload['transaction_status']);
+    }
+
+    /** Every entitlement of the order (class and premium) has this status. */
+    private function assertGrantStatus(string $status): void
+    {
+        $this->assertSame([$status, $status], Entitlement::where('transaction_reference', self::ORDER_ID)->pluck('status')->all());
     }
 
     private function sendStatus(string $status): TestResponse
@@ -141,7 +147,7 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('refund')->assertOk()->assertJson(['message' => 'Webhook processed']);
 
         $this->assertSame('refund', $transaction->fresh()->status);
-        $this->assertSame('revoked', Entitlement::sole()->status);
+        $this->assertGrantStatus('revoked');
         $this->assertFalse(Entitlement::hasAccess($transaction->user_id, 'android'));
     }
 
@@ -154,7 +160,7 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('chargeback')->assertOk();
 
         $this->assertSame('refund', $transaction->fresh()->status);
-        $this->assertSame('revoked', Entitlement::sole()->status);
+        $this->assertGrantStatus('revoked');
     }
 
     public function test_late_settlement_does_not_overwrite_refund_committed_before_the_row_lock(): void
@@ -194,7 +200,7 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('settlement')->assertOk();
         $this->sendStatus('refund')->assertOk();
 
-        $this->assertSame('revoked', Entitlement::where('transaction_reference', self::ORDER_ID)->sole()->status);
+        $this->assertGrantStatus('revoked');
         $this->assertSame('active', $other->fresh()->status);
         $this->assertTrue(Entitlement::hasAccess($transaction->user_id, 'android'));
     }
@@ -209,7 +215,7 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('chargeback')->assertOk()->assertJson(['message' => 'Already processed']);
 
         $this->assertSame('refund', $transaction->fresh()->status);
-        $this->assertSame('revoked', Entitlement::sole()->status);
+        $this->assertGrantStatus('revoked');
     }
 
     public function test_repeated_settlement_and_late_non_reversal_statuses_are_ignored(): void
@@ -222,8 +228,8 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('expire')->assertOk()->assertJson(['message' => 'Already processed']);
 
         $this->assertSame('settlement', $transaction->fresh()->status);
-        $this->assertDatabaseCount('entitlements', 1);
-        $this->assertSame('active', Entitlement::sole()->status);
+        $this->assertDatabaseCount('entitlements', 2); // class + premium
+        $this->assertGrantStatus('active');
     }
 
     public function test_refund_is_terminal_and_replays_are_ignored(): void
@@ -237,8 +243,8 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('settlement')->assertOk()->assertJson(['message' => 'Already processed']);
 
         $this->assertSame('refund', $transaction->fresh()->status);
-        $this->assertDatabaseCount('entitlements', 1);
-        $this->assertSame('revoked', Entitlement::sole()->status);
+        $this->assertDatabaseCount('entitlements', 2); // class + premium
+        $this->assertGrantStatus('revoked');
     }
 
     /** Oddity: refund for an unpaid transaction marks it refunded (terminal), revokes any linked grant and blocks a later settlement. */

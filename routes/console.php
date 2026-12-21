@@ -2,12 +2,14 @@
 
 use App\Models\LearningMaterial;
 use App\Models\LmsUpload;
+use App\Models\PaymentTransaction;
 use App\Models\QuizAttempt;
 use App\Services\FcmAccessToken;
 use App\Services\LmsFileService;
 use App\Services\LmsNotificationService;
 use App\Services\LmsOfflineService;
 use App\Services\LmsUploadService;
+use App\Services\PaymentSettlementService;
 use App\Services\QuizAttemptService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -113,6 +115,15 @@ Artisan::command('lms:cleanup-offline-licenses', function () {
 })->purpose('Mark expired offline reading licenses as expired');
 Schedule::command('lms:cleanup-offline-licenses')->everyFifteenMinutes()->withoutOverlapping();
 
+Artisan::command('payments:backfill-grants {--apply : Write the missing premium access and membership cards}', function () {
+    $count = 0;
+    PaymentTransaction::where('status', 'settlement')->chunkById(100, function ($transactions) use (&$count) {
+        foreach ($transactions as $transaction) {
+            $count += (int) app(PaymentSettlementService::class)->backfill($transaction, (bool) $this->option('apply'));
+        }
+    });
+    $this->info(($this->option('apply') ? 'Completed' : 'Dry run; would complete').": {$count}");
+})->purpose('Give buyers from before the settlement fix their premium access and membership card; dry run by default');
 // The one system cron entry (schedule:run) also keeps a queue worker alive, so no separate process manager is required.
 // The worker exits after 55 seconds and is started again by the next run, which also picks up newly deployed code.
 Schedule::command('queue:work --tries=3 --timeout=80 --max-time=55')->everyMinute()->withoutOverlapping(5)->runInBackground();
