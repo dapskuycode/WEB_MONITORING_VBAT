@@ -524,4 +524,26 @@ class PaidAccessReviewTest extends TestCase
         $this->assertDatabaseCount('payment_transactions', 0);
         Http::assertNothingSent();
     }
+
+    public function test_m5_an_ended_renewal_reports_its_own_end_date(): void
+    {
+        $this->rule();
+        $user = User::factory()->create();
+        $this->hook($this->order($user, $this->renewal()), 'settlement');
+        $this->travelTo('2028-01-05 08:00:00');
+        $access = $this->access($user);
+
+        $this->assertSame(['expired', true], [$access['state'], $access['offer_renewal']]);
+        $this->assertStringStartsWith('2028-01-01', $access['expires_at']);
+    }
+
+    public function test_m5_the_latest_of_several_ended_grants_is_reported(): void
+    {
+        $user = User::factory()->create();
+        foreach (['2026-12-10 23:59:59', '2026-12-01 23:59:59'] as $ends) {
+            $user->entitlements()->create(['package_type' => 'android', 'status' => 'active', 'expires_at' => $ends, 'source' => 'purchase']);
+        }
+
+        $this->assertStringStartsWith('2026-12-10', $this->access($user)['expires_at']);
+    }
 }

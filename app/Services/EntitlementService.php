@@ -40,6 +40,13 @@ class EntitlementService
             };
         }
 
+        $lastEnd = $latest?->expires_at;
+        if ($state === 'expired') {
+            $lastEnd = $user->entitlements()->whereIn('package_type', [$type, Entitlement::PACKAGE_BUNDLING])
+                ->where('status', '!=', Entitlement::STATUS_REVOKED)->where('expires_at', '<=', now())
+                ->orderByDesc('expires_at')->first()->expires_at ?? $lastEnd;
+        }
+
         $rules = app(AccessRuleService::class);
         $free = $rules->freeAccess($user, $type);
         if ($free !== null && ($grants->isEmpty() || ($expiry !== null && ($free['expires_at'] === null || $free['expires_at']->greaterThan($expiry))))) {
@@ -51,7 +58,7 @@ class EntitlementService
         if ($grants->isEmpty() && ($ended = $rules->renewalDue($user, $type)) !== null) {
             return [
                 'has_access' => false, 'state' => 'expired', 'reason' => 'expired',
-                'expires_at' => $ended->toIso8601String(), 'offer_renewal' => true,
+                'expires_at' => ($state === 'expired' && $lastEnd?->greaterThan($ended) ? $lastEnd : $ended)->toIso8601String(), 'offer_renewal' => true,
             ];
         }
 
@@ -62,7 +69,7 @@ class EntitlementService
                 $rules->awaitsVerification($user, $type) => 'email_unverified',
                 default => $state,
             },
-            'expires_at' => $grants->isNotEmpty() ? ($expiry ? $expiry->toIso8601String() : null) : $latest?->expires_at?->toIso8601String(),
+            'expires_at' => $grants->isNotEmpty() ? ($expiry ? $expiry->toIso8601String() : null) : $lastEnd?->toIso8601String(),
         ];
     }
 
