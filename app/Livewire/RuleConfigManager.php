@@ -2,121 +2,123 @@
 
 namespace App\Livewire;
 
+use App\Models\AdminAuditLog;
 use App\Models\RuleConfig;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Livewire\WithPagination;
 
+/**
+ * App settings and feature switches. A setting left empty follows the server configuration.
+ */
 class RuleConfigManager extends Component
 {
-    use WithPagination;
+    #[Locked]
+    public ?string $editingKey = null;
 
-    public $key;
+    public string $value = '';
 
-    public $value;
+    public ?string $flash = null;
 
-    public $data_type = 'string';
-
-    public $description;
-
-    public $editingId = null;
-
-    public $search = '';
-
-    protected $rules = [
-        'key' => 'required|string|unique:rule_configs,key',
-        'value' => 'required',
-        'data_type' => 'required|in:string,integer,float,boolean,json',
-        'description' => 'nullable|string',
-    ];
-
-    public function mount()
+    public function boot(): void
     {
-        $this->seedDefaults();
+        abort_unless((bool) auth()->user()?->isSuperAdmin(), 403);
     }
 
-    public function seedDefaults()
+    public function edit(string $key): void
     {
-        $defaults = [
-            ['key' => 'completion_threshold', 'value' => '70', 'data_type' => 'integer', 'description' => 'Video completion % threshold'],
-            ['key' => 'attempt_limit', 'value' => '5', 'data_type' => 'integer', 'description' => 'Quiz attempt limit'],
-            ['key' => 'hardware_threshold', 'value' => '90', 'data_type' => 'integer', 'description' => 'Hardware Solution unlock threshold %'],
-            ['key' => 'package_android_price', 'value' => '800000', 'data_type' => 'integer', 'description' => 'Android package price (IDR)'],
-            ['key' => 'package_iphone_price', 'value' => '2000000', 'data_type' => 'integer', 'description' => 'iPhone package price (IDR)'],
-            ['key' => 'package_bundling_price', 'value' => '2500000', 'data_type' => 'integer', 'description' => 'Bundling package price (IDR)'],
-            ['key' => 'alumni_cutoff_date', 'value' => '2027-01-01 00:00:00', 'data_type' => 'string', 'description' => 'Alumni subscription cutoff date'],
-        ];
+        abort_unless(isset(RuleConfig::KEYS[$key]), 404);
+        $this->resetValidation();
+        $this->editingKey = $key;
+        $stored = (string) RuleConfig::where('key', $key)->first()?->getAttribute('value');
+        $type = RuleConfig::KEYS[$key][0];
+        $parsed = RuleConfig::parse($type, $stored);
 
-        foreach ($defaults as $default) {
-            RuleConfig::firstOrCreate(
-                ['key' => $default['key']],
-                $default
-            );
+        $this->value = match (true) {
+            $type === 'list' => implode("\n", $parsed ?? []),
+            $type === 'boolean' => $parsed === null ? '' : ($parsed ? 'true' : 'false'),
+            default => $stored,
+        };
+    }
+
+    public function closeForm(): void
+    {
+        $this->reset(['editingKey', 'value']);
+        $this->resetValidation();
+    }
+
+    public function save(): void
+    {
+        abort_unless($this->editingKey !== null, 404);
+        $type = RuleConfig::KEYS[$this->editingKey][0];
+        $this->validate(['value' => ['nullable', 'string', 'max:2000']]);
+
+        $stored = trim($this->value);
+        if ($type === 'list' && $stored !== '') {
+            $stored = json_encode(array_values(array_filter(array_map('trim', explode("\n", $stored)), 'strlen')));
         }
-    }
+        if ($stored !== '' && RuleConfig::parse($type, $stored) === null) {
+            $this->addError('value', match ($type) {
+                'whatsapp' => 'Isi nomor dalam format internasional, hanya angka, contoh 6281234567890.',
+                'version' => 'Isi nomor versi, contoh 1.2.0.',
+                default => 'Nilai tidak dikenali.',
+            });
 
-    public function edit($id)
-    {
-        $rule = RuleConfig::find($id);
-        $this->editingId = $id;
-        $this->key = $rule->key;
-        $this->value = $rule->value;
-        $this->data_type = $rule->data_type;
-        $this->description = $rule->description;
-    }
-
-    public function save()
-    {
-        $rules = $this->rules;
-        if ($this->editingId) {
-            unset($rules['key']);
+            return;
         }
 
-        $this->validate($rules);
+        $rule = RuleConfig::firstOrNew(['key' => $this->editingKey]);
+        $before = $rule->exists ? $rule->only(['key', 'value']) : null;
+        // The page has no schedule fields, so a saved value applies immediately.
+        $rule->fill([
+            'value' => $stored === '' ? null : $stored,
+            'data_type' => match ($type) {
+                'boolean' => 'boolean',
+                'list' => 'json',
+                default => 'string',
+            },
+            'description' => RuleConfig::KEYS[$this->editingKey][2],
+            'is_active' => true,
+            'effective_from' => null,
+            'effective_to' => null,
+        ])->save();
 
-        if ($this->editingId) {
-            $rule = RuleConfig::find($this->editingId);
-            $rule->update([
-                'value' => $this->value,
-                'data_type' => $this->data_type,
-                'description' => $this->description,
-            ]);
-            session()->flash('message', 'Rule config updated.');
-        } else {
-            RuleConfig::create([
-                'key' => $this->key,
-                'value' => $this->value,
-                'data_type' => $this->data_type,
-                'description' => $this->description,
-                'is_active' => true,
-            ]);
-            session()->flash('message', 'Rule config created.');
-        }
+        AdminAuditLog::create([
+            'action' => 'rule_config.updated',
+            'actor_type' => User::class,
+            'actor_id' => auth()->id(),
+            'target_type' => RuleConfig::class,
+            'target_id' => $rule->id,
+            'before_state' => $before,
+            'after_state' => $rule->only(['key', 'value']),
+            'reason' => 'Changed by super_admin in the web panel',
+            'ip_address' => request()->ip(),
+            'user_agent' => substr((string) request()->userAgent(), 0, 255),
+        ]);
 
-        $this->reset(['key', 'value', 'data_type', 'description', 'editingId']);
+        $this->flash = 'Pengaturan disimpan.';
+        $this->closeForm();
     }
 
-    public function delete($id)
+    public function render(): View
     {
-        RuleConfig::find($id)->delete();
-        session()->flash('message', 'Rule config deleted.');
-    }
+        $stored = RuleConfig::whereIn('key', array_keys(RuleConfig::KEYS))->get()->keyBy('key');
+        $rows = collect(RuleConfig::KEYS)->map(function (array $definition, string $key) use ($stored) {
+            $current = RuleConfig::setting($key);
 
-    public function cancel()
-    {
-        $this->reset(['key', 'value', 'data_type', 'description', 'editingId']);
-    }
+            return [
+                'label' => $definition[2],
+                'type' => $definition[0],
+                'current' => match (true) {
+                    is_bool($current) => $current ? 'Aktif' : 'Mati',
+                    is_array($current) => implode(', ', $current),
+                    default => (string) $current,
+                },
+                'custom' => RuleConfig::value($key) !== null && $stored->has($key),
+            ];
+        });
 
-    public function render()
-    {
-        $query = RuleConfig::query();
-
-        if ($this->search) {
-            $query->where('key', 'like', "%{$this->search}%")
-                ->orWhere('description', 'like', "%{$this->search}%");
-        }
-
-        $configs = $query->paginate(10);
-
-        return view('livewire.rule-config-manager', compact('configs'));
+        return view('livewire.rule-config-manager', ['rows' => $rows]);
     }
 }

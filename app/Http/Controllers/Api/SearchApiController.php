@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\InfoContent;
+use App\Models\RuleConfig;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use Illuminate\Http\JsonResponse;
@@ -120,14 +121,7 @@ class SearchApiController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data' => [
-                'LCD iPhone',
-                'IC Power',
-                'Solder Uap',
-                'Skema Android',
-                'Baterai Original',
-                'Multimeter',
-            ],
+            'data' => RuleConfig::setting('popular_searches'),
         ]);
     }
 

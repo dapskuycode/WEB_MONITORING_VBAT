@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
 use App\Models\Course;
 use App\Models\HelpFaq;
+use App\Models\RuleConfig;
 use App\Models\User;
 use App\Services\EntitlementService;
 use Illuminate\Http\JsonResponse;
@@ -47,12 +48,12 @@ class HelpConfigApiController extends Controller
             'success' => true,
             'data' => [
                 'public_web_url' => config('vbat.public_url'),
-                'support_whatsapp' => config('vbat.whatsapp.support'),
-                'vip_whatsapp' => $hasClass ? config('vbat.whatsapp.vip') : null,
-                'community_whatsapp' => config('vbat.whatsapp.community'),
+                'support_whatsapp' => RuleConfig::setting('support_whatsapp'),
+                'vip_whatsapp' => $hasClass ? RuleConfig::setting('vip_whatsapp') : null,
+                'community_whatsapp' => RuleConfig::setting('community_whatsapp'),
                 'supported_roles' => User::ROLES,
-                'min_app_version' => config('vbat.min_app_version'),
-                'features' => config('vbat.features'),
+                'min_app_version' => RuleConfig::setting('min_app_version'),
+                'features' => collect(config('vbat.features'))->map(fn (bool $default, string $key) => RuleConfig::value($key, $default))->all(),
             ],
         ]);
     }

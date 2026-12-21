@@ -1,119 +1,60 @@
-<div class="p-6">
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">Rule Configuration Manager</h1>
-        <p class="text-gray-600 mt-1">Manage learning rules, pricing, and thresholds</p>
-    </div>
-
-    @if (session()->has('message'))
-        <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
-            {{ session('message') }}
-        </div>
+@php
+    $card = 'bg-white dark:bg-zinc-900 rounded-[12px] border border-slate-200/80 dark:border-zinc-800 shadow-sm p-6';
+    $input = 'w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-[#1a68f0]';
+    $primary = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1a68f0] text-white text-sm font-semibold hover:bg-blue-700';
+    $secondary = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800';
+    $link = 'text-[#1a68f0] font-semibold hover:underline';
+    $head = 'text-left text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-200 dark:border-zinc-800';
+    $muted = 'text-xs text-slate-500 dark:text-zinc-400';
+@endphp
+<div class="space-y-6 text-[#212121] dark:text-zinc-100">
+    @if($flash)
+        <div role="status" class="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-4 py-3 text-sm font-semibold">{{ $flash }}</div>
     @endif
 
-    <div class="grid grid-cols-3 gap-6 mb-6">
-        <div class="bg-white p-4 rounded-lg shadow">
-            <p class="text-sm text-gray-600">Completion Threshold</p>
-            <p class="text-2xl font-bold">70%</p>
-        </div>
-        <div class="bg-white p-4 rounded-lg shadow">
-            <p class="text-sm text-gray-600">Attempt Limit</p>
-            <p class="text-2xl font-bold">5</p>
-        </div>
-        <div class="bg-white p-4 rounded-lg shadow">
-            <p class="text-sm text-gray-600">Hardware Threshold</p>
-            <p class="text-2xl font-bold">90%</p>
-        </div>
-    </div>
-
-    <div class="bg-white rounded-lg shadow p-6 mb-6">
-        <h2 class="text-lg font-semibold mb-4">
-            {{ $editingId ? 'Edit Rule Config' : 'Add New Rule Config' }}
-        </h2>
-
-        <div class="grid grid-cols-2 gap-4 mb-4">
+    @if($editingKey)
+        @php($type = $rows[$editingKey]['type'])
+        <form wire:submit="save" class="{{ $card }} space-y-4">
+            <h2 class="text-base font-bold">{{ $rows[$editingKey]['label'] }}</h2>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Key</label>
-                <input type="text" wire:model="key" class="w-full px-3 py-2 border border-gray-300 rounded" {{ $editingId ? 'disabled' : '' }}>
-                @error('key') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                <label for="rule-value" class="block text-sm font-semibold mb-1">Nilai</label>
+                @if($type === 'boolean')
+                    <select id="rule-value" wire:model="value" class="{{ $input }}">
+                        <option value="">Bawaan server</option>
+                        <option value="true">Aktif</option>
+                        <option value="false">Mati</option>
+                    </select>
+                @elseif($type === 'list')
+                    <textarea id="rule-value" wire:model="value" rows="8" class="{{ $input }}"></textarea>
+                    <p class="{{ $muted }} mt-1">Satu kata kunci per baris.</p>
+                @else
+                    <input id="rule-value" type="text" wire:model="value" class="{{ $input }}">
+                @endif
+                @error('value')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                <p class="{{ $muted }} mt-1">Kosongkan untuk kembali ke bawaan server.</p>
             </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Data Type</label>
-                <select wire:model="data_type" class="w-full px-3 py-2 border border-gray-300 rounded">
-                    <option value="string">String</option>
-                    <option value="integer">Integer</option>
-                    <option value="float">Float</option>
-                    <option value="boolean">Boolean</option>
-                    <option value="json">JSON</option>
-                </select>
-                @error('data_type') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+            <div class="flex gap-2">
+                <button type="submit" wire:loading.attr="disabled" class="{{ $primary }}">Simpan</button>
+                <button type="button" wire:click="closeForm" class="{{ $secondary }}">Batal</button>
             </div>
+        </form>
+    @endif
 
-            <div class="col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Value</label>
-                <input type="text" wire:model="value" class="w-full px-3 py-2 border border-gray-300 rounded">
-                @error('value') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
-            </div>
-
-            <div class="col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea wire:model="description" class="w-full px-3 py-2 border border-gray-300 rounded" rows="2"></textarea>
-            </div>
-        </div>
-
-        <div class="flex gap-2">
-            <button wire:click="save" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-                {{ $editingId ? 'Update' : 'Create' }}
-            </button>
-            @if ($editingId)
-                <button wire:click="cancel" class="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-500">
-                    Cancel
-                </button>
-            @endif
-        </div>
-    </div>
-
-    <div class="bg-white rounded-lg shadow p-6">
-        <h2 class="text-lg font-semibold mb-4">Rule Configs</h2>
-
-        <div class="mb-4">
-            <input type="text" wire:model.live="search" placeholder="Search key or description..." class="w-full px-3 py-2 border border-gray-300 rounded">
-        </div>
-
+    <div class="{{ $card }}">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Key</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Value</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Type</th>
-                        <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Description</th>
-                        <th class="px-4 py-2 text-center text-sm font-medium text-gray-700">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200">
-                    @forelse ($configs as $config)
-                        <tr>
-                            <td class="px-4 py-2 text-sm text-gray-900">{{ $config->key }}</td>
-                            <td class="px-4 py-2 text-sm text-gray-900">{{ $config->value }}</td>
-                            <td class="px-4 py-2 text-sm text-gray-600">{{ $config->data_type }}</td>
-                            <td class="px-4 py-2 text-sm text-gray-600">{{ $config->description }}</td>
-                            <td class="px-4 py-2 text-center text-sm">
-                                <button wire:click="edit({{ $config->id }})" class="text-blue-600 hover:text-blue-800 mr-2">Edit</button>
-                                <button wire:click="delete({{ $config->id }})" onclick="return confirm('Delete?')" class="text-red-600 hover:text-red-800">Delete</button>
-                            </td>
+            <table class="w-full text-sm">
+                <thead><tr class="{{ $head }}"><th class="py-3 pr-4 font-semibold">Pengaturan</th><th class="py-3 pr-4 font-semibold">Berlaku sekarang</th><th class="py-3 pr-4 font-semibold">Sumber</th><th class="py-3 font-semibold text-right">Aksi</th></tr></thead>
+                <tbody>
+                    @foreach($rows as $key => $row)
+                        <tr wire:key="rule-{{ $key }}" class="border-b border-slate-100 dark:border-zinc-800">
+                            <td class="py-3 pr-4"><p class="font-semibold">{{ $row['label'] }}</p><p class="{{ $muted }}">{{ $key }}</p></td>
+                            <td class="py-3 pr-4">{{ $row['current'] }}</td>
+                            <td class="py-3 pr-4">{{ $row['custom'] ? 'Diatur admin' : 'Bawaan server' }}</td>
+                            <td class="py-3 text-right"><button type="button" wire:click="edit('{{ $key }}')" class="{{ $link }}">Ubah</button></td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="px-4 py-2 text-center text-gray-600">No rule configs found</td>
-                        </tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
             </table>
-        </div>
-
-        <div class="mt-4">
-            {{ $configs->links() }}
         </div>
     </div>
 </div>

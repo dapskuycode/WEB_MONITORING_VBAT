@@ -7,6 +7,7 @@ use App\Http\Requests\Payment\CreateTransactionRequest;
 use App\Models\Entitlement;
 use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
+use App\Models\RuleConfig;
 use App\Models\User;
 use App\Services\AccessRuleService;
 use App\Services\MidtransService;
@@ -53,7 +54,7 @@ class PaymentApiController extends Controller
      */
     public function createTransaction(CreateTransactionRequest $request): JsonResponse
     {
-        if (! config('vbat.features.payments_enabled')) {
+        if (! RuleConfig::setting('payments_enabled')) {
             return response()->json([
                 'success' => false,
                 'error' => ['code' => 'PAYMENTS_DISABLED'],

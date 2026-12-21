@@ -14,6 +14,8 @@ return [
 
     'min_app_version' => (string) (env('VBAT_MIN_APP_VERSION') ?: '1.0.0'),
 
+    'popular_searches' => ['LCD iPhone', 'IC Power', 'Solder Uap', 'Skema Android', 'Baterai Original', 'Multimeter'],
+
     'features' => [
         'payments_enabled' => $flag('VBAT_FEATURE_PAYMENTS', true),
         'show_transaction_history' => $flag('VBAT_FEATURE_TRANSACTION_HISTORY', true),

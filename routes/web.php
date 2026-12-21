@@ -8,7 +8,6 @@ use App\Livewire\ContentCms;
 use App\Livewire\FeedManager;
 use App\Livewire\GradeReview;
 use App\Livewire\QuizManager;
-use App\Livewire\RuleConfigManager;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -74,7 +73,7 @@ Route::middleware(['auth'])->group(function () {
         Route::view('admin/memberships', 'pages.admin.memberships')->name('admin.memberships');
         Route::view('admin/certificates', 'pages.admin.certificates')->name('admin.certificates');
         Route::get('admin/feed', FeedManager::class)->name('admin.feed');
-        Route::get('admin/rules', RuleConfigManager::class)->name('admin.rules');
+        Route::view('admin/rules', 'pages.admin.rules')->name('admin.rules');
         Route::get('admin/analytics', AnalyticsDashboard::class)->name('admin.analytics');
         Route::get('admin/export/analytics', [AnalyticsExportController::class, 'export'])->name('admin.export.analytics');
         Route::view('admin/modal-ui-kit', 'pages.admin.modal-ui-kit')->name('admin.modal-ui-kit');
