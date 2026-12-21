@@ -65,7 +65,7 @@ class PushNotificationManager extends Component
             'sponsor_id' => $this->sponsor_id ?: null,
             'title' => $this->title,
             'message' => $this->message,
-            'deep_link' => $this->deep_link ?: '/shop',
+            'deep_link' => $this->deep_link ?: null,
             'target_audience' => $this->target_audience,
             'scheduled_at' => $scheduledAt,
             'sent_at' => $sentAt,
