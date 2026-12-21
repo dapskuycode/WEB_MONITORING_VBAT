@@ -59,12 +59,7 @@ class HelpConfigApiController extends Controller
 
     public function storeFaq(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'category' => ['nullable', 'string', 'max:60'],
-            'question' => ['required', 'string', 'min:5', 'max:300'],
-            'answer' => ['required', 'string', 'min:10', 'max:5000'],
-            'sort_order' => ['sometimes', 'integer', 'min:0'],
-        ]);
+        $validated = $request->validate(HelpFaq::rules());
 
         $faq = HelpFaq::create([
             'category' => $validated['category'] ?? 'Umum',

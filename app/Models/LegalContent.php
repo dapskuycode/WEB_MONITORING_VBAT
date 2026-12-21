@@ -32,7 +32,8 @@ class LegalContent extends Model
     {
         return self::where('type', $type)
             ->published()
-            ->orderBy('version', 'desc')
+            ->orderByDesc('published_at') // version is text: '10.0' would sort before '9.0'
+            ->orderByDesc('id')
             ->first();
     }
 }

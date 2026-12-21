@@ -5,21 +5,34 @@ namespace App\Livewire\Admin;
 use App\Http\Requests\Admin\StoreInfoContentRequest;
 use App\Models\AdminAuditLog;
 use App\Models\InfoContent;
+use App\Models\LegalContent;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 /**
- * Info center posts.
+ * Info center posts and, on the legal tab, versioned legal texts.
  */
 class ContentManager extends Component
 {
     use WithFileUploads;
     use WithPagination;
+
+    public const LEGAL_TYPES = ['terms' => 'Syarat & Ketentuan', 'privacy' => 'Kebijakan Privasi', 'about' => 'Tentang', 'consent' => 'Persetujuan'];
+
+    #[Locked]
+    public string $tab = 'info';
+
+    public ?string $legalType = null;
+
+    public string $legalVersion = '';
+
+    public string $legalContent = '';
 
     public bool $editing = false;
 
@@ -55,6 +68,45 @@ class ContentManager extends Component
     public function boot(): void
     {
         abort_unless((bool) auth()->user()?->isSuperAdmin(), 403);
+    }
+
+    public function mount(string $tab = 'info'): void
+    {
+        $this->tab = $tab;
+    }
+
+    /** A published version is never edited: a change is a new version, starting from the current text. */
+    public function newLegal(string $type): void
+    {
+        abort_unless(isset(self::LEGAL_TYPES[$type]), 404);
+        $this->closeLegal();
+        $this->legalType = $type;
+        $this->legalContent = LegalContent::getLatest($type)->content ?? '';
+    }
+
+    public function closeLegal(): void
+    {
+        $this->reset(['legalType', 'legalVersion', 'legalContent']);
+        $this->resetValidation();
+    }
+
+    public function saveLegal(): void
+    {
+        $this->validate([
+            'legalType' => ['required', Rule::in(array_keys(self::LEGAL_TYPES))],
+            'legalVersion' => ['required', 'string', 'max:20', Rule::unique('legal_contents', 'version')->where('type', $this->legalType)],
+            'legalContent' => ['required', 'string', 'min:10', 'max:20000'],
+        ], ['legalVersion.unique' => 'Nomor versi ini sudah dipakai.']);
+
+        $legal = LegalContent::create([
+            'type' => $this->legalType,
+            'version' => $this->legalVersion,
+            'content' => $this->legalContent,
+            'published_at' => now(),
+        ]);
+        $this->audit('legal_content.published', $legal, null, $legal->only(['type', 'version', 'content']));
+        $this->flash = 'Versi baru terbit di aplikasi.';
+        $this->closeLegal();
     }
 
     public function newInfo(): void
@@ -126,6 +178,14 @@ class ContentManager extends Component
 
     public function render(): View
     {
+        if ($this->tab === 'legal') {
+            return view('livewire.admin.legal-manager', [
+                'types' => self::LEGAL_TYPES,
+                'current' => collect(self::LEGAL_TYPES)->map(fn ($name, $type) => LegalContent::getLatest($type)),
+                'versions' => LegalContent::latest('published_at')->latest('id')->paginate(10),
+            ]);
+        }
+
         return view('livewire.admin.content-manager', [
             'categories' => StoreInfoContentRequest::CATEGORIES,
             'items' => InfoContent::latest('id')->paginate(10),
@@ -138,13 +198,13 @@ class ContentManager extends Component
         return $item->only(['slug', 'title', 'category', 'body', 'is_premium', 'external_url', 'is_featured_popup', 'published_at']);
     }
 
-    private function audit(string $action, InfoContent $item, ?array $before, ?array $after): void
+    private function audit(string $action, InfoContent|LegalContent $item, ?array $before, ?array $after): void
     {
         AdminAuditLog::create([
             'action' => $action,
             'actor_type' => User::class,
             'actor_id' => auth()->id(),
-            'target_type' => InfoContent::class,
+            'target_type' => $item::class,
             'target_id' => $item->id,
             'before_state' => $before,
             'after_state' => $after,
