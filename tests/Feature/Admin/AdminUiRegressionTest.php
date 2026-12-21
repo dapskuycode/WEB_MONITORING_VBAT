@@ -47,7 +47,7 @@ class AdminUiRegressionTest extends TestCase
 
         $this->actingAs($this->admin())->get(route('admin.certificates'))->assertOk()->assertSee('05 Des 2026');
 
-        $this->assertSame('nama wajib diisi.', validator([], ['name' => 'required'])->errors()->first());
+        $this->assertSame('Nama wajib diisi.', validator([], ['name' => 'required'])->errors()->first());
         $this->assertSame('Menampilkan', __('Showing'));
         $this->assertSame('Berikutnya &raquo;', __('pagination.next'));
     }
