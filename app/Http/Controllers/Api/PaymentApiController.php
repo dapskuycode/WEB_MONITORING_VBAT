@@ -70,7 +70,7 @@ class PaymentApiController extends Controller
             return response()->json([
                 'success' => false,
                 'error' => ['code' => 'RENEWAL_NOT_ELIGIBLE'],
-                'message' => 'Paket perpanjangan hanya untuk pengguna yang sudah pernah memiliki akses.',
+                'message' => 'Paket perpanjangan hanya untuk alumni atau pemilik akses berjangka untuk semua kelas di paket ini.',
             ], 422);
         }
 
@@ -132,13 +132,19 @@ class PaymentApiController extends Controller
         ]);
     }
 
-    /** Pernah membeli atau diberi akses, atau mendapat akses gratis yang menawarkan perpanjangan. */
+    /** Akses gratis yang menawarkan perpanjangan, atau akses berjangka (aktif maupun habis) untuk setiap kelas di paket. */
     private function hadAccess(User $user, PaymentPackage $package): bool
     {
         $types = $package->courseTypes();
         $rules = app(AccessRuleService::class);
 
-        return $user->entitlements()->whereIn('package_type', [...$types, Entitlement::PACKAGE_BUNDLING])->exists()
-            || array_filter($types, fn (string $type) => $rules->renewalEligible($user, $type)) !== [];
+        if (array_filter($types, fn (string $type) => $rules->renewalEligible($user, $type)) !== []) {
+            return true;
+        }
+
+        $dated = $user->entitlements()->where('status', '!=', Entitlement::STATUS_REVOKED)->whereNotNull('expires_at')->pluck('package_type')->all();
+        $classes = array_diff($types, [Entitlement::PACKAGE_PREMIUM]);
+
+        return $classes !== [] && (in_array(Entitlement::PACKAGE_BUNDLING, $dated, true) || array_diff($classes, $dated) === []);
     }
 }

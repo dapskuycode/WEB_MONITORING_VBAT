@@ -316,6 +316,73 @@ class ClassSalesTest extends TestCase
         $this->assertEqualsCanonicalizing(['android', 'perpanjangan-tahunan'], $this->visiblePackages());
     }
 
+    /** Tampil di daftar dan bisa dibeli, atau tersembunyi dan ditolak. */
+    private function assertRenewal(bool $eligible, User $user, PaymentPackage $package): void
+    {
+        config(['services.midtrans.server_key' => 'test-key']);
+        Http::fake(['*' => Http::response(['token' => 't', 'redirect_url' => 'https://example.test'], 201)]);
+        $this->actingAs($user, 'sanctum');
+        $this->assertSame($eligible, in_array($package->code, $this->visiblePackages(), true));
+        $response = $this->postJson('/api/v1/payment/transactions', ['package_id' => $package->id]);
+        $eligible ? $response->assertCreated() : $response->assertStatus(422)->assertJsonPath('error.code', 'RENEWAL_NOT_ELIGIBLE');
+    }
+
+    /** @param list<string> $types */
+    private function owner(array $types, ?string $ends, string $status = 'active'): User
+    {
+        $user = $this->student();
+        foreach ($types as $type) {
+            $user->entitlements()->create(['package_type' => $type, 'status' => $status, 'starts_at' => '2026-01-01 00:00:00', 'expires_at' => $ends, 'source' => 'purchase']);
+        }
+
+        return $user;
+    }
+
+    public function test_pembeli_permanen_tidak_bisa_membeli_perpanjangan(): void
+    {
+        $package = $this->renewalPackage();
+
+        $this->assertRenewal(false, $this->owner(['android', 'premium'], null), $package);
+        $this->assertRenewal(false, $this->owner(['bundling'], null), $package);
+    }
+
+    public function test_pemilik_android_berjangka_tidak_bisa_membeli_perpanjangan_semua_kelas(): void
+    {
+        $this->assertRenewal(false, $this->owner(['android', 'premium'], '2027-06-01 23:59:59'), $this->renewalPackage());
+    }
+
+    public function test_pembeli_yang_sudah_refund_tidak_bisa_membeli_perpanjangan(): void
+    {
+        $this->assertRenewal(false, $this->owner(['android', 'iphone', 'premium'], '2027-06-01 23:59:59', 'revoked'), $this->renewalPackage());
+    }
+
+    public function test_alumni_bisa_membeli_perpanjangan_saat_dan_setelah_masa_gratis(): void
+    {
+        $alumni = $this->alumni();
+        $package = $this->renewalPackage();
+        $this->assertRenewal(true, $alumni, $package);
+        $this->travelTo('2027-01-02 00:00:00');
+        $this->assertRenewal(true, $alumni, $package);
+    }
+
+    public function test_perpanjangan_lama_yang_habis_atau_masih_aktif_bisa_diperpanjang_lagi_tanpa_aturan(): void
+    {
+        $package = $this->renewalPackage();
+        $this->assertRenewal(true, $this->owner(['android', 'iphone', 'premium'], '2026-12-01 23:59:59'), $package);
+        $this->assertRenewal(true, $this->owner(['android', 'iphone', 'premium'], '2027-06-01 23:59:59'), $package);
+        $this->assertRenewal(true, $this->owner(['bundling'], '2026-12-01 23:59:59'), $package);
+    }
+
+    public function test_pemilik_android_berjangka_bisa_membeli_perpanjangan_khusus_android(): void
+    {
+        $package = $this->renewalPackage();
+        $package->update(['entitlements' => ['course_type' => ['android', 'premium']]]);
+        $this->assertRenewal(true, $this->owner(['android'], '2027-06-01 23:59:59'), $package);
+
+        $package->update(['entitlements' => ['course_type' => ['premium']]]);
+        $this->assertRenewal(false, $this->owner(['premium'], '2027-06-01 23:59:59'), $package);
+    }
+
     public function test_perpanjangan_saat_masa_gratis_aktif_tidak_menghapus_sisa_hari(): void
     {
         $alumni = $this->alumni();
