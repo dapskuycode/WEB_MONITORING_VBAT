@@ -110,6 +110,45 @@ class WishlistTrackerIdentityTest extends TestCase
         $this->assertDatabaseCount('user_wishlists', 0);
     }
 
+    public function test_a_saved_product_that_was_deactivated_or_deleted_is_hidden_and_can_only_be_removed(): void
+    {
+        $deleted = SponsorProduct::factory()->create();
+        $kept = SponsorProduct::factory()->create();
+        Sanctum::actingAs($this->attacker);
+        foreach ([$this->product, $deleted, $kept] as $product) {
+            $this->postJson('/api/v1/wishlist/toggle', ['product_id' => $product->id])->assertOk()->assertJsonPath('is_wishlisted', true);
+        }
+        $this->product->update(['is_active' => false]);
+        $deleted->delete();
+
+        $this->getJson('/api/v1/wishlist/user')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $kept->id);
+
+        // Somebody else's saved row opens nothing.
+        Sanctum::actingAs($this->victim);
+        $this->postJson('/api/v1/wishlist/toggle', ['product_id' => $this->product->id])->assertUnprocessable()->assertJsonValidationErrors('product_id');
+
+        Sanctum::actingAs($this->attacker);
+        foreach ([$this->product, $deleted] as $product) {
+            $this->postJson('/api/v1/wishlist/toggle', ['product_id' => $product->id])
+                ->assertOk()->assertJsonPath('is_wishlisted', false)->assertJsonPath('product_id', $product->id);
+            $this->postJson('/api/v1/wishlist/toggle', ['product_id' => $product->id])->assertUnprocessable()->assertJsonValidationErrors('product_id');
+        }
+        $this->assertDatabaseCount('user_wishlists', 1);
+    }
+
+    public function test_an_inactive_product_cannot_be_added_by_name_either(): void
+    {
+        $this->product->update(['name' => 'LCD Lama', 'is_active' => false]);
+        Sanctum::actingAs($this->attacker);
+
+        $this->postJson('/api/v1/wishlist/toggle', ['product_name' => 'LCD Lama'])->assertNotFound();
+        $this->postJson('/api/v1/track', ['event_type' => 'wishlist', 'product_name' => 'LCD Lama'])->assertOk();
+        $this->assertDatabaseCount('user_wishlists', 0);
+
+        $active = SponsorProduct::factory()->create(['name' => 'LCD Lama']);
+        $this->postJson('/api/v1/wishlist/toggle', ['product_name' => 'LCD Lama'])->assertOk()->assertJsonPath('product_id', $active->id);
+    }
+
     public function test_track_keeps_references_that_exist(): void
     {
         $campaign = Campaign::factory()->create();

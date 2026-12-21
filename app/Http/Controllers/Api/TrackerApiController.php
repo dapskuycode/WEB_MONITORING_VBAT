@@ -40,7 +40,7 @@ class TrackerApiController extends Controller
             if (! empty($validated['product_id'])) {
                 $product = SponsorProduct::where('is_active', true)->find($validated['product_id']);
             } elseif ($request->filled('product_name')) {
-                $product = SponsorProduct::where('name', trim($request->input('product_name')))->first();
+                $product = SponsorProduct::where('is_active', true)->where('name', trim($request->input('product_name')))->first();
             }
         } elseif (! empty($validated['product_id'])) {
             $product = SponsorProduct::find($validated['product_id']);
@@ -95,31 +95,34 @@ class TrackerApiController extends Controller
      */
     public function toggleWishlist(Request $request): JsonResponse
     {
+        $userId = $request->user('sanctum')->id;
+
+        // A product that is no longer for sale can still be taken off the list, never put on it.
         $validated = $request->validate([
-            'product_id' => ['nullable', 'integer', Rule::exists('sponsor_products', 'id')->where('is_active', true)->whereNull('deleted_at')],
+            'product_id' => ['nullable', 'integer', Rule::exists('sponsor_products', 'id')->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('is_active', true)->whereNull('deleted_at'))
+                ->orWhereIn('id', UserWishlist::where('user_id', $userId)->select('sponsor_product_id')))],
             'product_name' => 'nullable|string',
         ]);
-
-        $userId = $request->user('sanctum')->id;
 
         // Old apps send only the name; a partial match would wishlist some other product.
         $product = null;
         if (! empty($validated['product_id'])) {
-            $product = SponsorProduct::find($validated['product_id']);
+            $product = SponsorProduct::withTrashed()->find($validated['product_id']);
         } elseif ($request->filled('product_name')) {
-            $product = SponsorProduct::where('name', trim($request->input('product_name')))->first();
+            $product = SponsorProduct::where('name', trim($request->input('product_name')))->orderByDesc('is_active')->first();
         }
 
-        if (! $product) {
+        $existing = $product ? UserWishlist::where('user_id', $userId)
+            ->where('sponsor_product_id', $product->id)
+            ->first() : null;
+
+        if (! $product || (! $existing && (! $product->is_active || $product->trashed()))) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Produk tidak ditemukan',
             ], 404);
         }
-
-        $existing = UserWishlist::where('user_id', $userId)
-            ->where('sponsor_product_id', $product->id)
-            ->first();
 
         if ($existing) {
             $existing->delete();
@@ -159,6 +162,7 @@ class TrackerApiController extends Controller
 
         $wishlists = UserWishlist::with('sponsorProduct.sponsor')
             ->where('user_id', $userId)
+            ->whereHas('sponsorProduct', fn ($q) => $q->where('is_active', true))
             ->get();
 
         $items = $wishlists->map(function ($w) {
