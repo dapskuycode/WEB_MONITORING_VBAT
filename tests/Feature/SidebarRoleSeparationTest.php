@@ -91,6 +91,9 @@ class SidebarRoleSeparationTest extends TestCase
             ->assertViewHas('totalActiveStudents', 2)
             ->assertViewHas('demographics', fn (array $demographics) => $demographics['technicians']['count'] === 2)
             ->assertViewHas('lmsTrend', fn (array $trend) => end($trend) === 2);
+
+        // The cards are all-time totals: there is no earlier period to compare them with.
+        $this->assertDoesNotMatchRegularExpression('/\+\d+([.,]\d+)?\s?%/', $component->html());
     }
 
     /** @return list<string> web admin GET routes that need no parameter */

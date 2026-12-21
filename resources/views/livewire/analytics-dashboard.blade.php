@@ -28,10 +28,6 @@
                 </p>
                 <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-zinc-800/80 text-xs">
                     <span class="text-slate-400 dark:text-zinc-500 font-medium">Gateway: Midtrans</span>
-                    <span class="inline-flex items-center gap-1 font-semibold text-emerald-600">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" /></svg>
-                        <span>+14.2%</span>
-                    </span>
                 </div>
             </div>
         </div>
@@ -52,10 +48,6 @@
                 </p>
                 <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-zinc-800/80 text-xs">
                     <span class="text-slate-400 dark:text-zinc-500 font-medium">Order Selesai</span>
-                    <span class="inline-flex items-center gap-1 font-semibold text-emerald-600">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" /></svg>
-                        <span>+8.6%</span>
-                    </span>
                 </div>
             </div>
         </div>
@@ -76,10 +68,6 @@
                 </p>
                 <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-zinc-800/80 text-xs">
                     <span class="text-slate-400 dark:text-zinc-500 font-medium">Siswa & Teknisi</span>
-                    <span class="inline-flex items-center gap-1 font-semibold text-emerald-600">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" /></svg>
-                        <span>+19.4%</span>
-                    </span>
                 </div>
             </div>
         </div>
@@ -100,10 +88,6 @@
                 </p>
                 <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-zinc-800/80 text-xs">
                     <span class="text-slate-400 dark:text-zinc-500 font-medium">Digital Terverifikasi</span>
-                    <span class="inline-flex items-center gap-1 font-semibold text-emerald-600">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18" /></svg>
-                        <span>+22.1%</span>
-                    </span>
                 </div>
             </div>
         </div>
