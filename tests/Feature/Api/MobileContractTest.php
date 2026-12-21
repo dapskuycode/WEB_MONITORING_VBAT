@@ -3,10 +3,14 @@
 namespace Tests\Feature\Api;
 
 use App\Livewire\Admin\PushNotificationManager;
+use App\Models\Course;
+use App\Models\LearningMaterial;
+use App\Models\Lesson;
 use App\Models\PushNotification;
 use App\Models\SponsorProduct;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -59,5 +63,50 @@ class MobileContractTest extends TestCase
         Livewire::actingAs(User::factory()->create(['role' => 'super_admin']))->test(PushNotificationManager::class)
             ->set('title', 'Dari panel')->set('message', 'Tanpa tautan')->call('send')->assertHasNoErrors();
         $this->assertNull(PushNotification::where('title', 'Dari panel')->sole()->deep_link);
+    }
+
+    public function test_free_classes_carry_what_the_app_shows_without_a_query_per_course(): void
+    {
+        $course = Course::factory()->freeClass()->create(['thumbnail_path' => 'learning/thumbnails/a.jpg', 'created_at' => now()]);
+        $lesson = fn (int $order, string $status = 'published') => Lesson::factory()->create(
+            ['course_id' => $course->id, 'sort_order' => $order, 'status' => $status]
+        );
+        $material = fn (Lesson $in, int $order, int $seconds, string $status = 'published') => LearningMaterial::factory()->youtube()->create(
+            ['lesson_id' => $in->id, 'sort_order' => $order, 'duration_seconds' => $seconds, 'status' => $status]
+        );
+        $draftLesson = $lesson(0, 'draft');
+        $second = $lesson(2);
+        $first = $lesson(1);
+        $material($draftLesson, 1, 1000);
+        $material($second, 1, 100);
+        $material($first, 1, 500, 'draft');
+        $expected = $material($first, 3, 60);
+        $material($first, 4, 40);
+        $empty = Course::factory()->freeClass()->create(['type' => Course::TYPE_IPHONE, 'thumbnail_path' => null, 'created_at' => now()->subDay()]);
+
+        $queries = function (): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->getJson('/api/v1/courses/free-class')->assertOk();
+
+            return count(DB::getQueryLog());
+        };
+        $before = $queries();
+        Course::factory()->count(3)->freeClass()->create(['created_at' => now()->subWeek()]);
+        $this->assertSame($before, $queries());
+
+        $response = $this->getJson('/api/v1/courses/free-class?with_lessons=1')->assertOk()
+            ->assertJsonPath('data.0.category', 'Umum')
+            ->assertJsonPath('data.0.thumbnail_url', url('storage/learning/thumbnails/a.jpg'))
+            ->assertJsonPath('data.0.materials_count', 3)
+            ->assertJsonPath('data.0.duration_seconds', 200)
+            ->assertJsonPath('data.0.first_material_id', $expected->id)
+            ->assertJsonPath('data.1.id', $empty->id)
+            ->assertJsonPath('data.1.category', 'iPhone')
+            ->assertJsonPath('data.1.thumbnail_url', null)
+            ->assertJsonPath('data.1.materials_count', 0)
+            ->assertJsonPath('data.1.duration_seconds', 0)
+            ->assertJsonPath('data.1.first_material_id', null);
+        $this->assertStringNotContainsString('dQw4w9WgXcQ', $response->getContent());
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\LearningMaterial;
 use App\Services\LmsAuthoringService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -120,9 +121,37 @@ class CourseApiController extends Controller
 
         $courses = $query->paginate($perPage);
 
+        // One query for the whole page, in the order the player walks the materials.
+        $materials = LearningMaterial::query()
+            ->join('lessons', 'lessons.id', '=', 'learning_materials.lesson_id')
+            ->where('learning_materials.status', 'published')->where('lessons.status', 'published')
+            ->whereIn('lessons.course_id', $courses->getCollection()->modelKeys())
+            ->orderBy('lessons.sort_order')->orderBy('lessons.id')
+            ->orderBy('learning_materials.sort_order')->orderBy('learning_materials.id')
+            ->get(['learning_materials.id', 'learning_materials.duration_seconds', 'lessons.course_id'])
+            ->groupBy('course_id');
+
+        $items = $courses->getCollection()->map(function (Course $course) use ($materials) {
+            $own = $materials->get($course->id) ?? collect();
+
+            return [
+                ...$course->toArray(),
+                'category' => match ($course->type) {
+                    Course::TYPE_ANDROID => 'Android',
+                    Course::TYPE_IPHONE => 'iPhone',
+                    Course::TYPE_HARDWARE_SOLUTION => 'Hardware Solution',
+                    default => 'Umum',
+                },
+                'thumbnail_url' => $course->thumbnail_path ? url('storage/'.ltrim($course->thumbnail_path, '/')) : null,
+                'materials_count' => $own->count(),
+                'duration_seconds' => (int) $own->sum('duration_seconds'),
+                'first_material_id' => $own->first()?->id,
+            ];
+        });
+
         return response()->json([
             'success' => true,
-            'data' => $courses->items(),
+            'data' => $items,
             'meta' => [
                 'current_page' => $courses->currentPage(),
                 'per_page' => $courses->perPage(),
