@@ -123,7 +123,7 @@ class ClassDetail extends Component
 
     public function unpublish(LmsAuthoringService $service): void
     {
-        $this->changeStatus($service, 'draft', 'Kelas ditarik ke Draft.');
+        $this->changeStatus($service, 'draft', 'Kelas ditarik ke Draf.');
     }
 
     public function archive(LmsAuthoringService $service): void

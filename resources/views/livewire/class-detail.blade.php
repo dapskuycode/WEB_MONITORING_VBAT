@@ -11,7 +11,7 @@
         <div>
             <h2 class="text-base font-bold">{{ $course?->title ?? 'Kelas baru' }}</h2>
             @if($course)
-                <p class="{{ $muted }}">{{ $course->code }} · {{ ['published' => 'Terbit', 'archived' => 'Arsip'][$course->status] ?? 'Draft' }}</p>
+                <p class="{{ $muted }}">{{ $course->code }} · {{ ['published' => 'Terbit', 'archived' => 'Arsip'][$course->status] ?? 'Draf' }}</p>
             @endif
         </div>
         @if($course)
@@ -50,7 +50,7 @@
                     @if($course?->thumbnail_path)<span class="{{ $muted }} block mt-1">Cover saat ini tersimpan. Unggah berkas baru untuk mengganti.</span>@endif
                 </label>
             </div>
-            <button type="submit" wire:loading.attr="disabled" class="{{ $primary }}">{{ $course ? 'Simpan info' : 'Buat kelas (Draft)' }}</button>
+            <button type="submit" wire:loading.attr="disabled" class="{{ $primary }}">{{ $course ? 'Simpan info' : 'Buat kelas (Draf)' }}</button>
         </form>
     @elseif($tab === 'participants')
         @if($accessType === null)
@@ -134,7 +134,7 @@
                     <button type="button" wire:click="publish" @disabled(! $ready) class="{{ $primary }} disabled:opacity-50 disabled:cursor-not-allowed">Terbitkan</button>
                 @endif
                 @if($course->status !== 'draft')
-                    <button type="button" wire:click="unpublish" class="{{ $secondary }}">Tarik ke Draft</button>
+                    <button type="button" wire:click="unpublish" class="{{ $secondary }}">Tarik ke Draf</button>
                 @endif
                 @if($course->status !== 'archived')
                     <button type="button" wire:click="archive" wire:confirm="Arsipkan kelas ini? Siswa tidak bisa membukanya sampai dikembalikan." class="{{ $secondary }}">Arsipkan</button>
