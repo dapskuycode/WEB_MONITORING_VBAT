@@ -102,7 +102,7 @@
                                     <div class="flex items-center justify-end gap-2">
                                         <button 
                                             type="button"
-                                            wire:click="approve({{ $notif->id }})"
+                                            wire:click="approve({{ $notif->id }}, '{{ $notif->updated_at?->toIso8601String() }}')"
                                             class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1"
                                             title="Setujui dan siarkan notifikasi"
                                         >

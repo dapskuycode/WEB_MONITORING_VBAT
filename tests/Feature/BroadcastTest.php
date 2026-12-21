@@ -262,7 +262,7 @@ class BroadcastTest extends TestCase
         $this->getJson('/api/v1/notifications')->assertJsonCount(0, 'data');
         $this->assertDatabaseCount('notifications', 0);
 
-        $this->panel()->call('approve', $submission->id);
+        $this->panel()->call('approve', $submission->id, $submission->fresh()->updated_at->toIso8601String());
         $this->work();
         $this->assertSame('sent', $submission->fresh()->status);
         $this->assertSame(['phone'], $this->pushedTokens());
@@ -277,7 +277,7 @@ class BroadcastTest extends TestCase
     {
         $planned = $this->broadcast(['scheduled_at' => '2027-01-06 10:00:00']);
         $rejected = $this->broadcast(['status' => 'rejected']);
-        $this->panel()->call('approve', $planned->id);
+        $this->panel()->call('approve', $planned->id, $planned->fresh()->updated_at->toIso8601String());
         $this->work();
         $this->assertSame('scheduled', $planned->fresh()->status);
         $this->assertDatabaseCount('notifications', 0);

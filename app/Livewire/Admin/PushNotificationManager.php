@@ -91,9 +91,15 @@ class PushNotificationManager extends Component
         $this->showModal = false;
     }
 
-    public function approve($notificationId)
+    /** @param string|null $seenVersion updated_at of the message as the admin read it; a sponsor may have edited it since */
+    public function approve($notificationId, ?string $seenVersion = null)
     {
         $notif = PushNotification::whereKey($notificationId)->where('status', 'pending')->firstOrFail();
+        if ($notif->updated_at?->toIso8601String() !== $seenVersion) {
+            ToastService::warning($this, 'Pesan sudah diubah', 'Sponsor mengubah pesan ini setelah Anda membukanya. Baca ulang lalu setujui lagi.');
+
+            return;
+        }
         if ($notif->scheduled_at?->isFuture()) {
             $notif->update(['status' => 'scheduled']);
         } else {

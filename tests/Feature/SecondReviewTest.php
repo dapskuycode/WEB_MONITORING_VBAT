@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Jobs\DispatchLmsNotificationJob;
 use App\Jobs\NotifyUsersJob;
 use App\Jobs\SendBroadcastJob;
+use App\Livewire\Admin\PushNotificationManager;
 use App\Livewire\Admin\UserManager;
 use App\Livewire\FeedManager;
 use App\Livewire\SalesManager;
@@ -339,5 +340,20 @@ class SecondReviewTest extends TestCase
         $this->assertStringContainsString('--queue=priority,default,bulk', (string) $worker->command);
 
         $this->artisan('lms:ops-status', ['--wait' => 0])->expectsOutputToContain('"pending_jobs_by_queue"')->assertSuccessful();
+    }
+
+    public function test_md_a_message_changed_after_the_admin_looked_is_not_sent(): void
+    {
+        Queue::fake();
+        $notif = PushNotification::create(['title' => 'Promo', 'message' => 'Diskon 10%', 'target_audience' => 'all', 'status' => 'pending', 'sponsor_id' => Sponsor::factory()->create()->id]);
+        $seen = $notif->updated_at->toIso8601String();
+        $this->travel(1)->minutes();
+        $notif->update(['message' => 'Isi lain']);
+
+        Livewire::actingAs($this->admin())->test(PushNotificationManager::class)->call('approve', $notif->id, $seen);
+        $this->assertSame('pending', $notif->fresh()->status);
+
+        Livewire::actingAs($this->admin())->test(PushNotificationManager::class)->call('approve', $notif->id, $notif->fresh()->updated_at->toIso8601String());
+        $this->assertNotSame('pending', $notif->fresh()->status);
     }
 }
