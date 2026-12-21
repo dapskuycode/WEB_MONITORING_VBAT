@@ -159,7 +159,10 @@ class ClassDetail extends Component
             $granted = $entitlement->getAttributes();
             if ($type !== Entitlement::PACKAGE_PREMIUM) {
                 // Hardware Solution also needs premium, for the same period as the class.
-                $premium = $entitlement->replicate()->fill(['package_type' => Entitlement::PACKAGE_PREMIUM]);
+                $premium = $entitlement->replicate()->fill([
+                    'package_type' => Entitlement::PACKAGE_PREMIUM,
+                    'transaction_reference' => $this->pairReference($entitlement),
+                ]);
                 $premium->save();
                 $granted['premium_entitlement_id'] = $premium->id;
             }
@@ -306,11 +309,25 @@ class ClassDetail extends Component
         DB::transaction(function () use ($audit, $action, $changes) {
             $entitlement = $this->entitlement($this->editingEntitlementId);
             $old = $entitlement->getAttributes();
-            $entitlement->update([...$changes, 'note' => $this->editReason]);
-            $audit->log('admin', auth()->user()?->id, $action, $entitlement, null, $old, $entitlement->getAttributes());
+            $changes['note'] = $this->editReason;
+            $entitlement->update($changes);
+            $new = $entitlement->getAttributes();
+            $premium = Entitlement::where('user_id', $entitlement->user_id)->where('package_type', Entitlement::PACKAGE_PREMIUM)
+                ->where('transaction_reference', $this->pairReference($entitlement))->first();
+            if ($premium) {
+                $premium->update($changes);
+                $new['premium_entitlement_id'] = $premium->id;
+            }
+            $audit->log('admin', auth()->user()?->id, $action, $entitlement, null, $old, $new);
         });
         $this->reset('editingEntitlementId', 'editUntil', 'editReason');
         $this->flash = $message;
+    }
+
+    /** Links a premium row to the manual class grant it was created with; purchases use Midtrans order ids. */
+    private function pairReference(Entitlement $class): string
+    {
+        return 'admin-grant:'.$class->id;
     }
 
     private function endOfDay(string $date): ?string

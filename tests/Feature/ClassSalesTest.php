@@ -496,6 +496,43 @@ class ClassSalesTest extends TestCase
         $this->assertSame(3, $user->entitlements()->count());
     }
 
+    public function test_memperpanjang_dan_mencabut_akses_manual_mengikutkan_premium_pasangannya_saja(): void
+    {
+        $user = $this->student();
+        $course = Course::factory()->create();
+        $page = Livewire::actingAs($this->admin)->test(ClassDetail::class, ['courseId' => $course->id])->set('tab', 'participants');
+        $grant = function () use ($page, $user): array {
+            $page->set('grantEmail', $user->email)->set('grantUntil', '2027-01-31')->set('grantReason', 'Hadiah lomba')->call('grant')->assertHasNoErrors();
+
+            return Entitlement::latest('id')->take(2)->get()->keyBy('package_type')->all();
+        };
+        $purchased = [];
+        foreach (['android', 'premium'] as $type) {
+            $purchased[$type] = $user->entitlements()->create(['package_type' => $type, 'status' => 'active', 'expires_at' => '2027-01-31 23:59:59', 'source' => 'purchase', 'transaction_reference' => 'VBAT-X']);
+        }
+        $first = $grant();
+        $second = $grant();
+        $state = fn (Entitlement $e) => [$e->fresh()->status, $e->fresh()->expires_at?->format('Y-m-d H:i:s')];
+        $untouched = ['active', '2027-01-31 23:59:59'];
+
+        $page->call('editAccess', $first['android']->id)->set('editUntil', '2027-03-01')->set('editReason', 'Tambah waktu')->call('extend')->assertHasNoErrors();
+        $this->assertSame(['active', '2027-03-01 23:59:59'], $state($first['android']));
+        $this->assertSame(['active', '2027-03-01 23:59:59'], $state($first['premium']));
+
+        $page->call('editAccess', $first['android']->id)->set('editUntil', '')->set('editReason', 'Selamanya')->call('extend')->assertHasNoErrors();
+        $this->assertSame(['active', null], $state($first['premium']));
+
+        $page->call('editAccess', $first['android']->id)->set('editReason', 'Salah orang')->call('revoke')->assertHasNoErrors();
+        $this->assertSame('revoked', $first['premium']->fresh()->status);
+        $this->assertSame($first['premium']->id, AuditLog::where('action', 'entitlement.revoked')->sole()->new_values['premium_entitlement_id'] ?? null);
+
+        $page->call('editAccess', $purchased['android']->id)->set('editReason', 'Dicabut admin')->call('revoke')->assertHasNoErrors();
+        $this->assertSame('revoked', $purchased['android']->fresh()->status);
+        foreach ([$purchased['premium'], $second['android'], $second['premium']] as $other) {
+            $this->assertSame($untouched, $state($other));
+        }
+    }
+
     public function test_alasan_wajib_saat_memberi_akses(): void
     {
         $course = Course::factory()->create();
