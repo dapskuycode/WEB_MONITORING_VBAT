@@ -26,6 +26,7 @@ class CreateTransactionRequest extends FormRequest
         return [
             'package_id' => ['required', 'integer', 'exists:payment_packages,id'],
             'payment_method' => ['nullable', 'string', Rule::in(self::ALLOWED_METHODS)],
+            'replace_pending' => ['sometimes', 'boolean'],
         ];
     }
 

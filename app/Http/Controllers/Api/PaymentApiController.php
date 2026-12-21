@@ -10,6 +10,7 @@ use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Services\AccessRuleService;
 use App\Services\MidtransService;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -74,18 +75,27 @@ class PaymentApiController extends Controller
             ], 422);
         }
 
+        if ($this->ownsForever($request->user(), $package)) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'PACKAGE_ALREADY_OWNED'],
+                'message' => 'Anda sudah memiliki akses selamanya untuk semua kelas di paket ini.',
+            ], 422);
+        }
+
         try {
-            $result = $this->midtrans->createTransaction(
+            $result = $this->midtrans->checkout(
                 $request->user(),
                 $package,
                 $validated['payment_method'] ?? 'all',
+                $request->boolean('replace_pending'),
             );
 
             return response()->json([
                 'success' => true,
-                'message' => 'Transaksi pembayaran berhasil dibuat.',
-                'data' => $result,
-            ], 201);
+                'message' => $result['created'] ? 'Transaksi pembayaran berhasil dibuat.' : 'Transaksi yang belum dibayar masih bisa dilanjutkan.',
+                'data' => $result['order'],
+            ], $result['created'] ? 201 : 200);
         } catch (\RuntimeException $e) {
             return response()->json([
                 'success' => false,
@@ -142,9 +152,34 @@ class PaymentApiController extends Controller
             return true;
         }
 
-        $dated = $user->entitlements()->where('status', '!=', Entitlement::STATUS_REVOKED)->whereNotNull('expires_at')->pluck('package_type')->all();
-        $classes = array_diff($types, [Entitlement::PACKAGE_PREMIUM]);
+        return $this->holdsEvery(
+            array_diff($types, [Entitlement::PACKAGE_PREMIUM]),
+            $user->entitlements()->where('status', '!=', Entitlement::STATUS_REVOKED)->whereNotNull('expires_at'),
+        );
+    }
 
-        return $classes !== [] && (in_array(Entitlement::PACKAGE_BUNDLING, $dated, true) || array_diff($classes, $dated) === []);
+    /** Membeli lagi tidak menambah apa pun: setiap kelas di paket sudah dimiliki tanpa batas waktu. */
+    private function ownsForever(User $user, PaymentPackage $package): bool
+    {
+        $types = $package->courseTypes();
+
+        return $this->holdsEvery(
+            array_diff($types, [Entitlement::PACKAGE_PREMIUM]) ?: $types,
+            $user->entitlements()->active()->whereNull('expires_at'),
+        );
+    }
+
+    /**
+     * @param  array<string>  $types
+     * @param  HasMany<Entitlement, User>  $entitlements
+     */
+    private function holdsEvery(array $types, HasMany $entitlements): bool
+    {
+        $held = $entitlements->pluck('package_type')->all();
+        if (in_array(Entitlement::PACKAGE_BUNDLING, $held, true)) {
+            array_push($held, Entitlement::PACKAGE_ANDROID, Entitlement::PACKAGE_IPHONE);
+        }
+
+        return $types !== [] && array_diff($types, $held) === [];
     }
 }

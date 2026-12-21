@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
 use App\Models\User;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -56,6 +58,47 @@ class MidtransService
                 'shopeepay',
             ],
         };
+    }
+
+    /**
+     * At most one payable order per buyer and package: an open order is returned again, or cancelled at
+     * Midtrans before a new one is created.
+     *
+     * @return array{created: bool, order: array<string, mixed>}
+     *
+     * @throws \RuntimeException when Midtrans cannot create or cancel; an existing order then stays as it was
+     */
+    public function checkout(User $user, PaymentPackage $package, ?string $paymentMethod, bool $replacePending): array
+    {
+        $this->ensureServerKey();
+
+        try {
+            // A cache lock, not a row lock: it spans calls to Midtrans, and a settlement must not wait for those.
+            return Cache::lock("payment-checkout:{$user->id}", 60)->block(15, function () use ($user, $package, $paymentMethod, $replacePending) {
+                $price = app(AccessRuleService::class)->bestPrice($user, $package)['price'];
+                $open = PaymentTransaction::where('user_id', $user->id)->where('payment_package_id', $package->id)
+                    ->where('status', 'pending')->where('created_at', '>', now()->subHours(24))->latest('id')->get();
+
+                foreach ($open as $order) {
+                    $hasLink = isset($order->midtrans_response['redirect_url']);
+                    if ($hasLink && ! $replacePending && (int) $order->amount === $price) {
+                        return ['created' => false, 'order' => $this->orderData($order)];
+                    }
+                    if ($this->cancel($order)) {
+                        continue;
+                    }
+                    if ($hasLink) {
+                        // No method chosen yet: Midtrans cannot cancel it, and its link can still be paid.
+                        return ['created' => false, 'order' => $this->orderData($order)];
+                    }
+                    PaymentTransaction::whereKey($order->id)->where('status', 'pending')->update(['status' => 'failed']); // nobody ever got a link
+                }
+
+                return ['created' => true, 'order' => $this->createTransaction($user, $package, $paymentMethod)];
+            });
+        } catch (LockTimeoutException) {
+            throw new \RuntimeException('Another checkout of this buyer is still running');
+        }
     }
 
     /**
@@ -123,14 +166,40 @@ class MidtransService
         $data = $response->json();
         $transaction->update(['midtrans_response' => $data]);
 
+        return $this->orderData($transaction);
+    }
+
+    /** @return array<string, mixed> */
+    private function orderData(PaymentTransaction $transaction): array
+    {
         return [
             'transaction_id' => $transaction->id,
-            'order_id' => $orderId,
-            'amount' => $price,
-            'payment_method' => $paymentMethod ?? 'all',
-            'snap_token' => $data['token'] ?? null,
-            'redirect_url' => $data['redirect_url'] ?? null,
+            'order_id' => $transaction->external_reference,
+            'amount' => (int) $transaction->amount,
+            'payment_method' => $transaction->payment_method,
+            'snap_token' => $transaction->midtrans_response['token'] ?? null,
+            'redirect_url' => $transaction->midtrans_response['redirect_url'] ?? null,
         ];
+    }
+
+    /** @return bool false when Midtrans does not know the order, because no payment method was chosen yet */
+    private function cancel(PaymentTransaction $transaction): bool
+    {
+        $payload = $this->callApi('POST', $transaction->external_reference, 'cancel');
+        $code = (string) ($payload['status_code'] ?? '');
+        if ($code === '404') {
+            return false;
+        }
+        if ($code !== '200') {
+            throw new \RuntimeException('Midtrans did not cancel the order: status code '.$code);
+        }
+
+        app(PaymentSettlementService::class)->apply($transaction, [...$payload, 'transaction_status' => 'cancel', 'gross_amount' => $transaction->amount]);
+        if ($transaction->refresh()->status !== 'cancelled') {
+            throw new \RuntimeException('The order changed while it was being cancelled');
+        }
+
+        return true;
     }
 
     /**
@@ -177,14 +246,18 @@ class MidtransService
      */
     public function getTransactionStatus(string $orderId): array
     {
+        return $this->callApi('GET', $orderId, 'status');
+    }
+
+    /** @return array<string, mixed> */
+    private function callApi(string $method, string $orderId, string $action): array
+    {
         $this->ensureServerKey();
 
-        $url = $this->isProduction
-            ? "https://api.midtrans.com/v2/{$orderId}/status"
-            : "https://api.sandbox.midtrans.com/v2/{$orderId}/status";
+        $host = $this->isProduction ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com';
 
         try {
-            $response = Http::withBasicAuth($this->serverKey, '')->timeout(10)->get($url);
+            $response = Http::withBasicAuth($this->serverKey, '')->acceptJson()->timeout(10)->send($method, "{$host}/v2/{$orderId}/{$action}");
         } catch (ConnectionException) {
             throw new \RuntimeException('Midtrans is unreachable');
         }
@@ -193,7 +266,7 @@ class MidtransService
             return ['status_code' => '404'];
         }
         if ($response->failed()) {
-            throw new \RuntimeException('Failed to fetch transaction status: HTTP '.$response->status());
+            throw new \RuntimeException("Midtrans {$action} failed: HTTP ".$response->status());
         }
 
         return (array) $response->json();

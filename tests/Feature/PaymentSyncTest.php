@@ -210,7 +210,7 @@ class PaymentSyncTest extends TestCase
         Http::fake(['*' => Http::response(['token' => 't', 'redirect_url' => 'https://example.test'], 201)]);
         $this->actingAs($this->user, 'sanctum');
         foreach (range(1, 10) as $i) {
-            $this->postJson('/api/v1/payment/transactions', ['package_id' => $this->package->id])->assertCreated();
+            $this->postJson('/api/v1/payment/transactions', ['package_id' => $this->package->id])->assertSuccessful();
         }
         $this->postJson('/api/v1/payment/transactions', ['package_id' => $this->package->id])->assertStatus(429);
     }

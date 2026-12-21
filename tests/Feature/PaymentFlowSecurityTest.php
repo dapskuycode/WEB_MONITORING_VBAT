@@ -66,7 +66,8 @@ class PaymentFlowSecurityTest extends TestCase
                 && in_array('other_qris', $request['enabled_payments'], true);
         });
 
-        // Also test Virtual Account method
+        // Also test Virtual Account method, with another buyer: the first one would get the open order back
+        Sanctum::actingAs(User::factory()->create(['role' => 'student']));
         $this->postJson('/api/v1/payment/transactions', [
             'package_id' => $package->id,
             'payment_method' => 'va_bca',

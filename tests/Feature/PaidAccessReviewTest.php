@@ -15,8 +15,10 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Regression tests for the independent review of the paid access flow. */
@@ -239,5 +241,150 @@ class PaidAccessReviewTest extends TestCase
 
         $this->hook($order, 'capture')->assertOk();
         $this->assertTrue($this->access($user)['has_access']);
+    }
+
+    public function test_i2_the_open_order_of_the_same_package_is_returned_again(): void
+    {
+        $user = User::factory()->create();
+        $package = $this->android();
+        $new = $this->checkout($user, $package)->assertCreated();
+        Http::assertSent(fn (Request $request) => count($request['enabled_payments']) === 9);
+        $this->hook(PaymentTransaction::sole(), 'pending', '201');
+
+        $again = $this->checkout($user, $package)->assertOk();
+
+        $this->assertSame($new->json('data'), $again->json('data'));
+        $this->assertSame(1, $this->snaps);
+        $this->checkout(User::factory()->create(), $package)->assertCreated();
+        $this->checkout($user, $this->package('iphone', 2000000, ['iphone']))->assertCreated();
+    }
+
+    public function test_i2_an_order_of_24_hours_is_not_returned_again(): void
+    {
+        $user = User::factory()->create();
+        $package = $this->android();
+        $this->checkout($user, $package)->assertCreated();
+        $this->travel(24)->hours();
+        $this->checkout($user, $package)->assertCreated();
+    }
+
+    public function test_i2_replace_pending_cancels_the_old_order_first(): void
+    {
+        $user = User::factory()->create();
+        $package = $this->android();
+        $old = $this->order($user, $package);
+        $this->answers['cancel'] = [['status_code' => '200', 'transaction_status' => 'cancel', 'gross_amount' => '800000.00'], 200];
+
+        $new = $this->checkout($user, $package, ['replace_pending' => true, 'payment_method' => 'qris'])->assertCreated()->assertJsonPath('data.payment_method', 'qris');
+
+        $this->assertSame('cancelled', $old->fresh()->status);
+        $this->assertSame($new->json('data.transaction_id'), PaymentTransaction::where('status', 'pending')->sole()->id);
+        Http::assertSent(fn (Request $request) => $request->method() === 'POST' && str_ends_with($request->url(), "/v2/{$old->external_reference}/cancel"));
+    }
+
+    /** @param array<string, mixed> $body */
+    #[DataProvider('unknownOrderAnswers')]
+    public function test_i2_an_order_without_a_chosen_method_is_returned_instead_of_replaced(array $body, int $http): void
+    {
+        $user = User::factory()->create();
+        $package = $this->android();
+        $old = $this->order($user, $package);
+        $this->answers['cancel'] = [$body, $http];
+
+        $this->checkout($user, $package, ['replace_pending' => true])->assertOk()
+            ->assertJsonPath('data.transaction_id', $old->id)->assertJsonPath('data.redirect_url', 'https://example.test/1');
+
+        $this->assertSame('pending', $old->fresh()->status);
+        $this->assertDatabaseCount('payment_transactions', 1);
+    }
+
+    /** @return array<string, array{0: array<string, mixed>, 1: int}> */
+    public static function unknownOrderAnswers(): array
+    {
+        return ['http 404' => [[], 404], '404 in the body' => [['status_code' => '404'], 200]];
+    }
+
+    /** @param array<string, mixed> $body */
+    #[DataProvider('failedCancelAnswers')]
+    public function test_i2_a_failed_cancel_keeps_the_old_order(array $body, int $http): void
+    {
+        $user = User::factory()->create();
+        $package = $this->android();
+        $old = $this->order($user, $package);
+        $this->answers['cancel'] = [$body, $http];
+
+        $response = $this->checkout($user, $package, ['replace_pending' => true])->assertStatus(503)->assertJsonPath('error.code', 'PAYMENT_GATEWAY_UNAVAILABLE');
+
+        $this->assertStringNotContainsString('gateway-body', $response->getContent());
+        $this->assertSame('pending', $old->fresh()->status);
+        $this->assertDatabaseCount('payment_transactions', 1);
+    }
+
+    /** @return array<string, array{0: array<string, mixed>, 1: int}> */
+    public static function failedCancelAnswers(): array
+    {
+        return ['gateway error' => [['message' => 'gateway-body'], 500], 'already paid' => [['status_code' => '412'], 200], 'empty' => [[], 200]];
+    }
+
+    public function test_i2_a_changed_price_never_leaves_two_payable_orders(): void
+    {
+        $user = User::factory()->create();
+        $package = $this->android();
+        $old = $this->order($user, $package);
+        $package->update(['price' => 700000]);
+
+        $this->checkout($user, $package)->assertOk()->assertJsonPath('data.transaction_id', $old->id)->assertJsonPath('data.amount', 800000);
+
+        $this->answers['cancel'] = [['status_code' => '200', 'transaction_status' => 'cancel'], 200];
+        $this->checkout($user, $package)->assertCreated()->assertJsonPath('data.amount', 700000);
+        $this->assertSame('cancelled', $old->fresh()->status);
+    }
+
+    public function test_i2_an_order_whose_link_was_never_received_does_not_block_a_new_one(): void
+    {
+        $user = User::factory()->create();
+        $package = $this->android();
+        $old = $this->order($user, $package);
+        $old->update(['midtrans_response' => null]);
+
+        $this->checkout($user, $package)->assertCreated();
+
+        $this->assertSame('failed', $old->fresh()->status);
+    }
+
+    public function test_i2_two_simultaneous_requests_create_one_order(): void
+    {
+        Sleep::fake(syncWithCarbon: true);
+        $user = User::factory()->create();
+        $package = $this->android();
+        $second = null;
+        $this->duringSnap = function () use (&$second, $user, $package) {
+            $this->duringSnap = null;
+            $second = $this->checkout($user, $package);
+        };
+
+        $this->checkout($user, $package)->assertCreated();
+
+        $second->assertStatus(503)->assertJsonPath('error.code', 'PAYMENT_GATEWAY_UNAVAILABLE');
+        $this->assertDatabaseCount('payment_transactions', 1);
+        $this->checkout($user, $package)->assertOk();
+    }
+
+    public function test_i2_a_package_owned_forever_is_refused(): void
+    {
+        $android = $this->android();
+        $bundle = $this->package('bundling', 2500000, ['android', 'iphone']);
+        $own = function (string $type, ?string $ends = null, string $status = 'active'): User {
+            $user = User::factory()->create();
+            $user->entitlements()->create(['package_type' => $type, 'status' => $status, 'starts_at' => now(), 'expires_at' => $ends, 'source' => 'purchase']);
+
+            return $user;
+        };
+
+        $this->checkout($own('android'), $android)->assertStatus(422)->assertJsonPath('error.code', 'PACKAGE_ALREADY_OWNED');
+        $this->checkout($own('bundling'), $bundle)->assertStatus(422)->assertJsonPath('error.code', 'PACKAGE_ALREADY_OWNED');
+        $this->checkout($own('android'), $bundle)->assertCreated();
+        $this->checkout($own('android', '2027-06-01 23:59:59'), $android)->assertCreated();
+        $this->checkout($own('android', null, 'revoked'), $android)->assertCreated();
     }
 }
