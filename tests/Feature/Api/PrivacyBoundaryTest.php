@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\LearningMaterial;
 use App\Models\Lesson;
@@ -16,6 +17,8 @@ class PrivacyBoundaryTest extends TestCase
     use RefreshDatabase;
 
     private const VIDEO = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+
+    private const TOKEN = '0b6f1c1e-5f0a-4a53-9b43-2f1f6f7d9a10';
 
     /** @param array<string, mixed> $attributes */
     private function material(Course $course, array $attributes = [], string $lessonStatus = 'published'): LearningMaterial
@@ -68,6 +71,53 @@ class PrivacyBoundaryTest extends TestCase
         $visible = $this->material(Course::factory()->freeClass()->create());
 
         $this->getJson('/api/v1/feed/home')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $visible->id);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function certificate(array $attributes = []): Certificate
+    {
+        return Certificate::create([
+            'user_id' => User::factory()->create(['name' => 'Nama Akun'])->id, 'title' => 'Kelulusan Android',
+            'certificate_number' => 'VBAT-2026-CERT1', 'verification_token' => self::TOKEN, 'type' => 'course_completion',
+            'issued_at' => now(), 'is_public' => true, 'status' => 'valid',
+            'identity_snapshot' => ['name' => 'Nama Sertifikat', 'course_title' => 'Kelas Lama'], ...$attributes,
+        ]);
+    }
+
+    public function test_private_certificates_are_not_found_by_number_or_token(): void
+    {
+        $certificate = $this->certificate(['is_public' => false]);
+
+        foreach (['VBAT-2026-CERT1', self::TOKEN] as $code) {
+            $this->get("/verify/{$code}")->assertNotFound()->assertDontSee('Nama Sertifikat')->assertDontSee('Nama Akun');
+        }
+
+        $certificate->update(['is_public' => true]);
+        foreach (['VBAT-2026-CERT1', self::TOKEN] as $code) {
+            $this->get("/verify/{$code}")->assertOk()->assertSee('Sertifikat Terverifikasi')
+                ->assertSee('Nama Sertifikat')->assertSee('Kelas Lama')->assertDontSee('Nama Akun');
+        }
+    }
+
+    public function test_only_a_public_revoked_certificate_is_shown_as_revoked(): void
+    {
+        $certificate = $this->certificate(['status' => 'revoked']);
+        $this->get('/verify/'.self::TOKEN)->assertOk()->assertSee('Sertifikat Dicabut');
+
+        $certificate->update(['is_public' => false]);
+        $this->get('/verify/'.self::TOKEN)->assertNotFound();
+    }
+
+    public function test_the_old_verification_link_opens_the_web_page_for_browsers_and_json_for_clients(): void
+    {
+        $this->certificate();
+        $old = '/api/v1/lms/credentials/verify/'.self::TOKEN;
+
+        $browser = 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,*/*;q=0.8';
+        $this->get($old, ['Accept' => $browser])->assertRedirect('/verify/'.self::TOKEN);
+        foreach (['application/json', '*/*', ''] as $accept) {
+            $this->get($old, ['Accept' => $accept])->assertOk()->assertJsonPath('data.learner_name', 'Nama Sertifikat');
+        }
     }
 
     public function test_feed_products_carry_the_discount_percentage(): void

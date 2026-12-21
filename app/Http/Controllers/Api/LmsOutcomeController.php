@@ -9,6 +9,7 @@ use App\Services\LmsCredentialService;
 use App\Services\LmsFileService;
 use App\Services\LmsOutcomeService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -86,8 +87,12 @@ class LmsOutcomeController extends Controller
         return response()->file($path, ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 
-    public function verify(string $token, LmsCredentialService $s): JsonResponse
+    public function verify(Request $r, string $token, LmsCredentialService $s): JsonResponse|RedirectResponse
     {
+        // Certificates issued before the web page existed print this API link: show people the page instead of JSON.
+        if ($r->prefers(['application/json', 'text/html']) === 'text/html') {
+            return redirect()->route('public.verify.certificate', $token);
+        }
         $c = Certificate::where('verification_token', $token)->where('is_public', true)->firstOrFail();
 
         return $this->result($s->data($c, true));

@@ -541,12 +541,6 @@ parameters:
 			path: app/Http/Controllers/PublicVerificationController.php
 
 		-
-			message: '#^Relation ''course'' is not found in App\\Models\\Certificate model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/PublicVerificationController.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 2

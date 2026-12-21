@@ -208,7 +208,9 @@ class LmsAdvancedGradingTest extends TestCase
         Entitlement::query()->update(['status' => 'expired']);
         $this->getJson('/api/v1/lms/credentials')->assertOk()->assertJsonPath('data.items.0.learner_name', 'Fixture B09 Rafi Café');
         $this->get('/api/v1/lms/credentials/'.$c->id.'/document')->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->get($first['verification_url'])->assertOk()->assertJsonPath('data.is_valid', true);
+        $this->assertSame(config('vbat.public_url').'/verify/'.$c->verification_token, $first['verification_url']);
+        $this->get($first['verification_url'])->assertOk()->assertSee('Sertifikat Terverifikasi')->assertSee('Fixture B09 Rafi')->assertDontSee('Nama terbaru');
+        $this->getJson('/api/v1/lms/credentials/verify/'.$c->verification_token)->assertOk()->assertJsonPath('data.is_valid', true);
         $artifact = base_path('docs/lms/screenshots/B09-certificate-fixture.pdf');
         if (! is_dir(dirname($artifact))) {
             mkdir(dirname($artifact), 0775, true);
@@ -216,7 +218,8 @@ class LmsAdvancedGradingTest extends TestCase
         file_put_contents($artifact, Storage::disk('lms')->get($c->document_path));
         $this->actingAs(User::factory()->create())->get('/api/v1/lms/credentials/'.$c->id.'/document')->assertNotFound();
         $this->actingAs($this->admin)->postJson('/api/v1/admin/lms/credentials/'.$c->id.'/revoke', ['reason' => 'Koreksi hasil melalui review.'])->assertOk();
-        $this->get($first['verification_url'])->assertOk()->assertJsonPath('data.is_valid', false);
+        $this->get($first['verification_url'])->assertOk()->assertSee('Sertifikat Dicabut');
+        $this->getJson('/api/v1/lms/credentials/verify/'.$c->verification_token)->assertOk()->assertJsonPath('data.is_valid', false);
     }
 
     public function test_history_is_account_scoped_and_excludes_draft_feedback(): void

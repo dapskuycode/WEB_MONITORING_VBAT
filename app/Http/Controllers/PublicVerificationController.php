@@ -13,8 +13,8 @@ class PublicVerificationController extends Controller
     public function verifyCertificate(string $code): Response
     {
         $cert = Certificate::with(['user:id,name', 'course:id,title'])
-            ->where('certificate_number', $code)
-            ->orWhere('verification_token', $code)
+            ->where('is_public', true)
+            ->where(fn ($q) => $q->where('certificate_number', $code)->orWhere('verification_token', $code))
             ->first();
 
         if (! $cert) {
@@ -40,8 +40,8 @@ class PublicVerificationController extends Controller
                 $isValid,
                 [
                     'Nomor Sertifikat' => $cert->certificate_number,
-                    'Pemegang' => $cert->user?->name ?? '-',
-                    'Kelas' => $cert->course?->title ?? '-',
+                    'Pemegang' => $cert->identity_snapshot['name'] ?? $cert->user?->name ?? '-',
+                    'Kelas' => $cert->identity_snapshot['course_title'] ?? $cert->course?->title ?? '-',
                     'Tanggal Terbit' => $cert->issued_at?->format('d M Y') ?? '-',
                 ]
             ),

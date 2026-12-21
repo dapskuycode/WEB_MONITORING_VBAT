@@ -57,7 +57,7 @@ class LmsCredentialService
 
     public function verificationUrl(Certificate $certificate): string
     {
-        return url('/api/v1/lms/credentials/verify/'.$certificate->verification_token);
+        return config('vbat.public_url').'/verify/'.$certificate->verification_token;
     }
 
     /**

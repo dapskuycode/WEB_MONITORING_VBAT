@@ -47,6 +47,14 @@ class Certificate extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Course, $this>
+     */
+    public function course(): BelongsTo
+    {
+        return $this->belongsTo(Course::class);
+    }
+
     public function isValid(): bool
     {
         return ($this->status ?? 'valid') === 'valid' && ($this->expires_at === null || $this->expires_at->isFuture());
