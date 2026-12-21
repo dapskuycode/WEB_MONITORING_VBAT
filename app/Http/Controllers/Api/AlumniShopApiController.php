@@ -3,12 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\AdminAuditLog;
 use App\Models\AlumniShop;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class AlumniShopApiController extends Controller
@@ -80,7 +77,8 @@ class AlumniShopApiController extends Controller
 
         $needsReview = ! $existing
             || $existing->shop_name !== $validated['shop_name']
-            || $existing->address !== $validated['address'];
+            || $existing->address !== $validated['address']
+            || $existing->whatsapp_number !== ($validated['whatsapp_number'] ?? null);
 
         $shop = AlumniShop::updateOrCreate(
             ['user_id' => $user->id],
@@ -108,32 +106,11 @@ class AlumniShopApiController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'string', Rule::in(['approved', 'rejected', 'pending'])],
-            'reason' => ['nullable', 'string', 'max:500'],
+            'reason' => ['nullable', 'required_if:status,rejected', 'string', 'max:500'],
         ]);
 
-        $actor = $request->user();
         $shop = AlumniShop::findOrFail($id);
-        $before = $shop->only(['verification_status', 'verified_by', 'verified_at']);
-
-        DB::transaction(function () use ($shop, $validated, $actor, $before, $request) {
-            $shop->verification_status = $validated['status'];
-            $shop->verified_by = $validated['status'] === 'approved' ? $actor->id : null;
-            $shop->verified_at = $validated['status'] === 'approved' ? now() : null;
-            $shop->save();
-
-            AdminAuditLog::create([
-                'action' => 'alumni_shop.moderated',
-                'actor_type' => User::class,
-                'actor_id' => $actor->id,
-                'target_type' => AlumniShop::class,
-                'target_id' => $shop->id,
-                'before_state' => $before,
-                'after_state' => $shop->only(['verification_status', 'verified_by', 'verified_at']),
-                'reason' => $validated['reason'] ?? 'Moderated by super_admin',
-                'ip_address' => $request->ip(),
-                'user_agent' => substr((string) $request->userAgent(), 0, 255),
-            ]);
-        });
+        $shop->moderate($validated['status'], $request->user(), $validated['reason'] ?? null);
 
         return response()->json([
             'success' => true,

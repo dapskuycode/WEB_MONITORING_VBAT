@@ -248,7 +248,7 @@
             </a>
 
             @if(auth()->user()?->isSuperAdmin())
-                @foreach([['admin.transactions', 'fa-receipt', 'Transaksi'], ['admin.memberships', 'fa-id-card', 'KTA Anggota'], ['admin.certificates', 'fa-certificate', 'Sertifikat'], ['admin.info', 'fa-circle-info', 'Pusat Informasi'], ['admin.legal', 'fa-scale-balanced', 'Teks Legal'], ['admin.faqs', 'fa-circle-question', 'FAQ Bantuan'], ['admin.devices', 'fa-mobile-screen', 'Brand HP'], ['admin.rules', 'fa-sliders', 'Pengaturan Aplikasi']] as [$route, $icon, $label])
+                @foreach([['admin.transactions', 'fa-receipt', 'Transaksi'], ['admin.memberships', 'fa-id-card', 'KTA Anggota'], ['admin.certificates', 'fa-certificate', 'Sertifikat'], ['admin.info', 'fa-circle-info', 'Pusat Informasi'], ['admin.legal', 'fa-scale-balanced', 'Teks Legal'], ['admin.faqs', 'fa-circle-question', 'FAQ Bantuan'], ['admin.devices', 'fa-mobile-screen', 'Brand HP'], ['admin.alumni-shops', 'fa-store', 'Konter Alumni'], ['admin.rules', 'fa-sliders', 'Pengaturan Aplikasi']] as [$route, $icon, $label])
                     <a
                         href="{{ route($route) }}"
                         wire:navigate

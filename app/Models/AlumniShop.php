@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class AlumniShop extends Model
 {
@@ -37,6 +38,32 @@ class AlumniShop extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** One place for the status change and its audit row; used by the API and the web panel. */
+    public function moderate(string $status, User $actor, ?string $reason): void
+    {
+        $before = $this->only(['verification_status', 'verified_by', 'verified_at']);
+
+        DB::transaction(function () use ($status, $actor, $reason, $before) {
+            $this->verification_status = $status;
+            $this->verified_by = $status === 'approved' ? $actor->id : null;
+            $this->verified_at = $status === 'approved' ? now() : null;
+            $this->save();
+
+            AdminAuditLog::create([
+                'action' => 'alumni_shop.moderated',
+                'actor_type' => User::class,
+                'actor_id' => $actor->id,
+                'target_type' => self::class,
+                'target_id' => $this->id,
+                'before_state' => $before,
+                'after_state' => $this->only(['verification_status', 'verified_by', 'verified_at']),
+                'reason' => $reason ?? 'Moderated by super_admin',
+                'ip_address' => request()->ip(),
+                'user_agent' => substr((string) request()->userAgent(), 0, 255),
+            ]);
+        });
     }
 
     public function scopePublicDirectory($query)
