@@ -176,13 +176,13 @@ class AnalyticsDashboard extends Component
         ];
 
         // 4. Top 5 Kelas (LMS - Data Aktual)
-        $topCourses = Course::withCount('lessons')->take(5)
+        $topCourses = Course::with('instructor')->withCount('lessons')->take(5)
             ->get()
             ->map(function ($course) {
                 return [
                     'name' => $course->title,
                     'type' => ucfirst(str_replace('_', ' ', $course->type ?? 'Hardware')),
-                    'instructor' => $course->instructor_name ?? $course->instructor ?? 'Tim VBAT Official',
+                    'instructor' => $course->instructor?->name ?? 'Tim VBAT Official',
                     'students' => $course->lessons_count ?? 0,
                     'rating' => 5.0,
                 ];
