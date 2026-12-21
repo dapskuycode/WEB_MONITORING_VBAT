@@ -76,6 +76,27 @@ class AlumniShopManagerTest extends TestCase
         $this->getJson('/api/v1/alumni/shops')->assertJsonCount(0, 'data');
     }
 
+    public function test_the_owner_reads_the_rejection_reason_until_the_shop_is_reviewed_again(): void
+    {
+        $shop = $this->shop();
+        $owner = fn () => $this->actingAs($shop->user, 'sanctum');
+        $form = ['shop_name' => 'Maju Cell', 'address' => 'Jl. Melati 1', 'whatsapp_number' => '081200000001', 'is_public_opt_in' => true];
+        $owner()->getJson('/api/v1/user/alumni-shop')->assertOk()->assertJsonPath('data.rejection_reason', null)->assertJsonPath('data.shop_name', 'Maju Cell');
+
+        foreach (['Alasan lama.', 'Alamat tidak ditemukan.'] as $reason) {
+            $shop->fresh()->moderate('rejected', $this->admin(), $reason);
+        }
+        $owner()->getJson('/api/v1/user/alumni-shop')->assertJsonPath('data.verification_status', 'rejected')->assertJsonPath('data.rejection_reason', 'Alamat tidak ditemukan.');
+        $owner()->putJson('/api/v1/user/alumni-shop', $form)->assertJsonPath('data.rejection_reason', 'Alamat tidak ditemukan.');
+
+        $owner()->putJson('/api/v1/user/alumni-shop', ['address' => 'Jl. Mawar 2'] + $form)
+            ->assertOk()->assertJsonPath('data.verification_status', 'pending')->assertJsonPath('data.rejection_reason', null);
+        $owner()->getJson('/api/v1/user/alumni-shop')->assertJsonPath('data.rejection_reason', null);
+        $this->assertStringNotContainsString('rejection_reason', $this->getJson('/api/v1/alumni/shops')->getContent());
+
+        $this->actingAs(User::factory()->create(), 'sanctum')->getJson('/api/v1/user/alumni-shop')->assertOk()->assertJsonPath('data', null);
+    }
+
     public function test_only_super_admin_reaches_the_page(): void
     {
         $this->actingAs($this->admin())->get('/admin/alumni-shops')->assertOk()->assertSee('Konter Alumni');

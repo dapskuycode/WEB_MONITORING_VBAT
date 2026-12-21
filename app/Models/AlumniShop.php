@@ -67,6 +67,13 @@ class AlumniShop extends Model
         });
     }
 
+    /** Why the shop is rejected, from the audit row of that decision; null in every other status. */
+    public function rejectionReason(): ?string
+    {
+        return $this->verification_status !== 'rejected' ? null : AdminAuditLog::where('action', 'alumni_shop.moderated')
+            ->where('target_type', self::class)->where('target_id', $this->id)->latest('id')->value('reason');
+    }
+
     public function scopePublicDirectory($query)
     {
         return $query->where('is_public_opt_in', true)

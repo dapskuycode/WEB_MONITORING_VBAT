@@ -54,7 +54,7 @@ class AlumniShopApiController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $shop,
+            'data' => $shop ? $this->ownerData($shop) : null,
         ]);
     }
 
@@ -98,8 +98,14 @@ class AlumniShopApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Data konter alumni berhasil disimpan.',
-            'data' => $shop,
+            'data' => $this->ownerData($shop),
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function ownerData(AlumniShop $shop): array
+    {
+        return [...$shop->toArray(), 'rejection_reason' => $shop->rejectionReason()];
     }
 
     public function moderate(Request $request, int $id): JsonResponse
