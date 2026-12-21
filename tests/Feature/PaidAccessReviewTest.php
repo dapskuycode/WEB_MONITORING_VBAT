@@ -16,6 +16,7 @@ use App\Models\WebhookLog;
 use App\Services\EntitlementService;
 use App\Services\LmsHardwareGate;
 use Database\Seeders\AccessRuleSeeder;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -594,5 +595,13 @@ class PaidAccessReviewTest extends TestCase
         $this->assertSame('VBAT-active', $cards['active']->fresh()->membership_number);
         $this->assertSame('suspended', $cards['suspended']->fresh()->status);
         $this->artisan('payments:backfill-grants', ['--apply' => true])->expectsOutputToContain('Completed: 0')->assertSuccessful();
+    }
+
+    public function test_m13_a_killed_sync_blocks_the_next_one_for_10_minutes_at_most(): void
+    {
+        $event = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains((string) $event->command, 'payments:sync-pending'));
+
+        $this->assertTrue($event->withoutOverlapping);
+        $this->assertSame(10, $event->expiresAt);
     }
 }

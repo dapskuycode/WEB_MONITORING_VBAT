@@ -147,7 +147,7 @@ Artisan::command('payments:sync-pending', function () {
 
     return $failures ? 1 : 0;
 })->purpose('Ask Midtrans for the status of pending payments whose webhook was missed');
-Schedule::command('payments:sync-pending')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('payments:sync-pending')->everyFiveMinutes()->withoutOverlapping(10);
 
 // The one system cron entry (schedule:run) also keeps a queue worker alive, so no separate process manager is required.
 // The worker exits after 55 seconds and is started again by the next run, which also picks up newly deployed code.
