@@ -10,6 +10,7 @@ use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Models\WebhookLog;
 use App\Services\EntitlementService;
+use Database\Seeders\AccessRuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -386,5 +387,26 @@ class PaidAccessReviewTest extends TestCase
         $this->checkout($own('android'), $bundle)->assertCreated();
         $this->checkout($own('android', '2027-06-01 23:59:59'), $android)->assertCreated();
         $this->checkout($own('android', null, 'revoked'), $android)->assertCreated();
+    }
+
+    public function test_i3_a_promo_for_one_class_does_not_unlock_the_all_class_renewal(): void
+    {
+        $user = User::factory()->create();
+        $renewal = $this->renewal();
+        $promo = $this->rule(['course_types' => ['android']]);
+        $this->checkout($user, $renewal)->assertStatus(422)->assertJsonPath('error.code', 'RENEWAL_NOT_ELIGIBLE');
+
+        $promo->update(['course_types' => ['android', 'iphone']]);
+        $this->checkout($user, $renewal)->assertCreated();
+    }
+
+    public function test_i3_a_new_rule_does_not_offer_the_renewal_unless_the_admin_says_so(): void
+    {
+        Livewire::actingAs($this->admin())->test(SalesManager::class)->call('newRule')->assertSet('offerRenewal', false)
+            ->set('ruleName', 'Promo')->call('saveRule')->assertHasNoErrors();
+        $this->assertFalse(AccessRule::sole()->offer_renewal);
+
+        $this->seed(AccessRuleSeeder::class);
+        $this->assertTrue(AccessRule::where('name', 'Alumni Free Premium')->sole()->offer_renewal);
     }
 }

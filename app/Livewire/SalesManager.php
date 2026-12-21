@@ -94,7 +94,7 @@ class SalesManager extends Component
 
     public string $durationFrom = 'registration';
 
-    public bool $offerRenewal = true;
+    public bool $offerRenewal = false;
 
     public bool $ruleActive = false;
 

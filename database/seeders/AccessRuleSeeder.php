@@ -14,7 +14,7 @@ class AccessRuleSeeder extends Seeder
     {
         AccessRule::firstOrCreate(['name' => 'Alumni Free Premium'], [
             'audience' => 'emails', 'benefit' => 'free', 'period_mode' => 'fixed',
-            'starts_at' => '2026-12-01 00:00:00', 'ends_at' => '2027-01-01 23:59:59', 'is_active' => false,
+            'starts_at' => '2026-12-01 00:00:00', 'ends_at' => '2027-01-01 23:59:59', 'offer_renewal' => true, 'is_active' => false,
         ]);
         AccessRule::firstOrCreate(['name' => 'Gratis 1 Bulan Pengguna Baru'], [
             'audience' => 'new_users', 'benefit' => 'free', 'period_mode' => 'duration',

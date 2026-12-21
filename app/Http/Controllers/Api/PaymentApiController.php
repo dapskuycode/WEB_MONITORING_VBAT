@@ -148,7 +148,8 @@ class PaymentApiController extends Controller
         $types = $package->courseTypes();
         $rules = app(AccessRuleService::class);
 
-        if (array_filter($types, fn (string $type) => $rules->renewalEligible($user, $type)) !== []) {
+        $classes = array_diff($types, [Entitlement::PACKAGE_PREMIUM]) ?: $types;
+        if ($classes !== [] && array_filter($classes, fn (string $type) => ! $rules->renewalEligible($user, $type)) === []) {
             return true;
         }
 
