@@ -616,4 +616,22 @@ class PaidAccessReviewTest extends TestCase
         $this->assertTrue($event->withoutOverlapping);
         $this->assertSame(10, $event->expiresAt);
     }
+
+    public function test_m14_a_blank_flag_falls_back_to_its_default(): void
+    {
+        $read = function (string $value): array {
+            $_SERVER['VBAT_FEATURE_PAYMENTS'] = $_SERVER['VBAT_FEATURE_FOLLOW'] = $value;
+            try {
+                $features = (require config_path('vbat.php'))['features'];
+            } finally {
+                unset($_SERVER['VBAT_FEATURE_PAYMENTS'], $_SERVER['VBAT_FEATURE_FOLLOW']);
+            }
+
+            return [$features['payments_enabled'], $features['follow_enabled']];
+        };
+
+        $this->assertSame([true, false], $read(''));
+        $this->assertSame([false, false], $read('false'));
+        $this->assertSame([true, true], $read('true'));
+    }
 }
