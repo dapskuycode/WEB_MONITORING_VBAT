@@ -34,6 +34,18 @@ new #[Layout('layouts.admin')] class extends Component {
 }; ?>
 
 <flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
+    @if(auth()->user()?->password === null)
+        {{-- Signed in with Google only: there is no password to confirm with here. --}}
+        <div class="space-y-6">
+            <flux:heading size="lg">Hapus akun dari aplikasi</flux:heading>
+            <flux:subheading>Akun ini masuk dengan Google dan belum punya kata sandi, jadi akun ini dihapus dari aplikasi VBAT Ponsel: buka Profil, lalu Hapus akun.</flux:subheading>
+            <div class="flex justify-end">
+                <flux:modal.close>
+                    <flux:button variant="filled">Tutup</flux:button>
+                </flux:modal.close>
+            </div>
+        </div>
+    @else
     <form method="POST" wire:submit="deleteUser" class="space-y-6">
         <div>
             <flux:heading size="lg">Apakah Anda yakin ingin menghapus akun Anda?</flux:heading>
@@ -55,4 +67,5 @@ new #[Layout('layouts.admin')] class extends Component {
             </flux:button>
         </div>
     </form>
+    @endif
 </flux:modal>

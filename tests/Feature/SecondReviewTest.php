@@ -378,4 +378,12 @@ class SecondReviewTest extends TestCase
         $job->handle(app(LmsNotificationService::class));
         $this->assertSame(0, DB::table('lms_notification_dispatches')->where('event_key', "info:{$draft->id}:{$student->id}")->count());
     }
+
+    public function test_mf_the_web_page_says_where_an_account_without_a_password_is_deleted(): void
+    {
+        $user = User::factory()->create(['role' => 'sponsor']);
+        $user->forceFill(['password' => null])->save();
+
+        Livewire::actingAs($user)->test('pages::settings.delete-user-modal')->assertSee('dihapus dari aplikasi VBAT Ponsel');
+    }
 }
