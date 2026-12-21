@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Membership;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 
 class PublicVerificationController extends Controller
 {
@@ -80,6 +81,7 @@ class PublicVerificationController extends Controller
 
         $isActive = $membership->isActive();
         $name = $membership->user?->name ?? '-';
+        $expires = $membership->expires_at ? Carbon::parse($membership->expires_at) : null;
 
         return response(
             $this->renderHtml(
@@ -91,8 +93,8 @@ class PublicVerificationController extends Controller
                 [
                     'Nomor KTA' => $membership->membership_number,
                     'Nama Anggota' => $this->maskName($name),
-                    'Status' => $isActive ? 'Aktif' : ($membership->expires_at?->isPast() ? 'Kedaluwarsa' : 'Nonaktif'),
-                    'Berlaku Hingga' => $membership->expires_at?->translatedFormat('d M Y') ?? 'Seumur Hidup',
+                    'Status' => $isActive ? 'Aktif' : ($expires?->isPast() ? 'Kedaluwarsa' : 'Nonaktif'),
+                    'Berlaku Hingga' => $expires?->translatedFormat('d M Y') ?? 'Seumur Hidup',
                 ]
             ),
             200

@@ -27,7 +27,6 @@ class AdminUiRegressionTest extends TestCase
             ->assertSee('sidebarPinned', false);
     }
 
-
     public function test_analytics_shows_the_instructor_name_and_never_the_user_record(): void
     {
         $instructor = User::factory()->create(['role' => 'instructor', 'name' => 'Rina Pengajar', 'email' => 'rina@example.com']);
@@ -38,7 +37,6 @@ class AdminUiRegressionTest extends TestCase
             ->assertSee('Rina Pengajar')
             ->assertDontSee('rina@example.com');
     }
-
 
     public function test_the_panel_speaks_indonesian(): void
     {
@@ -52,14 +50,12 @@ class AdminUiRegressionTest extends TestCase
         $this->assertSame('Berikutnya &raquo;', __('pagination.next'));
     }
 
-
     public function test_public_membership_page_words_an_expired_card_in_indonesian(): void
     {
         Membership::create(['user_id' => $this->admin()->id, 'membership_number' => 'VBAT-EXP-1', 'status' => 'expired', 'purchase_type' => 'android', 'issued_at' => now()->subYear(), 'expires_at' => now()->subDay()]);
 
         $this->get('/membership/verify/VBAT-EXP-1')->assertOk()->assertSee('Kedaluwarsa')->assertDontSee('Expired');
     }
-
 
     public function test_instructor_logo_link_and_menu_label_match_the_role(): void
     {

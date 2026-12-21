@@ -182,7 +182,7 @@ class AnalyticsDashboard extends Component
                 return [
                     'name' => $course->title,
                     'type' => ucfirst(str_replace('_', ' ', $course->type ?? 'Hardware')),
-                    'instructor' => $course->instructor?->name ?? 'Tim VBAT Official',
+                    'instructor' => $course->instructor->name ?? 'Tim VBAT Official',
                     'students' => $course->lessons_count ?? 0,
                     'rating' => 5.0,
                 ];
