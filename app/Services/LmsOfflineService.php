@@ -371,6 +371,8 @@ class LmsOfflineService
                     'occurred_at' => $occurredAt->toIso8601String(),
                 ];
                 $payloadHash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
+                // The app sends UTC and the database keeps local time. Not before the hash: events already synced were hashed as sent.
+                $occurredAt->setTimezone(config('app.timezone'));
 
                 // 1. Check idempotent replay
                 $existing = DB::table('lms_offline_sync_events')

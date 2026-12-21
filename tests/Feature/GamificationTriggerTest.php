@@ -175,6 +175,10 @@ class GamificationTriggerTest extends TestCase
         $this->postJson('/api/v1/lms/offline/sync', ['device_id' => 'hp-1', 'events' => [$event(1, false), $event(2, true)]])
             ->assertOk()->assertJsonPath('data.accepted_count', 2);
 
+        // The database keeps local time, so the UTC moment is stored as 00.30 WIB.
+        $this->assertDatabaseHas('lms_reading_progress', ['material_id' => $pdf->id, 'reached_end_at' => '2027-01-06 00:30:00', 'completed_at' => '2027-01-06 00:30:00']);
+        $this->assertSame(['2027-01-06 00:30:00'], DB::table('lms_offline_sync_events')->distinct()->pluck('occurred_at')->all());
+
         $this->assertStreak(1, '2027-01-06', false);
         $this->assertTrue($this->hasBadge('lesson_complete'));
     }
