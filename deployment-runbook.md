@@ -1,473 +1,458 @@
-# VBAT-WEBSITE Deployment Runbook
+# Runbook Deploy VBAT-WEBSITE
 
-## Overview
-Production deployment procedure untuk VBAT-WEBSITE backend API.
+Satu-satunya panduan deploy. Menggantikan `deployment-runbook.md` lama dan `DEPLOYMENT_GUIDE.md` (dihapus: isinya bertentangan dan menyuruh `db:seed --force`).
 
-**Target Server:** Ubuntu 22.04, PHP 8.2, MySQL 8.0, Nginx, Redis
-**Process Manager:** Supervisor (queue workers)
-**Deployment Method:** Git pull + artisan commands
+Dua bagian:
+
+- **Bagian A:** memperbarui server staging yang sudah berjalan (`/www/wwwroot/vbat-staging`).
+- **Bagian B:** instalasi pertama di produksi.
+
+Tanda **[BELUM DIVERIFIKASI]** berarti perintah atau nilai itu tidak bisa diperiksa dari kode di repositori (isi server, aaPanel, nginx, Midtrans, Google, FCM). Daftar lengkapnya ada di bagian 9. Semua perintah `php artisan` dan rute lain sudah dicocokkan dengan `php artisan list`, `php artisan route:list`, `routes/console.php`, dan seeder di repositori ini.
+
+Jangan menjalankan ini tanpa izin pemilik: deploy, perubahan DNS, dan pengajuan toko hanya setelah izin eksplisit.
+
+## 0. Kebiasaan dan larangan
+
+Semua perintah dijalankan di server sebagai root atau user dengan `sudo`. Artisan selalu dijalankan sebagai user web (`www`), karena berkas cache yang dibuat root tidak bisa ditulis worker.
+
+```bash
+# Staging. Untuk produksi ganti APP (lihat bagian B).
+export APP=/www/wwwroot/vbat-staging
+export BACKUP_DIR=/www/backup/vbat-staging
+cd "$APP"
+art() { sudo -u www php artisan "$@"; }   # PHP aaPanel biasanya perlu path penuh, mis. /www/server/php/83/bin/php  [BELUM DIVERIFIKASI]
+```
+
+Larangan:
+
+- **Jangan** `php artisan migrate:rollback`, `migrate:fresh`, `migrate:refresh`, `migrate:reset`, atau `db:wipe`. Di `APP_ENV=production` semuanya ditolak (`DB::prohibitDestructiveCommands` di `AppServiceProvider`), dan rollback dapat menghidupkan kembali akun yang sudah dihapus. Jalan mundur = kode lama + pulihkan backup (bagian rollback).
+- **Jangan** `php artisan db:seed` tanpa `--class`. Sejak commit `fix(seeder): refuse the demo seeders in production`, `DatabaseSeeder`, `LegacyDataSeeder`, `SponsorTierAccountsSeeder`, dan `BestDealAndCampaignSeeder` menolak jalan bila `APP_ENV=production`, juga lewat `--class`. **Pengaman itu hanya berlaku untuk `APP_ENV=production`**: di staging (`APP_ENV` lain) seeder demo itu masih bisa jalan dan membuat akun `admin@vbatponsel.com` dengan kata sandi yang diketahui umum. Jangan dijalankan di server yang berisi data nyata.
+- **Jangan** menaruh kata sandi di argumen perintah, di chat, atau di git. Berkas `.env` tidak pernah dicetak (`cat .env`); periksa nilai tertentu dengan `art config:show <kunci>` untuk kunci yang tidak rahasia.
+- Setelah `.env` berubah: `art config:cache`. Tidak ada pemanggilan `env()` di luar `config/` (diperiksa), jadi cache konfigurasi aman.
+
+## 1. Rilis bersama: versi server dan aplikasi yang harus keluar bersamaan
+
+Server yang lebih baru dan aplikasi lama (atau sebaliknya) akan gagal pada titik berikut. Cek commit aplikasi di `VBAT-MOBILE` sebelum memasang server.
+
+| # | Server | Aplikasi | Bila tidak bersamaan |
+|---|---|---|---|
+| 1 | Daftar sertifikat memakai tautan `/verify/<uuid>` | `results_repository.dart` `_credential` menerima tautan itu (`0cad1e3`) | Daftar sertifikat gagal dimuat |
+| 2 | Notifikasi pembayaran dan masa akses menaut ke `/subscription` (Fase 4) | `AdLinkHandler` mengenal `/subscription` | Mengetuk notifikasi tidak membuka apa pun |
+| 3 | `/api/v1/auth/oauth/callback` (Google), `auth_providers` di `/api/v1/app-config`, migrasi `users.password` boleh kosong, `GOOGLE_CLIENT_IDS` terisi | `google_sign_in`, tombol mengikuti `auth_providers` | Tombol Google 503 atau tidak ada. Selama `GOOGLE_CLIENT_IDS` kosong, server menjawab `auth_providers: []` |
+| 4 | `POST /payment/transactions`: `replace_pending`, 201 (baru) / 200 (lama), kode `PACKAGE_ALREADY_OWNED` (422), `PAYMENTS_DISABLED` (503), `PAYMENT_GATEWAY_UNAVAILABLE` (503) | Checkout T09/T10 | Aplikasi menampilkan pesan umum; periksa saat UAT |
+| 5 | `GET /entitlements/access` memberi `reason: "email_unverified"` | T32 menjelaskan alasan itu | Alumni belum terkonfirmasi melihat "terkunci" tanpa penjelasan |
+| 6 | Notifikasi masuk memakai `category`, tipe baru, `data.broadcast_id` | T24/T35 aplikasi (hapus `broadcast:` tamu saat masuk) | Notifikasi ganda |
+| 7 | Berkas `/.well-known/assetlinks.json` berisi sidik jari SHA-256 kunci rilis (dan kunci Play App Signing) | Intent filter `autoVerify` untuk `/verify/` dan `/membership/verify/` (T43) | Tautan QR membuka browser, bukan aplikasi |
+| 8 | `LMS_FCM_PROJECT_ID` + kredensial akun layanan | Konfigurasi Firebase proyek yang sama (T42) | Push tidak sampai |
+| 9 | `VBAT_PUBLIC_URL` / `APP_URL` = domain akhir | Build rilis dengan `https://` yang sama | QR sertifikat dan KTA yang sudah dicetak **tidak bisa diubah**; domain harus final sebelum dicetak |
+| 10 | `min_app_version` (di `/admin/rules`, "Versi aplikasi minimum") | Halaman Play Store sudah aktif | **Naikkan hanya setelah** versi pengganti ada di toko; jangan sebelumnya |
+
+## 2. Keputusan pemilik yang menahan
+
+| # | Pertanyaan | Default bila belum dijawab | Tenggat |
+|---|---|---|---|
+| K1 | Daftar email alumni dan waktu berakhir pasti | Sistem: 1 Jan 2027 23.59 WIB. **Daftar email wajib dari pemilik** | 28 Des |
+| K2 | Akun Midtrans (sandbox lalu produksi) | Tanpa kunci: matikan "Pembayaran di aplikasi" di `/admin/rules` | 28 Des |
+| K3 | Pembeli kelas: akses selamanya atau ikut Rp100.000/tahun | Selamanya (bisa diubah di `/admin/sales`) | 31 Des |
+| K4 | Perpanjangan membuka semua kelas? | Ya untuk alumni | 31 Des |
+| K5 | Domain resmi | Belum ada. `vbat.id` belum aktif | Sebelum bagian B |
+| K6 | Jual kelas digital via Midtrans di Play Store | Android dulu; bila dilarang, versi toko `payments_enabled=false` | Sebelum rilis toko |
+
+Keputusan lain yang masih terbuka: apakah penghapusan akun oleh admin juga menghapus data pribadi (sekarang hanya menyembunyikan akun), nama direktur LPK Quantum dan gambar tanda tangan di sertifikat (PDF server belum memuatnya), teks persetujuan (`consent`) di `/admin/legal`, dan klaim garansi di FAQ.
+
+## 3. Migrasi `main..HEAD`
+
+`main` berada di `92389c2`. Lima migrasi baru; yang lain di selisih itu hanya menata spasi pada empat migrasi lama (`2026_09_24_150004`, `2026_09_24_170000`, `2026_09_25_120306`, `2026_09_25_210000`) dan tidak mengubah apa pun.
+
+| Berkas | Yang diubah | Bisa dibatalkan? |
+|---|---|---|
+| `2026_12_22_100000_remove_stored_midtrans_signatures` | Menghapus `signature_key` dari JSON `payment_transactions.midtrans_response` dan `webhook_logs.payload` (per 500 baris) | **Tidak.** `down()` kosong; tanda tangan tidak kembali (memang tidak boleh) |
+| `2026_12_22_110000_allow_entitlements_to_end_after_2038` | `entitlements.expires_at` dari `TIMESTAMP` menjadi `DATETIME` boleh kosong (batas MySQL tahun 2038) | Secara teknis ya, tetapi `down()` mengembalikan `TIMESTAMP` dan gagal bila ada tanggal setelah 2038. Jangan dipakai |
+| `2026_12_23_000000_rename_training_info_category` | `info_contents.category` 'Pelatihan' menjadi 'Upgrade Kelas Offline' | **Tidak** (tanpa `down()`) |
+| `2026_12_23_100000_add_delivery_status_to_push_notifications` | `push_notifications`: kolom `kind` (`promo`/`announcement`, bawaan `promo`); `success_count` dan `failure_count` boleh kosong dan **semua dikosongkan** (angka lama hasil `rand()`); `sent_at` baris yang belum `sent` dikosongkan; `lms_notification_dispatches.title` jadi `string(255)` | **Sebagian.** `down()` menghapus `kind`, tetapi angka dan `sent_at` yang dikosongkan tidak kembali, dan panjang judul tetap |
+| `2026_12_24_100000_allow_users_without_password` | `users.password` boleh kosong (akun Google) | `down()` mengisi sandi acak untuk akun tanpa sandi (akun Google terkunci) lalu mewajibkan isian. **Jangan dipakai** |
+
+Tidak satu pun diuji di MySQL: tes otomatis memakai SQLite. Tiga di antaranya memakai `->change()` yang di MySQL menjadi `ALTER TABLE`; latih dulu (bagian 6). `2026_12_20_100000_backfill_default_package_original_prices` sudah ada di `main` dan hanya mengisi `original_price` paket yang masih berharga bawaan.
+
+Daftar yang sebenarnya tertunda di server dilihat dengan `art migrate:status --pending` (server yang tidak di `92389c2` bisa punya lebih banyak).
+
+## 4. Seeder per kelas
+
+Selalu `art db:seed --class=<Nama> --force`, satu per satu. Semua di bawah ini aman diulang kecuali dicatat.
+
+| Kelas | Isi | Staging (data sudah ada) | Produksi baru |
+|---|---|---|---|
+| `SponsorTierSeeder` | 6 tier, kategori dan nilai benefit, lalu menautkan sponsor ke tier | **Jangan diulang**: `updateOrCreate` menimpa nilai benefit yang diubah admin dan `tier_id` semua sponsor | Ya |
+| `FeedConfigSeeder` | Konfigurasi feed `shop` dan `home` (`firstOrCreate`) | Boleh | Ya |
+| `GamificationSeeder` | 5 lencana (`updateOrCreate` per kode) | Ya, sebelum `gamification:backfill` | Ya |
+| `PaymentPackageSeeder` | 4 paket; yang sudah ada tidak ditimpa. Perpanjangan Tahunan (Rp100.000, 365 hari) **nonaktif** | Ya | Ya |
+| `AccessRuleSeeder` | Aturan 'Alumni Free Premium' (nonaktif, berakhir 2027-01-01 23:59:59) dan 'Gratis 1 Bulan Pengguna Baru' (nonaktif). `firstOrCreate`: baris lama tidak diperbaiki | Ya | Ya |
+| `RegionSeeder` | 38 provinsi dan 514 kabupaten/kota dari `database/data/wilayah.json`; baris lama dicocokkan lewat nama dan idnya dipertahankan. Peringatan "baris kota lama" berarti ada baris yang harus digabung manual | Ya | Ya |
+| `LegalContentSeeder` | Teks awal tentang, syarat, privasi; hanya mengisi yang kosong. Teks `consent` **tidak ada** | Ya | Ya |
+| `DeviceBrandSeeder` | 11 merek HP (`firstOrCreate` per slug) | Ya | Ya |
+| `DatabaseSeeder`, `LegacyDataSeeder`, `SponsorTierAccountsSeeder`, `BestDealAndCampaignSeeder` | Data uji dan akun demo berkata sandi umum | **Tidak** | **Ditolak oleh kode** |
+
+## 5. Perintah data (dry run dulu)
+
+| Perintah | Fungsi | Hasil yang diharapkan |
+|---|---|---|
+| `art payments:backfill-grants` | Memberi akses premium dan KTA kepada pembeli sebelum perbaikan settlement. Dry run bawaan | `Dry run; would complete: N`. Setelah pemilik meninjau: `--apply` lalu `Completed: N`. Dry run kedua: `0` |
+| `art gamification:backfill` | Memberi lencana yang terbukti dari riwayat belajar; tidak menulis streak. Perlu `GamificationSeeder` dulu (kalau tidak: galat `No badges in the database`) | Baris `kode: jumlah` dan `Dry run; would award: N`; `--apply` lalu `Awarded: N` |
+| `art lms:privatize-pdfs` | Memindahkan PDF LMS lama dari penyimpanan publik. Dry run bawaan | `Dry run; would privatize: N; missing/failed: M`. `--apply` hanya bila N > 0 dan M = 0 |
+| `art campaigns:purge-unsafe-media` | Melaporkan media kampanye bertipe berkas tidak diizinkan | Daftar path, MIME, ID kampanye. `--delete` menghapus permanen: cadangkan `storage/app/public/campaigns` dulu |
+
+Dua langkah data yang **tidak punya perintah**:
+
+1. Aturan 'Gratis 1 Bulan Pengguna Baru' yang sudah ada di database harus punya "Setelah habis, tawarkan paket perpanjangan" **mati** (lihat langkah admin).
+2. Akun yang dihapus sebelum `83b881d` masih menyimpan data pribadi. Tidak ada perintah pembersihan (`AccountDeletionService::deleteOwnAccount` hanya dipakai saat pemilik menghapus). Hitung dulu: `art tinker --execute='echo App\Models\User::onlyTrashed()->whereNull("anonymized_at")->count();'`. Angka ini juga memuat akun yang dihapus admin (sengaja belum dianonimkan, keputusan pemilik di bagian 2); bedakan lewat log audit `account.self_deleted` di `/admin/audit`. Akun yang dihapus pemiliknya sebelum `83b881d` dan belum dianonimkan: laporkan ke pengembang, jangan diabaikan.
+
+## 6. Latihan migrasi di salinan MySQL (wajib sekali sebelum produksi)
+
+Tujuan: membuktikan lima migrasi jalan di MySQL, **dari database kosong** dan **dari salinan staging**. Aman bagi data live hanya bila perintah benar-benar menunjuk database latihan. Jangan dilewati langkah penjaga.
+
+```bash
+cd "$APP"
+# 1. Salinan staging: pulihkan cadangan terbaru ke database baru (skrip menolak nama database live dan database tidak kosong).
+#    User database harus boleh membuat database; bila tidak, buat database kosong lewat root dan beri hak ke user itu.
+sudo -u www env BACKUP_DIR="$BACKUP_DIR" scripts/restore-check.sh vbat_rehearsal_copy
+
+# 2. Penjaga: konfigurasi tidak boleh dari cache, dan nama database harus yang latihan
+art config:clear
+sudo -u www env DB_DATABASE=vbat_rehearsal_copy php artisan config:show database.connections.mysql.database
+#    HARUS tercetak vbat_rehearsal_copy. Bila bukan, BERHENTI.
+
+# 3. Jalankan migrasi pada salinan, lalu pada database kosong
+sudo -u www env DB_DATABASE=vbat_rehearsal_copy php artisan migrate --force
+mysql -u <user_db> -p -e "CREATE DATABASE vbat_rehearsal_empty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+sudo -u www env DB_DATABASE=vbat_rehearsal_empty php artisan migrate --force
+
+# 4. Bersihkan, lalu kembalikan cache konfigurasi
+mysql -u <user_db> -p -e "DROP DATABASE vbat_rehearsal_copy; DROP DATABASE vbat_rehearsal_empty"
+art config:cache
+```
+
+Hasil yang diharapkan: tiap `migrate` selesai tanpa galat. Variabel lingkungan nyata mengalahkan `.env` (Laravel memuat `.env` tanpa menimpa), tetapi itu sebabnya `config:clear` dan penjaga wajib: konfigurasi yang masih ter-cache akan mengabaikan `DB_DATABASE` dan menjalankan migrasi di database live. **[BELUM DIVERIFIKASI di server]**
 
 ---
 
-## Pre-Deployment Checklist
+# Bagian A. Memperbarui server staging (`/www/wwwroot/vbat-staging`)
 
-- [ ] All tests pass (`php artisan test`)
-- [ ] Migrations reviewed and reversible
-- [ ] `.env.production` configured
-- [ ] Database backup completed
-- [ ] Rollback plan ready
-- [ ] Maintenance window scheduled (if needed)
-- [ ] Stakeholders notified (Daffa for mobile compatibility)
+## A1. Cek sebelum mulai
+
+| Cek | Perintah | Harus |
+|---|---|---|
+| Server bersih | `cd "$APP" && git status --short` | Kosong |
+| Catat commit sekarang (untuk rollback) | `git rev-parse --short HEAD` | Simpan nilainya |
+| PHP | `php -v` | 8.3 atau lebih baru |
+| Ekstensi PHP | `php -m` | `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `zip`, `dom`, `xml`, `xmlreader`, `xmlwriter`, `simplexml`, `fileinfo`, `iconv`, `tokenizer`, `ctype` (dari `composer check-platform-reqs`) |
+| Alat PDF/antivirus | `command -v pdfinfo clamscan` | Keduanya ada (`LMS_PDFINFO_BINARY`, `LMS_CLAMSCAN_BINARY`) |
+| Debug mati | `art config:show app.debug` | `false`. Bila `true`, staging menampilkan stack trace ke publik |
+| `APP_URL` memuat port | `art config:show app.url` | `http://157.173.97.6:8088` (tanpa port, URL gambar kehilangan `:8088`) |
+| Antrean | `art config:show queue.default` | `database` |
+| Ruang disk | `df -h /www` | Lega untuk cadangan |
+| **Siaran terjadwal** | Buka `/admin/notifications` | Periksa tiap siaran berstatus terjadwal: sekarang **benar-benar terkirim**. Yang dijadwalkan untuk masa depan atau sampai 1 hari lalu akan terkirim; yang lebih lama tampil "Terlewat" dan tidak dikirim. Hapus atau jadwalkan ulang yang tidak boleh keluar |
+| Kondisi sebelum deploy | `art lms:ops-status` | Simpan keluarannya sebagai pembanding |
+| Aplikasi mobile | Bagian 1 | Commit aplikasi sesuai tabel |
+
+## A2. Backup
+
+```bash
+cd "$APP"
+sudo -u www env BACKUP_DIR="$BACKUP_DIR" scripts/backup.sh
+ls -lh "$BACKUP_DIR"            # harus ada vbat-db-<hari ini>.sql.gz dan vbat-storage-<hari ini>.tar.gz
+# Nama berkas per hari: menjalankan backup.sh lagi hari ini MENIMPA berkas ini. Simpan salinan pra-deploy:
+D=$(date +%F)
+sudo -u www cp -p "$BACKUP_DIR/vbat-db-$D.sql.gz" "$BACKUP_DIR/pra-deploy-db-$D.sql.gz"
+sudo -u www cp -p "$BACKUP_DIR/vbat-storage-$D.tar.gz" "$BACKUP_DIR/pra-deploy-storage-$D.tar.gz"
+sudo -u www cp -p .env "$BACKUP_DIR/pra-deploy-env-$D.bak" && sudo chmod 600 "$BACKUP_DIR/pra-deploy-env-$D.bak"
+```
+
+Hasil: skrip mencetak `OK: ... .sql.gz (...), ... .tar.gz (...)` dan kode keluar 0. Skrip memakai `mysqldump --single-transaction`, kata sandi dari `.env` lewat berkas sementara berizin 600, dan hanya menghapus cadangan lebih dari 14 hari setelah cadangan hari ini lengkap. Berkas `pra-deploy-*` tidak dihapus otomatis: hapus manual seminggu setelah deploy berhasil.
+
+Uji pulih sekali (bagian 6, langkah 1) sebelum mempercayai cadangan ini.
+
+## A3. Perintah, berurutan
+
+```bash
+cd "$APP"
+# 1. Kode
+sudo -u www git fetch --tags origin
+sudo -u www git checkout <TAG_RILIS>                    # tag dari main yang disetujui pemilik
+sudo -u www composer install --no-dev --optimize-autoloader --no-interaction    # [BELUM DIVERIFIKASI: composer di server]
+
+# 2. Pelihara: API dan webhook menjawab 503 selama ini (Midtrans mencoba lagi; payments:sync-pending menyusul)
+art down --retry=60
+
+# 3. Database
+art migrate:status --pending         # harus persis migrasi di bagian 3 (atau lebih bila server tertinggal)
+art migrate --force                  # lima migrasi bagian 3, tiap baris "DONE"
+
+# 4. Seeder (kolom Staging di bagian 4)
+for s in GamificationSeeder PaymentPackageSeeder AccessRuleSeeder RegionSeeder LegalContentSeeder DeviceBrandSeeder FeedConfigSeeder; do
+  art db:seed --class="$s" --force
+done
+
+# 5. Penyimpanan publik dan izin
+art storage:link                     # hanya bila public/storage belum ada
+sudo chown -R www:www storage bootstrap/cache && sudo chmod -R ug+rwX storage bootstrap/cache
+
+# 6. Cache dan worker
+art optimize:clear
+art optimize                         # menyimpan cache konfigurasi, rute, tampilan, event
+art queue:restart
+
+# 7. Buka
+art up                               # "Application is now live."
+```
+
+Setelah `art up`: langkah data bagian 5 (dry run, tinjau, baru `--apply`), lalu langkah admin A4. Aset (`public/build`) sudah ada di git; server **tidak** perlu Node atau `npm run build`.
+
+Cron staging (sekali; periksa dengan `sudo crontab -u www -l`):
+
+```cron
+* * * * * cd /www/wwwroot/vbat-staging && php artisan schedule:run >> /dev/null 2>&1
+30 2 * * * cd /www/wwwroot/vbat-staging && BACKUP_DIR=/www/backup/vbat-staging scripts/backup.sh >> /www/backup/vbat-staging/backup.log 2>&1
+```
+
+Satu entri `schedule:run` menjalankan semuanya: `queue:work` (keluar setelah 55 detik, dijalankan lagi tiap menit, sekaligus memuat kode baru), `payments:sync-pending` (5 menit), `notifications:send-scheduled` (menit), `notifications:access-expiry` (jam 09.00-23.00 WIB), `notifications:streak-reminder` (jam 19.00-23.00 WIB), `lms:expire-quiz-attempts`, `lms:scan-uploads` (menit), `lms:send-assignment-reminders` (jam), `lms:cleanup-offline-licenses` (15 menit), dan detak `lms:scheduler-heartbeat`. Periksa dengan `art schedule:list` (10 baris). Gunakan path PHP penuh di cron bila `php` tidak ada di PATH cron. **[BELUM DIVERIFIKASI: cron server]**
+
+## A4. Langkah admin (setelah deploy)
+
+Masuk di `/login` sebagai super admin.
+
+1. **2FA:** `/settings/security` aktifkan autentikasi dua langkah dan simpan kode pemulihan di luar server.
+2. **Alumni** (`/admin/sales`, tab "Aturan Akses & Promo"):
+   1. Pada aturan alumni, tekan "Tandai alumni", tempel daftar email atau unggah CSV/TXT (daftar dari pemilik, K1), tekan "Pratinjau", lalu "Terapkan ke aturan ini".
+   2. Periksa akun bertanda **"Belum dikonfirmasi"** (nama dan tanggal daftar tampil). Siapa pun dapat mendaftar dengan email orang lain, jadi konfirmasi hanya akun yang dikenali: tombol konfirmasi di baris akun, atau "Konfirmasi semua yang belum (N)" setelah seluruh daftar ditinjau (ditolak bila jumlah akun berubah sejak halaman dibuka). Alamat yang bukan alumni: "Keluarkan".
+   3. Alumni "Belum punya akun": minta mendaftar dengan email itu di aplikasi, lalu konfirmasi. **Cek daftar ini berkala**: setiap akun alumni baru tetap terkunci sampai dikonfirmasi.
+   4. "Setelah habis, tawarkan paket perpanjangan": **nyala** untuk aturan alumni, **mati** untuk aturan lain, termasuk 'Gratis 1 Bulan Pengguna Baru' yang sudah ada di database.
+   5. Aktifkan aturan alumni ("Aktifkan"), lalu di tab "Paket & Harga" aktifkan "Perpanjangan Tahunan". Setelah 1 Januari aturan boleh dimatikan, tetapi **jangan dihapus**: menghapusnya menghilangkan tawaran perpanjangan.
+3. **Pengaturan aplikasi** (`/admin/rules`): "WhatsApp VIP (hanya pemilik akses kelas)" **berbeda** dari nomor bantuan (nilai bawaan `62811268717` sama untuk ketiganya bila `.env` kosong); "Pembayaran di aplikasi" mati bila belum ada kunci Midtrans (K2); "Masuk dengan Google" nyala hanya bila `GOOGLE_CLIENT_IDS` terisi; "Versi aplikasi minimum" jangan dinaikkan (bagian 1, #10).
+4. **Konten** (T22: bersihkan data uji, isi konten): `/admin/info`, `/admin/legal` (tulis teks `consent`), `/admin/faqs` (teks awal sudah memakai syarat tonton 95%; klaim garansi menunggu persetujuan pemilik), `/admin/devices`, `/admin/feed`, `/admin/events`, `/admin/official-store`, `/admin/alumni-shops`. Hapus akun dan produk uji.
+5. **Siaran:** buka lagi `/admin/notifications` dan pastikan tidak ada siaran terjadwal yang tidak diinginkan.
+6. **Sertifikat:** nama direktur dan gambar tanda tangan belum ada di PDF server; keputusan pemilik.
+
+## A5. Cek sesudah, dengan hasil yang diharapkan
+
+Ganti `$URL` dengan `http://157.173.97.6:8088` (staging). Bagian B memakai `https://<domain>`.
+
+| Cek | Perintah | Hasil |
+|---|---|---|
+| Hidup | `curl -s -o /dev/null -w '%{http_code}\n' "$URL/up"` | `200` |
+| Kesehatan | `curl -s "$URL/api/v1/health"` | JSON `"success":true`, `"status":"ok"`; `checks.database`, `storage`, `cache` semuanya `"status":"ok"` |
+| Konfigurasi aplikasi | `curl -s "$URL/api/v1/app-config"` | `data.auth_providers` = `[]` atau `["google"]`; `data.features` ada; `data.public_web_url` = URL publik |
+| Rute partner | `curl -s -o /dev/null -w '%{http_code}\n' "$URL/api/v1/sponsors/partners"` | `200` (bukan 500) |
+| Tanpa stack trace | `curl -s "$URL/rute-yang-tidak-ada"` | Halaman 404 biasa, tanpa jejak kode |
+| Migrasi | `art migrate:status --pending` | Tidak ada baris tertunda |
+| Penjadwal dan worker | `art lms:ops-status` | JSON dengan `"scheduler_running": true`, `"queue_worker_running": true`, `"problems": []`. `push_authenticated` hanya `true` bila FCM sudah diisi; sebelum itu `problems` memuat pesan FCM |
+| Jadwal | `art schedule:list` | 10 tugas |
+| Cadangan terjadwal | Esok pagi: `ls -l "$BACKUP_DIR"` | Berkas hari itu ada; `backup.log` berakhir `OK:` |
+| Tautan aplikasi | `curl -s -o /dev/null -w '%{http_code}\n' "$URL/.well-known/assetlinks.json"` | `404` selama `VBAT_ANDROID_SHA256` kosong; `200` berisi JSON sesudah diisi |
+| Webhook | Kirim notifikasi uji dari dashboard Midtrans, lalu `art tinker --execute='echo App\Models\WebhookLog::latest("id")->first(["id","signature_valid","created_at"]);'` | `signature_valid` true. **[BELUM DIVERIFIKASI: Midtrans nyata]** |
+| Log | `tail -n 50 storage/logs/laravel.log` | Tanpa galat baru |
+
+## A6. Rollback staging
+
+Kode dan database dikembalikan bersama. Jangan `migrate:rollback`.
+
+1. `art down --retry=60`
+2. **Jangan jalankan `backup.sh` lagi**: berkas hari ini akan tertimpa kondisi rusak. Pakai berkas `pra-deploy-*`.
+3. Kode: `sudo -u www git checkout <COMMIT_SEBELUMNYA>` (dicatat di A1), lalu `sudo -u www composer install --no-dev --optimize-autoloader --no-interaction`.
+4. Database, bila migrasi sudah jalan atau data rusak. Siapkan database kosong dengan nama sama, lalu pulihkan (kata sandi diminta interaktif, tidak di argumen):
+   ```bash
+   mysql -u <user_db> -p -e "DROP DATABASE <nama_db>; CREATE DATABASE <nama_db> CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+   mysql -u <user_db> -p <nama_db> < <(gunzip -c "$BACKUP_DIR/pra-deploy-db-<TANGGAL>.sql.gz")
+   ```
+   Semua perubahan data sesudah cadangan hilang. Yang sudah **tidak bisa dibatalkan** oleh migrasi (bagian 3) kembali sebagai bagian dari pemulihan ini.
+5. Berkas unggahan hanya dipulihkan bila hilang: `sudo -u www tar -xzf "$BACKUP_DIR/pra-deploy-storage-<TANGGAL>.tar.gz" -C "$APP/storage"` (arsip berisi folder `app/`).
+6. `art optimize:clear && art optimize && art queue:restart && art up`, lalu ulangi cek A5.
+
+Kode lama di atas skema baru biasanya jalan (kolom hanya dilonggarkan atau ditambah), tetapi itu belum diuji; bila ragu, pulihkan database. **[BELUM DIVERIFIKASI]**
 
 ---
 
-## Staging Deployment (staging-vbat.quantumtele.io)
+# Bagian B. Instalasi pertama di produksi
 
-### 1. SSH into Staging Server
+Domain K5 belum ada. Jangan mulai sebelum domain, DNS, dan sertifikat siap, karena QR sertifikat dan KTA memuat domain itu.
+
+## B1. Sebelum mulai
+
+| Cek | Perintah | Harus |
+|---|---|---|
+| Domain menunjuk ke server | `dig +short <domain>` | IP server |
+| TLS terpasang dan diperpanjang otomatis | `curl -sI https://<domain>/up` dan `echo \| openssl s_client -connect <domain>:443 -servername <domain> 2>/dev/null \| openssl x509 -noout -enddate` | Tidak ada galat sertifikat; tanggal berakhir di masa depan. aaPanel: Site, SSL, Let's Encrypt; atau certbot (`certbot renew --dry-run`). **[BELUM DIVERIFIKASI]** |
+| PHP 8.3+ dan ekstensi | Sama dengan A1 | Lengkap |
+| MySQL 8 | `mysql --version` | Ada; buat database dan user khusus: `CREATE DATABASE vbat CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;` dan user dengan hak penuh hanya pada database itu |
+| Alat | `command -v mysqldump flock pdfinfo clamscan rsync` | Semua ada (rsync hanya bila salinan jarak jauh) |
+| Folder cadangan di luar folder web | `sudo mkdir -p /www/backup/vbat && sudo chown www:www /www/backup/vbat && sudo chmod 700 /www/backup/vbat` | Ada |
+| Akun layanan FCM | Berkas JSON di luar folder publik, mis. `/www/server/secrets/fcm.json`, dapat dibaca user `www` | Ada (T42) |
+| Keputusan | Bagian 2 | K1, K2, K5 terjawab |
+| Aplikasi | Bagian 1 | Commit aplikasi cocok |
+
+## B2. Berkas `.env` produksi
+
+Daftar nama kunci; nilai diisi di server saja (`chmod 600 .env`, pemilik `www`). Disalin dari `.env.example`, yang bawaannya SQLite dan lokal, jadi **semua** kunci di bawah wajib ditinjau.
+
+| Kelompok | Kunci |
+|---|---|
+| Aplikasi | `APP_NAME`, `APP_ENV=production`, `APP_KEY` (dibuat `key:generate`), `APP_DEBUG=false`, `APP_URL` (HTTPS, domain akhir; dipakai untuk URL gambar dan halaman selesai bayar `/payment/finish`), `APP_TIMEZONE=Asia/Jakarta`, `LOG_LEVEL` |
+| Database | `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` |
+| Sesi, cache, antrean | `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=true`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database` (wajib: siaran dan push lewat antrean), `FILESYSTEM_DISK=local` |
+| Web | `CORS_ALLOWED_ORIGINS` (daftar origin dipisah koma; `*` hanya untuk pengembangan), `SANCTUM_STATEFUL_DOMAINS` (opsional; aplikasi memakai token) |
+| Email | `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` (bawaan `log` berarti kode OTP dan reset sandi tidak terkirim) |
+| Midtrans | `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=true` (kunci produksi, bukan sandbox) |
+| URL dan toko | `VBAT_PUBLIC_URL` (domain di QR; kosong = `APP_URL`), `VBAT_PLAY_STORE_URL`, `VBAT_APP_STORE_URL` |
+| Pengaturan aplikasi | `VBAT_SUPPORT_WHATSAPP`, `VBAT_VIP_WHATSAPP` (berbeda dari nomor bantuan), `VBAT_COMMUNITY_WHATSAPP`, `VBAT_MIN_APP_VERSION`, `VBAT_FEATURE_PAYMENTS`, dan `VBAT_FEATURE_*` lain. Nilai di `/admin/rules` mengalahkan `.env` |
+| Google | `GOOGLE_CLIENT_IDS` (client ID Web, dipisah koma bila lebih dari satu; kosong = Google mati) |
+| Tautan aplikasi | `VBAT_ANDROID_PACKAGE` (bawaan `id.nawa.vbat.vbat_ponsel`, perlu persetujuan pemilik), `VBAT_ANDROID_SHA256` (sidik jari SHA-256 kunci rilis dan kunci Play App Signing, dipisah koma, format `AA:BB:...`; kosong = berkas 404) |
+| Push | `LMS_FCM_PROJECT_ID`, `LMS_FCM_CREDENTIALS` (path berkas JSON, bukan isinya) |
+| Pemindai | `LMS_CLAMSCAN_BINARY`, `LMS_PDFINFO_BINARY`, `LMS_ALLOW_UNSCANNED_UPLOADS=false`, `LMS_AUTO_SCAN_ON_UPLOAD` |
+| Lain | `YOUTUBE_API_KEY` (pemeriksaan publikasi video di server) |
+
+Unggahan: PHP-FPM `upload_max_filesize` dan `post_max_size` serta nginx `client_max_body_size` minimal 25 MB (tugas boleh sampai 20 MB per berkas, PDF 10 MB).
+
+## B3. Perintah, berurutan
+
 ```bash
-ssh bmkg@152.118.31.54
-cd ~/VBAT/vbat-website-staging
+export APP=/www/wwwroot/vbat
+export BACKUP_DIR=/www/backup/vbat
+sudo mkdir -p "$APP" && sudo chown www:www "$APP"
+art() { sudo -u www php artisan "$@"; }
+
+# 1. Kode dari tag rilis
+sudo -u www git clone <URL_REPOSITORI> "$APP"           # [BELUM DIVERIFIKASI: URL dan akses]
+cd "$APP"
+sudo -u www git checkout <TAG_RILIS>
+sudo -u www composer install --no-dev --optimize-autoloader --no-interaction
+
+# 2. .env (bagian B2), lalu kunci aplikasi
+sudo -u www cp .env.example .env && sudo chmod 600 .env
+sudo -u www nano .env
+art key:generate --force
+
+# 3. Latihan migrasi (bagian 6) sudah dilakukan? Bila ya, lanjut:
+art migrate --force                  # database kosong: semua migrasi, tiap baris "DONE"
+
+# 4. Seeder, satu per kelas (kolom "Produksi baru" bagian 4)
+for s in SponsorTierSeeder FeedConfigSeeder GamificationSeeder PaymentPackageSeeder AccessRuleSeeder RegionSeeder LegalContentSeeder DeviceBrandSeeder; do
+  art db:seed --class="$s" --force
+done
+
+# 5. Penyimpanan dan izin
+art storage:link
+sudo chown -R www:www storage bootstrap/cache && sudo chmod -R ug+rwX storage bootstrap/cache
+
+# 6. Cache
+art optimize
 ```
 
-### 2. Pull Latest Code
-```bash
-git fetch origin
-git checkout dev/solkhan-room
-git pull origin dev/solkhan-room
+Lalu: nginx (bagian 7), cron (di bawah), super admin pertama (B4).
+
+Cron produksi (`sudo crontab -u www -e`):
+
+```cron
+* * * * * cd /www/wwwroot/vbat && php artisan schedule:run >> /dev/null 2>&1
+30 2 * * * cd /www/wwwroot/vbat && BACKUP_DIR=/www/backup/vbat COPY_TO=<tujuan_salinan> scripts/backup.sh >> /www/backup/vbat/backup.log 2>&1
 ```
 
-### 3. Install Dependencies
+`COPY_TO` berisi folder terpasang atau `user@host:/folder` (rsync); salinan keluar server wajib. Pantau uptime pada `https://<domain>/up`.
+
+## B4. Super admin pertama
+
+Tidak ada seeder untuk ini. Buat manual dengan kata sandi unik (produksi mensyaratkan minimal 12 karakter, huruf besar dan kecil, angka, simbol), tanpa menaruhnya di argumen perintah:
+
 ```bash
-composer install --no-dev --optimize-autoloader
+read -rp 'Email super admin: ' ADMIN_EMAIL
+read -rsp 'Kata sandi: ' ADMIN_PW; echo
+export ADMIN_EMAIL ADMIN_PW
+sudo --preserve-env=ADMIN_EMAIL,ADMIN_PW -u www php artisan tinker --execute='$u = new App\Models\User(["name" => "Super Admin VBAT", "email" => getenv("ADMIN_EMAIL"), "password" => getenv("ADMIN_PW"), "role" => "super_admin"]); $u->forceFill(["email_verified_at" => now()])->save(); echo $u->id, PHP_EOL;'
+unset ADMIN_PW ADMIN_EMAIL
 ```
 
-### 4. Environment Setup
+Hasil: tercetak id pengguna. `password` di-hash otomatis oleh cast model. Masuk di `https://<domain>/login`, lalu `/settings/security` aktifkan 2FA. **[BELUM DIVERIFIKASI: `sudo --preserve-env` dan tinker di server]**
+
+## B5. Layanan luar
+
+1. **Midtrans** (dashboard produksi): Payment Notification URL `https://<domain>/api/v1/webhooks/midtrans`; Finish Redirect URL `https://<domain>/payment/finish`. Kirim notifikasi uji lalu periksa `webhook_logs` (A5). **[BELUM DIVERIFIKASI]**
+2. **Email:** kirim email uji: `art tinker --execute='\Illuminate\Support\Facades\Mail::raw("tes", fn ($m) => $m->to("<alamat_anda>")->subject("Tes VBAT"));'`, lalu coba "lupa sandi" dengan email nyata.
+3. **Google:** client ID Web dan Android dibuat pemilik di Google Cloud (package `id.nawa.vbat.vbat_ponsel`, SHA-1 kunci rilis dan kunci Play); isi `GOOGLE_CLIENT_IDS`, lalu `art config:cache`.
+4. **Firebase/FCM:** isi `LMS_FCM_*`, `art config:cache`, lalu `art lms:ops-status` harus memberi `"push_authenticated": true` dan `"problems": []`. Kirim siaran uji ke satu akun.
+5. **Tautan aplikasi:** isi `VBAT_ANDROID_PACKAGE` dan `VBAT_ANDROID_SHA256`, `art config:cache`, lalu `curl -s https://<domain>/.well-known/assetlinks.json` harus JSON berisi package dan sidik jari. Di HP: `adb shell pm get-app-links id.nawa.vbat.vbat_ponsel` menampilkan `verified`; HP tanpa aplikasi membuka halaman web.
+
+## B6. Langkah admin
+
+Sama dengan A4, mulai dari 2FA. Karena database baru: tidak ada akun alumni, jadi impor daftar alumni (K1) dan konfirmasi akun sesudah mereka mendaftar. Aturan alumni berakhir 1 Januari 2027 23.59 WIB; ubah `ends_at` di `/admin/sales` bila pemilik memundurkannya (tidak perlu rilis aplikasi).
+
+## B7. Backup dan uji pulih
+
 ```bash
-cp .env.staging .env
-php artisan key:generate  # Only first time
+cd "$APP"
+sudo -u www env BACKUP_DIR="$BACKUP_DIR" scripts/backup.sh
+sudo -u www env BACKUP_DIR="$BACKUP_DIR" scripts/restore-check.sh vbat_restore_check
 ```
 
-### 5. Run Migrations
-```bash
-php artisan down --message="Updating database" --retry=60
+Hasil yang diharapkan: `OK: <n> tabel, <n> migrasi, <n> pengguna, <n> berkas storage (<n> PDF).` Lalu buka satu sertifikat PDF dari salinan itu (arahkan salinan aplikasi ke `vbat_restore_check` dan unduh sertifikat) agar terbukti berkas unggahan ikut pulih, bukan hanya database. Hapus database uji: `DROP DATABASE vbat_restore_check;`. Skrip menolak nama database live dan database yang sudah berisi tabel.
 
-php artisan migrate --force
+## B8. Cek sesudah
 
-php artisan up
-```
+Semua cek A5 dengan `URL=https://<domain>`, ditambah:
 
-### 6. Clear Caches
-```bash
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan optimize
-```
+| Cek | Hasil |
+|---|---|
+| `curl -s "$URL/api/v1/health"` | `"environment":"production"` |
+| `art config:show app.debug` dan `art config:show app.env` | `false` dan `production` |
+| "Lupa sandi" dengan email nyata | Kode masuk ke kotak email nyata, bukan ke `storage/logs` |
+| QR sertifikat dan KTA | `curl -s -o /dev/null -w '%{http_code}\n' "$URL/verify/<kode>"` memberi `200`, dan `"$URL/membership/verify/<nomor>"` memberi `200` |
+| UAT 15 skenario (T45) | Lulus di dua HP Android |
 
-### 7. Restart Queue Workers
-```bash
-php artisan queue:restart
-```
+## B9. Rollback produksi
 
-The scheduler starts a queue worker every minute, so one cron entry for the web user runs both. Install it once per server:
-```bash
-* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1
-```
-
-Check scheduler, queue worker and FCM as the web user, because root can read files the worker cannot. `problems` must be empty:
-```bash
-sudo -u www php artisan lms:ops-status
-```
-
-### 8. Verify Deployment
-```bash
-curl https://staging-vbat.quantumtele.io/api/health
-
-# Expected: {"status":"healthy","database":true,"cache":true}
-```
-
-### 9. Smoke Tests
-```bash
-# Login test
-curl -X POST https://staging-vbat.quantumtele.io/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@vbat.local","password":"password"}'
-
-# Profile test
-curl https://staging-vbat.quantumtele.io/api/user \
-  -H "Authorization: Bearer {token}"
-```
+Sebelum peluncuran (belum ada pengguna): hapus database dan ulangi B3. Sesudah peluncuran: sama dengan A6 (kode tag sebelumnya + pulihkan cadangan `pra-deploy-*`), dan **jangan** `migrate:rollback` (ditolak di produksi). Untuk aplikasi: hentikan rilis bertahap di Play Console; naikkan `min_app_version` hanya setelah versi perbaikan ada di toko.
 
 ---
 
-## Production Deployment (vbat.quantumtele.io)
+# 7. Contoh nginx **[BELUM DIVERIFIKASI: belum diuji di server]**
 
-### 1. Backup Database
-```bash
-ssh bmkg@152.118.31.54
-
-# Create timestamped backup
-DATE=$(date +%Y%m%d_%H%M%S)
-mysqldump -u vbat_user -p vbat_production > ~/backups/vbat_$DATE.sql
-
-# Compress
-gzip ~/backups/vbat_$DATE.sql
-
-# Verify
-ls -lh ~/backups/vbat_$DATE.sql.gz
-```
-
-### 2. Enable Maintenance Mode
-```bash
-cd ~/VBAT/vbat-website-production
-php artisan down --message="System maintenance in progress" --retry=60
-```
-
-### 3. Pull Production Code
-```bash
-git fetch origin
-git checkout main  # Production branch
-git pull origin main
-```
-
-### 4. Install Dependencies
-```bash
-composer install --no-dev --optimize-autoloader --no-interaction
-```
-
-### 5. Run Migrations
-```bash
-php artisan migrate --force
-
-# Check status
-php artisan migrate:status
-```
-
-### 6. Seed Critical Data (if needed)
-```bash
-php artisan db:seed --class=GamificationSeeder --force
-```
-
-### 7. Clear & Rebuild Caches
-```bash
-php artisan config:clear
-php artisan route:clear
-php artisan view:clear
-php artisan cache:clear
-
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan optimize
-```
-
-### 8. Restart Services
-```bash
-# Queue workers
-php artisan queue:restart
-
-# Supervisor (if needed)
-sudo supervisorctl restart vbat-worker:*
-
-# PHP-FPM (if needed)
-sudo systemctl reload php8.2-fpm
-
-# Nginx (if needed)
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-### 9. Disable Maintenance Mode
-```bash
-php artisan up
-```
-
-### 10. Verify Production
-```bash
-# Health check
-curl https://vbat.quantumtele.io/api/health
-
-# API version
-curl https://vbat.quantumtele.io/api/version
-
-# Login smoke test
-curl -X POST https://vbat.quantumtele.io/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@vbat.local","password":"password"}'
-```
-
-### 11. Monitor Logs
-```bash
-# Laravel logs
-tail -f storage/logs/laravel-$(date +%Y-%m-%d).log
-
-# Nginx access
-sudo tail -f /var/log/nginx/vbat_access.log
-
-# Nginx error
-sudo tail -f /var/log/nginx/vbat_error.log
-```
-
----
-
-## Rollback Procedure
-
-### Option A: Git Rollback (Code Only)
-```bash
-cd ~/VBAT/vbat-website-production
-
-# Find last stable commit
-git log --oneline -10
-
-# Rollback
-git checkout <commit-hash>
-
-# Clear caches
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-
-# Restart
-php artisan queue:restart
-```
-
-### Option B: Database Rollback
-```bash
-# Rollback last migration batch
-php artisan down
-php artisan migrate:rollback --step=1
-php artisan up
-
-# Rollback specific migration
-php artisan migrate:rollback --path=database/migrations/2026_09_25_xxx.php
-```
-
-### Option C: Full Restore from Backup
-```bash
-# Stop services
-php artisan down
-php artisan queue:restart
-
-# Restore database
-gunzip ~/backups/vbat_20260925_140000.sql.gz
-mysql -u vbat_user -p vbat_production < ~/backups/vbat_20260925_140000.sql
-
-# Restart
-php artisan up
-```
-
----
-
-## Monitoring & Health Checks
-
-### Automated Health Checks (Cron)
-```bash
-# Add to crontab
-*/5 * * * * curl -f https://vbat.quantumtele.io/api/health || echo "Health check failed" | mail -s "VBAT Health Alert" ops@quantumtele.io
-```
-
-### Key Metrics to Monitor
-- **Response time**: `/api/health` should respond < 200ms
-- **Database connections**: Monitor active connections
-- **Queue depth**: `php artisan queue:work --once` should process < 10s
-- **Storage**: Check disk usage `df -h`
-- **Logs**: Watch for errors in `storage/logs/`
-
-### Laravel Horizon (Optional)
-```bash
-# Install
-composer require laravel/horizon
-
-# Publish
-php artisan horizon:install
-
-# Run
-php artisan horizon
-```
-
----
-
-## Common Issues & Fixes
-
-### Issue: 500 Internal Server Error
-**Fix:**
-```bash
-# Check logs
-tail -f storage/logs/laravel-$(date +%Y-%m-%d).log
-
-# Check permissions
-sudo chown -R www-data:www-data storage bootstrap/cache
-sudo chmod -R 775 storage bootstrap/cache
-
-# Clear caches
-php artisan cache:clear
-php artisan config:clear
-```
-
-### Issue: Queue Not Processing
-**Fix:**
-```bash
-# Check supervisor status
-sudo supervisorctl status vbat-worker:*
-
-# Restart workers
-php artisan queue:restart
-sudo supervisorctl restart vbat-worker:*
-
-# Check failed jobs
-php artisan queue:failed
-php artisan queue:retry all
-```
-
-### Issue: Migration Fails
-**Fix:**
-```bash
-# Check migration status
-php artisan migrate:status
-
-# Rollback and retry
-php artisan migrate:rollback --step=1
-php artisan migrate --force
-```
-
-### Issue: CORS Errors (Mobile App)
-**Fix:**
-```bash
-# config/cors.php
-'allowed_origins' => ['https://vbat-mobile.app', 'capacitor://localhost'],
-
-# Clear config
-php artisan config:cache
-```
-
----
-
-## Security Checklist
-
-- [ ] `.env` file permissions: `chmod 600 .env`
-- [ ] `.env` NOT in git: check `.gitignore`
-- [ ] APP_DEBUG=false in production
-- [ ] HTTPS enforced (check Nginx config)
-- [ ] Database password rotated quarterly
-- [ ] Sanctum tokens expire after 24h
-- [ ] Rate limiting enabled (60 req/min)
-- [ ] CSRF protection enabled for web routes
-- [ ] Signed URLs for media with expiry
-- [ ] Midtrans webhook signature validation active
-- [ ] `/storage` headers configured (see below)
-
-### Header /storage
-
-The `public` disk holds files uploaded by sponsors. Stop Nginx from serving active content (HTML/SVG/XML/JS) from it on the app domain (BUG-008, BUG-018). Add this to the site's `server` block:
+Root harus `public/`. Tiga hal wajib:
 
 ```nginx
+# Berkas unggahan publik: jangan sajikan konten aktif dari domain aplikasi (BUG-008, BUG-018)
 location /storage/ {
     add_header X-Content-Type-Options nosniff;
     add_header Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox";
     location ~* \.(html?|svg|xml|js)$ { return 404; }
 }
+
+# Android App Links: harus sampai ke Laravel, tanpa pengalihan dan tanpa blokir "berkas titik"
+location = /.well-known/assetlinks.json {
+    try_files $uri /index.php?$query_string;
+}
+
+client_max_body_size 25m;
 ```
 
-Then `sudo nginx -t && sudo systemctl reload nginx`.
+Pastikan aturan bawaan aaPanel yang menolak berkas titik atau `.well-known` tidak mendahului blok di atas. Sesudah mengubah: `sudo nginx -t && sudo systemctl reload nginx`.
 
-Clean up campaign media uploaded before the fix. Only JPEG/PNG/WEBP/MP4/WEBM files are kept, so legacy GIF or MOV files are listed too. Run the dry-run first and review the list. `--delete` removes the files permanently and sets the linked campaigns to `rejected`:
+# 8. Masalah umum
 
-```bash
-php artisan campaigns:purge-unsafe-media            # dry-run: list path, MIME, campaign ID
-php artisan campaigns:purge-unsafe-media --delete   # back up storage/app/public/campaigns first
-```
+| Gejala | Tindakan |
+|---|---|
+| 500 | `tail -n 100 storage/logs/laravel.log`; periksa izin `storage` dan `bootstrap/cache` (A3 langkah 5); `art optimize:clear` |
+| Antrean tidak jalan | Pastikan cron `schedule:run` ada; `art lms:ops-status`; `art queue:failed`; ulang yang gagal dengan `art queue:retry all` |
+| Uang masuk, akses tidak terbuka | Di `/admin/transactions` tekan **Sinkronkan**; lihat `webhook_logs`; bila gagal, beri akses manual di `/admin/classes/{id}` |
+| Push tidak sampai | `art lms:ops-status`, perbaiki isi `problems`; notifikasi tetap ada di kotak masuk aplikasi |
+| Migrasi gagal di MySQL | Hentikan deploy, jangan diulang buta; pulihkan cadangan `pra-deploy-*` |
+| Belum siap menutup akses alumni 1 Januari | Mundurkan `ends_at` aturan di `/admin/sales` |
 
----
+# 9. Yang belum diverifikasi
 
-## Environment Variables (Production)
+Dari repositori ini hanya kode, rute, dan perintah yang bisa diperiksa. Yang **tidak** diperiksa:
 
-Critical `.env` values (redacted):
-
-```env
-APP_ENV=production
-APP_DEBUG=false
-APP_KEY=base64:...
-APP_URL=https://vbat.quantumtele.io
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=vbat_production
-DB_USERNAME=vbat_user
-DB_PASSWORD=***
-
-SANCTUM_STATEFUL_DOMAINS=vbat.quantumtele.io
-SESSION_DOMAIN=.quantumtele.io
-
-MIDTRANS_SERVER_KEY=***
-MIDTRANS_CLIENT_KEY=***
-MIDTRANS_IS_PRODUCTION=true
-
-QUEUE_CONNECTION=redis
-CACHE_DRIVER=redis
-SESSION_DRIVER=redis
-
-REDIS_HOST=127.0.0.1
-REDIS_PASSWORD=***
-REDIS_PORT=6379
-
-WHATSAPP_API_URL=***
-WHATSAPP_PHONE_NUMBER=+628***
-```
-
----
-
-## Post-Deployment
-
-1. **Notify Mobile Team (Daffa):** "Backend v2.1 deployed to production. Health check: OK."
-2. **Update Documentation:** API changelog, breaking changes
-3. **Monitor for 1 hour:** Watch logs, error rates, response times
-4. **Backup new state:** Create post-deployment backup
-
----
-
-## Emergency Contacts
-
-- **Backend Lead (Solkhan)**: +62 8xx-xxxx-xxxx
-- **Mobile Lead (Daffa)**: +62 8xx-xxxx-xxxx
-- **DevOps**: ops@quantumtele.io
-- **On-Call**: +62 8xx-xxxx-xxxx (24/7)
-
----
-
-## Deployment Log Template
-
-```markdown
-# Deployment: 2026-09-25 14:00 WIB
-
-**Deployer:** Solkhan
-**Branch:** main
-**Commit:** abc123def
-**Environment:** Production
-
-## Changes
-- [ADMIN-WEB-10] Membership manager
-- [ADMIN-WEB-11] Gamification manager
-- [ADMIN-WEB-12] Info & legal content manager
-- [ADMIN-WEB-13] Profile field manager
-
-## Migrations
-- 2026_09_25_120305_create_info_contents_table
-- 2026_09_25_120306_create_legal_contents_table
-
-## Rollback Plan
-- Git commit: xyz789abc (last stable)
-- Database backup: ~/backups/vbat_20260925_133000.sql.gz
-
-## Result
-✅ Deployment successful
-✅ Health check passed
-✅ Smoke tests passed
-✅ Mobile team notified
-
-## Issues
-None
-
-## Next Steps
-- Monitor logs for 1 hour
-- Schedule Phase J (Contract Freeze)
-```
+- Semua isi server nyata: path PHP, `composer`, versi PHP/MySQL, ekstensi, `pdfinfo`/`clamscan`, user `www`, `sudo --preserve-env`, `flock`, cron, dan nama folder produksi `/www/wwwroot/vbat` (usulan).
+- Nginx dan aaPanel (bagian 7, SSL, aturan berkas titik).
+- Kelima migrasi di MySQL (hanya SQLite dalam tes); kunci baris dan `->change()`.
+- Latihan migrasi dengan `DB_DATABASE` ditimpa (bagian 6).
+- `backup.sh` dan `restore-check.sh` dengan `mysqldump`/`mysql` sungguhan: hanya diperiksa `bash -n` dan dengan tiruan `mysqldump`/`mysql` di mesin pengembang; `shellcheck` tidak ada. Alur nyata dicoba pertama kali di B7 atau A2.
+- Midtrans nyata (webhook, `/cancel` untuk VA belum dibayar), FCM nyata, Google OAuth nyata.
+- Rilis bersama (bagian 1) hanya dicocokkan dengan commit aplikasi saat ditulis; periksa lagi sebelum deploy.
+- Tidak ada perintah untuk membersihkan akun yang dihapus sebelum `83b881d` (bagian 5).

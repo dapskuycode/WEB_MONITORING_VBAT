@@ -228,13 +228,13 @@ This audit verifies that all instructions from `DEVELOPMENT_PLANNING.md` have be
 | `FILESYSTEM_DISK` configured | ✅ IMPLEMENTED | `.env.example` documents `FILESYSTEM_DISK` |
 | Object storage bucket/endpoint/region | ✅ IMPLEMENTED | `.env.example` documents AWS/S3 variables |
 | CORS configured | ✅ IMPLEMENTED | Laravel 13 built-in `HandleCors` middleware |
-| `php artisan storage:link` | ✅ DOCUMENTED | Documented in `DEPLOYMENT_GUIDE.md` |
-| Permission folder storage | ✅ DOCUMENTED | Documented in `DEPLOYMENT_GUIDE.md` |
+| `php artisan storage:link` | ✅ DOCUMENTED | Documented in `deployment-runbook.md` |
+| Permission folder storage | ✅ DOCUMENTED | Documented in `deployment-runbook.md` |
 | URL media public/proxy works | ✅ IMPLEMENTED | `api/v1/storage/{path}` route serves files |
 | Health check endpoint | ✅ IMPLEMENTED | `GET /api/v1/health` → `HealthController` |
 | Storage write test | ✅ TESTED | Image upload tests pass |
 | Storage read-back test | ✅ TESTED | URL generation tested |
-| Object storage path structure | ✅ DOCUMENTED | Documented in `DEPLOYMENT_GUIDE.md` |
+| Object storage path structure | ✅ DOCUMENTED | Documented in `STORAGE_STRUCTURE.md` |
 | No credential in source code | ✅ VERIFIED | No secrets in git |
 | `.env.example` updated | ✅ IMPLEMENTED | All new variables documented |
 | Evidence screenshots | N/A | Evidence collection is manual process |
@@ -267,7 +267,7 @@ This audit verifies that all instructions from `DEVELOPMENT_PLANNING.md` have be
 
 | Checklist Item | Status | Evidence |
 |----------------|--------|----------|
-| Deployment guide | ✅ IMPLEMENTED | `DEPLOYMENT_GUIDE.md` (155 lines) |
+| Deployment guide | ✅ IMPLEMENTED | `deployment-runbook.md` |
 | Staging environment setup | ✅ DOCUMENTED | Step-by-step in deployment guide |
 | Production environment setup | ✅ DOCUMENTED | Step-by-step in deployment guide |
 | Rollback procedure | ✅ DOCUMENTED | Documented in deployment guide |
