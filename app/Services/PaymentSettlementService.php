@@ -99,7 +99,8 @@ class PaymentSettlementService
             $classes = $grants->where('status', '!=', Entitlement::STATUS_REVOKED);
             $class = $classes->firstWhere('expires_at', null) ?? $classes->sortByDesc('expires_at')->first();
             $needsPremium = $class !== null && ! $grants->contains('package_type', Entitlement::PACKAGE_PREMIUM);
-            $needsCard = $user->membership === null;
+            $card = $user->membership;
+            $needsCard = $card === null || ($card->status === 'active' && $card->expires_at !== null);
 
             if ($write && $needsPremium) {
                 $this->grant($transaction, Entitlement::PACKAGE_PREMIUM, $class->starts_at, $class->expires_at);

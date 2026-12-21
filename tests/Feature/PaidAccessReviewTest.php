@@ -576,4 +576,23 @@ class PaidAccessReviewTest extends TestCase
 
         $this->assertSame('cancelled', $order->fresh()->status);
     }
+
+    public function test_m7_backfill_makes_a_timed_card_permanent_but_leaves_a_suspended_one(): void
+    {
+        $package = $this->android();
+        $cards = [];
+        foreach (['active', 'suspended'] as $status) {
+            $user = User::factory()->create();
+            PaymentTransaction::create(['user_id' => $user->id, 'payment_package_id' => $package->id, 'external_reference' => "OLD-{$status}", 'amount' => 800000, 'status' => 'settlement']);
+            $cards[$status] = $user->membership()->create(['membership_number' => "VBAT-{$status}", 'status' => $status, 'purchase_type' => 'x', 'issued_at' => now(), 'expires_at' => now()->addMonth()]);
+        }
+
+        $this->artisan('payments:backfill-grants')->expectsOutputToContain('would complete: 1')->assertSuccessful();
+        $this->assertNotNull($cards['active']->fresh()->expires_at);
+        $this->artisan('payments:backfill-grants', ['--apply' => true])->expectsOutputToContain('Completed: 1')->assertSuccessful();
+        $this->assertNull($cards['active']->fresh()->expires_at);
+        $this->assertSame('VBAT-active', $cards['active']->fresh()->membership_number);
+        $this->assertSame('suspended', $cards['suspended']->fresh()->status);
+        $this->artisan('payments:backfill-grants', ['--apply' => true])->expectsOutputToContain('Completed: 0')->assertSuccessful();
+    }
 }
