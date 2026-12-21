@@ -111,7 +111,7 @@ class FeedManager extends Component
             'sponsorProducts' => SponsorProduct::where('is_active', true)->get(),
             'placementConfigs' => PlacementConfig::all(),
             'feedConfigs' => FeedConfig::all(),
-        ]);
+        ])->layout('layouts.admin', ['title' => 'Feed Beranda', 'pageTitle' => 'Feed Beranda']);
     }
 
     private function getCampaigns()

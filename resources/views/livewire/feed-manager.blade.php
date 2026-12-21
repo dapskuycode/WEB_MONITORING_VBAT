@@ -1,7 +1,7 @@
 <div class="p-6">
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">Feed & Campaign Manager</h1>
-        <p class="text-gray-600 mt-1">Manage campaigns, best deals, placements, and feed configuration</p>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-zinc-100">Feed & Campaign Manager</h1>
+        <p class="text-gray-600 dark:text-zinc-400 mt-1">Manage campaigns, best deals, placements, and feed configuration</p>
     </div>
 
     @if (session()->has('message'))
@@ -12,7 +12,7 @@
 
     {{-- Tab Navigation --}}
     <div class="border-b border-gray-200 mb-6">
-        <nav class="-mb-px flex space-x-8">
+        <nav class="-mb-px flex space-x-8 overflow-x-auto">
             <button wire:click="$set('activeTab', 'campaigns')"
                 class="@if($activeTab === 'campaigns') border-blue-500 text-blue-600 @else border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 @endif whitespace-nowrap py-4 px-1 border-b-2 font-medium">
                 Campaigns
