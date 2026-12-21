@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\QuizQuestion;
 use App\Models\Quiz;
+use App\Models\QuizQuestion;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,7 +24,7 @@ class QuizQuestionFactory extends Factory
 
         return [
             'quiz_id' => Quiz::factory(),
-            'question_text' => $this->faker->sentence() . '?',
+            'question_text' => $this->faker->sentence().'?',
             'options' => $options,
             'correct_answer' => 'a',
             'points' => 1,

@@ -4,13 +4,16 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
+use App\Models\AdminNotification;
 use App\Models\BenefitCategory;
 use App\Models\BestDeal;
 use App\Models\Campaign;
 use App\Models\FeedConfig;
+use App\Models\PushNotification;
 use App\Models\Sponsor;
 use App\Models\SponsorBenefitOverride;
 use App\Models\SponsorProduct;
+use App\Models\TierBenefit;
 use App\Services\AdminNotificationService;
 use App\Services\AnalyticsEventService;
 use Illuminate\Http\JsonResponse;
@@ -74,7 +77,7 @@ class AdminApiController extends Controller
         $adminId = $request->user()?->id;
         $success = $this->notificationService->markAsRead($id, $adminId);
 
-        if (!$success) {
+        if (! $success) {
             return response()->json([
                 'success' => false,
                 'data' => null,
@@ -96,7 +99,7 @@ class AdminApiController extends Controller
     {
         $adminId = $request->user()?->id;
 
-        $query = \App\Models\AdminNotification::query()
+        $query = AdminNotification::query()
             ->when($adminId, fn ($q) => $q->where(function ($sub) use ($adminId) {
                 $sub->whereNull('recipient_admin_id')
                     ->orWhere('recipient_admin_id', $adminId);
@@ -124,7 +127,7 @@ class AdminApiController extends Controller
     {
         $adminId = $request->user()?->id;
 
-        $count = \App\Models\AdminNotification::query()
+        $count = AdminNotification::query()
             ->when($adminId, fn ($q) => $q->where(function ($sub) use ($adminId) {
                 $sub->whereNull('recipient_admin_id')
                     ->orWhere('recipient_admin_id', $adminId);
@@ -538,7 +541,7 @@ class AdminApiController extends Controller
         $targetRole = $validated['target_role'] ?? 'all';
 
         // Create the push notification record
-        $pushNotification = \App\Models\PushNotification::create([
+        $pushNotification = PushNotification::create([
             'title' => $validated['title'],
             'message' => $validated['body'],
             'target_audience' => $targetRole,
@@ -739,8 +742,8 @@ class AdminApiController extends Controller
     public function destroyBenefitCategory(BenefitCategory $category): JsonResponse
     {
         // Prevent deletion if category is referenced by tier benefits or overrides
-        $refCount = \App\Models\TierBenefit::where('benefit_category_id', $category->id)->count()
-            + \App\Models\SponsorBenefitOverride::where('benefit_category_id', $category->id)->count();
+        $refCount = TierBenefit::where('benefit_category_id', $category->id)->count()
+            + SponsorBenefitOverride::where('benefit_category_id', $category->id)->count();
 
         if ($refCount > 0) {
             return response()->json([

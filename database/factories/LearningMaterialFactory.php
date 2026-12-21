@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Lesson;
 use App\Models\LearningMaterial;
+use App\Models\Lesson;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class LearningMaterialFactory extends Factory
@@ -17,15 +17,15 @@ class LearningMaterialFactory extends Factory
 
         return [
             'lesson_id' => Lesson::factory(),
-            'unit_code' => 'UNIT-' . fake()->unique()->numberBetween(100000, 999999),
+            'unit_code' => 'UNIT-'.fake()->unique()->numberBetween(100000, 999999),
             'unit_title' => fake()->sentence(3),
             'material_type' => $type,
             'title' => fake()->sentence(5),
             'description' => fake()->paragraph(2),
-            'youtube_url' => $type === 'youtube_video' ? 'https://www.youtube.com/watch?v=' . fake()->regexify('[a-zA-Z0-9_-]{11}') : null,
+            'youtube_url' => $type === 'youtube_video' ? 'https://www.youtube.com/watch?v='.fake()->regexify('[a-zA-Z0-9_-]{11}') : null,
             'youtube_video_id' => $type === 'youtube_video' ? fake()->regexify('[a-zA-Z0-9_-]{11}') : null,
-            'pdf_path' => $type === 'pdf_document' ? 'learning/pdfs/' . fake()->uuid() . '.pdf' : null,
-            'thumbnail_path' => 'learning/thumbnails/' . fake()->uuid() . '.jpg',
+            'pdf_path' => $type === 'pdf_document' ? 'learning/pdfs/'.fake()->uuid().'.pdf' : null,
+            'thumbnail_path' => 'learning/thumbnails/'.fake()->uuid().'.jpg',
             'content_text' => $type === 'text_content' ? fake()->paragraphs(3, true) : null,
             'external_url' => $type === 'external_link' ? fake()->url() : null,
             'sort_order' => fake()->numberBetween(0, 100),

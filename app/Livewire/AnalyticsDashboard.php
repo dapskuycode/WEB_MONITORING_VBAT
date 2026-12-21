@@ -2,24 +2,24 @@
 
 namespace App\Livewire;
 
-use App\Models\User;
-use App\Models\Course;
-use App\Models\Sponsor;
-use App\Models\SponsorProduct;
 use App\Models\Certificate;
+use App\Models\Course;
 use App\Models\Entitlement;
 use App\Models\PaymentTransaction;
+use App\Models\SponsorProduct;
+use App\Models\User;
+use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class AnalyticsDashboard extends Component
 {
     use WithPagination;
 
     public $dateRange = '01 Oct 2026 - 31 Oct 2026';
+
     public $dateStart;
+
     public $dateEnd;
 
     public function mount()
@@ -50,13 +50,13 @@ class AnalyticsDashboard extends Component
         // 1. KPI Cards Data - Data Aktual Database
         $totalRevenue = (float) PaymentTransaction::where('status', 'settlement')->sum('amount');
         $totalMarketplaceOrders = (int) SponsorProduct::sum('sold_count');
-        
+
         $dbActiveStudents = Entitlement::active()->count();
         if ($dbActiveStudents === 0) {
             $dbActiveStudents = User::whereIn('role', ['user', 'technician', 'siswa', 'member'])->count();
         }
         $totalActiveStudents = (int) $dbActiveStudents;
-        
+
         $totalCertificates = (int) Certificate::count();
 
         // 2. Trend Transaksi & Pembelajaran (7 bulan terakhir - Data Aktual)
@@ -74,12 +74,12 @@ class AnalyticsDashboard extends Component
         $trendMonths = $last7Months->pluck('month')->toArray();
         $marketplaceTrend = [];
         $lmsTrend = [];
-        
+
         foreach ($last7Months as $period) {
             // Marketplace: jumlah produk terjual yang dibuat pada periode ini
             $sold = (int) SponsorProduct::whereBetween('created_at', [$period['start'], $period['end']])->sum('sold_count');
             $marketplaceTrend[] = $sold;
-            
+
             // LMS: pendaftaran materi / siswa aktif yang dibuat pada periode ini
             $entitlementsCount = (int) Entitlement::whereBetween('created_at', [$period['start'], $period['end']])->count();
             if ($entitlementsCount === 0) {
@@ -98,9 +98,9 @@ class AnalyticsDashboard extends Component
         }
 
         $yLabels = [
-            $chartMaxVal >= 1000 ? round($chartMaxVal / 1000, 1) . 'k' : $chartMaxVal,
-            $chartMaxVal >= 1000 ? round(($chartMaxVal * 0.66) / 1000, 1) . 'k' : round($chartMaxVal * 0.66),
-            $chartMaxVal >= 1000 ? round(($chartMaxVal * 0.33) / 1000, 1) . 'k' : round($chartMaxVal * 0.33),
+            $chartMaxVal >= 1000 ? round($chartMaxVal / 1000, 1).'k' : $chartMaxVal,
+            $chartMaxVal >= 1000 ? round(($chartMaxVal * 0.66) / 1000, 1).'k' : round($chartMaxVal * 0.66),
+            $chartMaxVal >= 1000 ? round(($chartMaxVal * 0.33) / 1000, 1).'k' : round($chartMaxVal * 0.33),
             '0',
         ];
 
@@ -112,7 +112,7 @@ class AnalyticsDashboard extends Component
 
         foreach ($trendMonths as $idx => $mName) {
             $x = 60 + ($idx * 100);
-            
+
             // Marketplace coordinate
             $mVal = $marketplaceTrend[$idx] ?? 0;
             $mY = 200 - (int) round(($mVal / $chartMaxVal) * 160);
@@ -127,26 +127,26 @@ class AnalyticsDashboard extends Component
         }
 
         $marketplacePoints = implode(' ', $marketplacePointsArr);
-        $marketplacePolygon = "60," . (200 - (int)round((($marketplaceTrend[0] ?? 0) / $chartMaxVal) * 160)) . " " . $marketplacePoints . " 660,200 60,200";
+        $marketplacePolygon = '60,'.(200 - (int) round((($marketplaceTrend[0] ?? 0) / $chartMaxVal) * 160)).' '.$marketplacePoints.' 660,200 60,200';
 
         $lmsPoints = implode(' ', $lmsPointsArr);
-        $lmsPolygon = "60," . (200 - (int)round((($lmsTrend[0] ?? 0) / $chartMaxVal) * 160)) . " " . $lmsPoints . " 660,200 60,200";
+        $lmsPolygon = '60,'.(200 - (int) round((($lmsTrend[0] ?? 0) / $chartMaxVal) * 160)).' '.$lmsPoints.' 660,200 60,200';
 
         // 3. User Demographics (Data Aktual Pengguna)
         $techniciansCount = User::whereIn('role', ['user', 'technician', 'siswa', 'member'])->count();
         $sponsorsCount = User::where('role', 'sponsor')->count();
         $adminsCount = User::where('role', 'super_admin')->count();
-        
+
         $totalDemoUsers = $techniciansCount + $sponsorsCount + $adminsCount;
         $circumference = 377; // 2 * pi * 60 approx 376.99
 
         $techPct = $totalDemoUsers > 0 ? round(($techniciansCount / $totalDemoUsers) * 100, 1) : 0;
         $sponPct = $totalDemoUsers > 0 ? round(($sponsorsCount / $totalDemoUsers) * 100, 1) : 0;
-        $admPct  = $totalDemoUsers > 0 ? round(($adminsCount / $totalDemoUsers) * 100, 1) : 0;
+        $admPct = $totalDemoUsers > 0 ? round(($adminsCount / $totalDemoUsers) * 100, 1) : 0;
 
         $techLen = $totalDemoUsers > 0 ? round(($techniciansCount / $totalDemoUsers) * $circumference, 1) : 0;
         $sponLen = $totalDemoUsers > 0 ? round(($sponsorsCount / $totalDemoUsers) * $circumference, 1) : 0;
-        $admLen  = $totalDemoUsers > 0 ? round(($adminsCount / $totalDemoUsers) * $circumference, 1) : 0;
+        $admLen = $totalDemoUsers > 0 ? round(($adminsCount / $totalDemoUsers) * $circumference, 1) : 0;
 
         $demographics = [
             'technicians' => [
@@ -200,7 +200,7 @@ class AnalyticsDashboard extends Component
                     'sponsor' => $product->sponsor?->name ?? 'Mitra VBAT',
                     'price' => $product->price,
                     'sold' => (int) $product->sold_count,
-                    'image' => $product->image_path ? asset('storage/' . $product->image_path) : null,
+                    'image' => $product->image_path ? asset('storage/'.$product->image_path) : null,
                 ];
             })
             ->toArray();

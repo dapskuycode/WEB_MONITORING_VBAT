@@ -97,6 +97,6 @@ class LmsOutcomeController extends Controller
     {
         $d = $r->validate(['reason' => 'required|string|min:5|max:2000']);
 
-        return $this->result($s->data($s->revoke($r->user(),$id,$d['reason'])));
+        return $this->result($s->data($s->revoke($r->user(), $id, $d['reason'])));
     }
 }

@@ -16,7 +16,7 @@ class CampaignFactory extends Factory
             'sponsor_id' => Sponsor::factory(),
             'title' => fake()->sentence(3),
             'placement_type' => fake()->randomElement(['hero_slider', 'horizontal_infeed', 'popup', 'card_infeed']),
-            'media_path' => 'sponsor/campaigns/hero/' . fake()->uuid() . '.jpg',
+            'media_path' => 'sponsor/campaigns/hero/'.fake()->uuid().'.jpg',
             'media_type' => 'image',
             'target_url' => fake()->url(),
             'description' => fake()->paragraph(),

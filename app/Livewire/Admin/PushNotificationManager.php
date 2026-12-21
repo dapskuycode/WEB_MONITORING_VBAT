@@ -11,15 +11,22 @@ use Livewire\Component;
 class PushNotificationManager extends Component
 {
     public $activeTab = 'pending'; // 'pending' | 'history'
+
     public $showModal = false;
 
     // Form fields untuk Kirim Notifikasi Baru
     public $title = '';
+
     public $message = '';
+
     public $deep_link = '';
+
     public $target_audience = 'all';
+
     public $sponsor_id = null;
+
     public $sendType = 'instant'; // 'instant' | 'scheduled'
+
     public $scheduled_at = '';
 
     public function openCreateModal()
@@ -126,8 +133,8 @@ class PushNotificationManager extends Component
     public function render()
     {
         $notifications = PushNotification::with('sponsor')
-            ->when($this->activeTab === 'pending', fn($q) => $q->where('status', 'pending'))
-            ->when($this->activeTab === 'history', fn($q) => $q->whereIn('status', ['sent', 'scheduled', 'rejected']))
+            ->when($this->activeTab === 'pending', fn ($q) => $q->where('status', 'pending'))
+            ->when($this->activeTab === 'history', fn ($q) => $q->whereIn('status', ['sent', 'scheduled', 'rejected']))
             ->latest()
             ->get();
 

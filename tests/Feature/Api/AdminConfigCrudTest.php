@@ -32,13 +32,13 @@ class AdminConfigCrudTest extends TestCase
     {
         $tier1 = SponsorTier::first();
         $tier2 = SponsorTier::skip(1)->first();
-        
+
         PlacementConfig::create([
             'placement_type' => 'hero_slider',
             'tier_id' => $tier1?->id,
             'max_slots' => 5,
         ]);
-        
+
         PlacementConfig::create([
             'placement_type' => 'horizontal_infeed',
             'tier_id' => $tier2?->id,

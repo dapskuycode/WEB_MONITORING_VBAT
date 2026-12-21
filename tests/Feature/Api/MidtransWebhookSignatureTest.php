@@ -2,13 +2,16 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Entitlement;
 use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Models\WebhookLog;
 use App\Services\MidtransService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /** BUG-029: no mock-key fallback; unverified webhooks are rejected and not logged in full. */
@@ -111,7 +114,7 @@ class MidtransWebhookSignatureTest extends TestCase
             'source' => 'purchase',
             'transaction_reference' => self::ORDER_ID,
         ]);
-        $this->assertTrue(\App\Models\Entitlement::hasAccess($transaction->user_id, 'android'));
+        $this->assertTrue(Entitlement::hasAccess($transaction->user_id, 'android'));
         $this->assertDatabaseCount('entitlements', 1);
         $log = WebhookLog::sole();
         $this->assertSame('processed', $log->status);
@@ -119,7 +122,7 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->assertSame('settlement', $log->payload['transaction_status']);
     }
 
-    private function sendStatus(string $status): \Illuminate\Testing\TestResponse
+    private function sendStatus(string $status): TestResponse
     {
         $payload = ['transaction_status' => $status] + $this->settlementPayload('SB-Mid-server-test-key');
 
@@ -133,13 +136,13 @@ class MidtransWebhookSignatureTest extends TestCase
         $transaction = $this->pendingTransaction();
 
         $this->sendStatus('settlement')->assertOk();
-        $this->assertTrue(\App\Models\Entitlement::hasAccess($transaction->user_id, 'android'));
+        $this->assertTrue(Entitlement::hasAccess($transaction->user_id, 'android'));
 
         $this->sendStatus('refund')->assertOk()->assertJson(['message' => 'Webhook processed']);
 
         $this->assertSame('refund', $transaction->fresh()->status);
-        $this->assertSame('revoked', \App\Models\Entitlement::sole()->status);
-        $this->assertFalse(\App\Models\Entitlement::hasAccess($transaction->user_id, 'android'));
+        $this->assertSame('revoked', Entitlement::sole()->status);
+        $this->assertFalse(Entitlement::hasAccess($transaction->user_id, 'android'));
     }
 
     public function test_chargeback_of_settled_transaction_revokes_entitlement(): void
@@ -151,7 +154,7 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('chargeback')->assertOk();
 
         $this->assertSame('refund', $transaction->fresh()->status);
-        $this->assertSame('revoked', \App\Models\Entitlement::sole()->status);
+        $this->assertSame('revoked', Entitlement::sole()->status);
     }
 
     public function test_late_settlement_does_not_overwrite_refund_committed_before_the_row_lock(): void
@@ -164,7 +167,7 @@ class MidtransWebhookSignatureTest extends TestCase
         PaymentTransaction::retrieved(function (PaymentTransaction $t) use (&$raced) {
             if (! $raced && $t->status === 'pending') {
                 $raced = true;
-                \Illuminate\Support\Facades\DB::table('payment_transactions')->where('id', $t->id)->update(['status' => 'refund']);
+                DB::table('payment_transactions')->where('id', $t->id)->update(['status' => 'refund']);
             }
         });
 
@@ -180,7 +183,7 @@ class MidtransWebhookSignatureTest extends TestCase
     {
         config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
         $transaction = $this->pendingTransaction();
-        $other = \App\Models\Entitlement::create([
+        $other = Entitlement::create([
             'user_id' => $transaction->user_id,
             'package_type' => 'android',
             'status' => 'active',
@@ -191,9 +194,9 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('settlement')->assertOk();
         $this->sendStatus('refund')->assertOk();
 
-        $this->assertSame('revoked', \App\Models\Entitlement::where('transaction_reference', self::ORDER_ID)->sole()->status);
+        $this->assertSame('revoked', Entitlement::where('transaction_reference', self::ORDER_ID)->sole()->status);
         $this->assertSame('active', $other->fresh()->status);
-        $this->assertTrue(\App\Models\Entitlement::hasAccess($transaction->user_id, 'android'));
+        $this->assertTrue(Entitlement::hasAccess($transaction->user_id, 'android'));
     }
 
     public function test_chargeback_replay_is_ignored(): void
@@ -206,7 +209,7 @@ class MidtransWebhookSignatureTest extends TestCase
         $this->sendStatus('chargeback')->assertOk()->assertJson(['message' => 'Already processed']);
 
         $this->assertSame('refund', $transaction->fresh()->status);
-        $this->assertSame('revoked', \App\Models\Entitlement::sole()->status);
+        $this->assertSame('revoked', Entitlement::sole()->status);
     }
 
     public function test_repeated_settlement_and_late_non_reversal_statuses_are_ignored(): void
@@ -220,7 +223,7 @@ class MidtransWebhookSignatureTest extends TestCase
 
         $this->assertSame('settlement', $transaction->fresh()->status);
         $this->assertDatabaseCount('entitlements', 1);
-        $this->assertSame('active', \App\Models\Entitlement::sole()->status);
+        $this->assertSame('active', Entitlement::sole()->status);
     }
 
     public function test_refund_is_terminal_and_replays_are_ignored(): void
@@ -235,7 +238,7 @@ class MidtransWebhookSignatureTest extends TestCase
 
         $this->assertSame('refund', $transaction->fresh()->status);
         $this->assertDatabaseCount('entitlements', 1);
-        $this->assertSame('revoked', \App\Models\Entitlement::sole()->status);
+        $this->assertSame('revoked', Entitlement::sole()->status);
     }
 
     /** Oddity: refund for an unpaid transaction marks it refunded (terminal), revokes any linked grant and blocks a later settlement. */
@@ -243,7 +246,7 @@ class MidtransWebhookSignatureTest extends TestCase
     {
         config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
         $transaction = $this->pendingTransaction();
-        $entitlement = \App\Models\Entitlement::create([
+        $entitlement = Entitlement::create([
             'user_id' => $transaction->user_id,
             'package_type' => 'android',
             'status' => 'active',
@@ -258,7 +261,7 @@ class MidtransWebhookSignatureTest extends TestCase
 
         $this->sendStatus('settlement')->assertOk()->assertJson(['message' => 'Already processed']);
         $this->assertSame('refund', $transaction->fresh()->status);
-        $this->assertFalse(\App\Models\Entitlement::hasAccess($transaction->user_id, 'android'));
+        $this->assertFalse(Entitlement::hasAccess($transaction->user_id, 'android'));
     }
 
     public function test_transaction_status_lookup_fails_clearly_without_server_key(): void

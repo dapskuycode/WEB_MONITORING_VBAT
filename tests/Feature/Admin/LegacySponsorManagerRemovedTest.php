@@ -3,9 +3,9 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /** BUG-043: komponen lama tanpa validasi upload dihapus; halaman admin tetap memakai admin.sponsor-manager. */
 class LegacySponsorManagerRemovedTest extends TestCase

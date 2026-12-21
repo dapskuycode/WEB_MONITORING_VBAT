@@ -16,8 +16,11 @@ class SponsorAnalyticsRestrictionTest extends TestCase
     use RefreshDatabase;
 
     protected Sponsor $sponsor;
+
     protected User $sponsorUser;
+
     protected User $adminUser;
+
     protected User $studentUser;
 
     protected function setUp(): void

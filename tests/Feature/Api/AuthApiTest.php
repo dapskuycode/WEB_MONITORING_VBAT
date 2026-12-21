@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -14,13 +15,13 @@ class AuthApiTest extends TestCase
     public function test_login_returns_token(): void
     {
         $user = User::factory()->create([
-            'email'    => 'test@example.com',
+            'email' => 'test@example.com',
             'password' => Hash::make('password123'),
-            'role'     => 'student',
+            'role' => 'student',
         ]);
 
         $response = $this->postJson('/api/v1/auth/login', [
-            'email'    => 'test@example.com',
+            'email' => 'test@example.com',
             'password' => 'password123',
         ]);
 
@@ -28,7 +29,7 @@ class AuthApiTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonStructure([
                 'data' => [
-                    'user'  => ['id', 'name', 'email', 'role'],
+                    'user' => ['id', 'name', 'email', 'role'],
                     'token',
                     'type',
                 ],
@@ -39,12 +40,12 @@ class AuthApiTest extends TestCase
     public function test_login_fails_with_invalid_credentials(): void
     {
         User::factory()->create([
-            'email'    => 'test@example.com',
+            'email' => 'test@example.com',
             'password' => Hash::make('password123'),
         ]);
 
         $response = $this->postJson('/api/v1/auth/login', [
-            'email'    => 'test@example.com',
+            'email' => 'test@example.com',
             'password' => 'wrongpassword',
         ]);
 
@@ -85,8 +86,8 @@ class AuthApiTest extends TestCase
     public function test_me_returns_authenticated_user(): void
     {
         $user = User::factory()->create([
-            'email'    => 'me@example.com',
-            'role'     => 'super_admin',
+            'email' => 'me@example.com',
+            'role' => 'super_admin',
             'password' => Hash::make('password123'),
         ]);
         $token = $user->createToken('test')->plainTextToken;
@@ -109,7 +110,7 @@ class AuthApiTest extends TestCase
     public function test_admin_endpoints_require_super_admin_role(): void
     {
         $student = User::factory()->create([
-            'role'     => 'student',
+            'role' => 'student',
             'password' => Hash::make('password123'),
         ]);
         $token = $student->createToken('test')->plainTextToken;
@@ -123,7 +124,7 @@ class AuthApiTest extends TestCase
     public function test_sponsor_blocked_from_analytics_endpoints(): void
     {
         $sponsor = User::factory()->create([
-            'role'     => 'sponsor',
+            'role' => 'sponsor',
             'password' => Hash::make('password123'),
         ]);
         $token = $sponsor->createToken('test')->plainTextToken;
@@ -146,12 +147,12 @@ class AuthApiTest extends TestCase
         $tokenA = $userA->createToken('test')->plainTextToken;
 
         // User A cannot access user B notifications (404 = not found because scope hides it)
-        $notificationB = \App\Models\Notification::create([
+        $notificationB = Notification::create([
             'recipient_type' => User::class,
-            'recipient_id'   => $userB->id,
-            'type'           => 'test',
-            'title'          => 'Test',
-            'body'           => 'Body',
+            'recipient_id' => $userB->id,
+            'type' => 'test',
+            'title' => 'Test',
+            'body' => 'Body',
         ]);
 
         $response = $this->withHeader('Authorization', 'Bearer '.$tokenA)

@@ -14,9 +14,9 @@ class PlacementSelectionService
     /**
      * Select campaigns for a given placement type using weighted probabilistic selection.
      *
-     * @param string $placementType e.g. 'hero_slider', 'horizontal_infeed', 'popup', 'card_infeed'
-     * @param int|null $tierId Filter by tier (optional — if null, use all active configs)
-     * @param int $slots How many slots to fill (overrides config max_slots if provided)
+     * @param  string  $placementType  e.g. 'hero_slider', 'horizontal_infeed', 'popup', 'card_infeed'
+     * @param  int|null  $tierId  Filter by tier (optional — if null, use all active configs)
+     * @param  int  $slots  How many slots to fill (overrides config max_slots if provided)
      * @return Collection<Campaign> Selected campaigns
      */
     public function select(string $placementType, ?int $tierId = null, int $slots = 0): Collection
@@ -32,8 +32,8 @@ class PlacementSelectionService
 
         $config = $configQuery->first();
 
-        if (!$config) {
-            return new Collection();
+        if (! $config) {
+            return new Collection;
         }
 
         $maxSlots = $slots > 0 ? $slots : $config->max_slots;
@@ -45,7 +45,7 @@ class PlacementSelectionService
             // Fallback behavior
             return $config->fallback_behavior === 'show_default'
                 ? $this->getDefaultCampaigns($placementType, $maxSlots)
-                : new Collection();
+                : new Collection;
         }
 
         // 3. Apply Share of Voice (SoV) weighting to candidates.
@@ -111,7 +111,7 @@ class PlacementSelectionService
      *
      * Higher weight campaigns get higher probability, but adjusted by target_probability.
      *
-     * @param Collection<Campaign> $candidates
+     * @param  Collection<Campaign>  $candidates
      * @return Collection<Campaign>
      */
     protected function weightedRandomSelect(Collection $candidates, int $maxSlots, float $targetProbability): Collection
@@ -127,7 +127,7 @@ class PlacementSelectionService
             return $candidates->random(min($maxSlots, $candidates->count()));
         }
 
-        $selected = new Collection();
+        $selected = new Collection;
         $remaining = $candidates->keyBy('id');
 
         for ($i = 0; $i < $maxSlots && $remaining->isNotEmpty(); $i++) {
@@ -137,6 +137,7 @@ class PlacementSelectionService
                 $baseProb = ($c->weight / $totalWeight);
                 // Blend with target probability: higher tiers get closer to target_probability
                 $adjusted = $baseProb * $targetProbability + (1 - $targetProbability) / $remainingCount;
+
                 return [$c->id => $adjusted];
             });
 
@@ -162,7 +163,7 @@ class PlacementSelectionService
     /**
      * Pick an item ID based on probability distribution.
      *
-     * @param \Illuminate\Support\Collection<int, float> $probabilities Key=ID, Value=probability
+     * @param  Collection<int, float>  $probabilities  Key=ID, Value=probability
      */
     protected function pickByProbability(Collection $probabilities): ?int
     {
@@ -183,7 +184,7 @@ class PlacementSelectionService
     /**
      * Log selection events for analytics.
      *
-     * @param Collection<Campaign> $selected
+     * @param  Collection<Campaign>  $selected
      */
     protected function logSelections(Collection $selected, string $placementType): void
     {
@@ -199,7 +200,7 @@ class PlacementSelectionService
             ];
         })->values()->toArray();
 
-        if (!empty($logs)) {
+        if (! empty($logs)) {
             DB::table('campaign_logs')->insert($logs);
         }
     }
@@ -210,7 +211,7 @@ class PlacementSelectionService
      * Each campaign's base weight is multiplied by (1 + share_of_voice)
      * from its sponsor's placement config. Higher SoV = higher chance.
      *
-     * @param Collection<Campaign> $candidates
+     * @param  Collection<Campaign>  $candidates
      * @return Collection<Campaign> (with modified weight attribute)
      */
     protected function applyShareOfVoiceWeighting(Collection $candidates, string $placementType): Collection

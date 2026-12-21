@@ -24,7 +24,7 @@ class PublicMediaController extends Controller
         $file = app(LmsFileService::class)->path('public', $path);
         // BUG-018: disk public berisi unggahan pengguna, jadi SVG (bisa memuat script) hanya boleh dari aset repo di public_path().
         $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'];
-        if (! $file &&! str_contains($path, '..') && ! str_contains($path, '\\') && ! str_contains($path, "\0")) {
+        if (! $file && ! str_contains($path, '..') && ! str_contains($path, '\\') && ! str_contains($path, "\0")) {
             $root = realpath(public_path());
             $candidate = realpath(public_path($path));
             if ($root && $candidate && str_starts_with($candidate, $root.DIRECTORY_SEPARATOR) && is_file($candidate)) {

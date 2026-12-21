@@ -23,5 +23,6 @@ class WebhookLog extends Model
     ];
 
     public const WEBHOOK_TYPES = ['midtrans'];
+
     public const STATUSES = ['pending', 'received', 'processed', 'failed'];
 }

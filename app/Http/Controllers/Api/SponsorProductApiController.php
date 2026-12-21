@@ -25,7 +25,7 @@ class SponsorProductApiController extends Controller
     {
         $query = SponsorProduct::with(['sponsor'])
             ->where('is_active', true)
-            ->whereHas('sponsor', fn($s) => $s->where('is_active', true));
+            ->whereHas('sponsor', fn ($s) => $s->where('is_active', true));
 
         if ($request->has('sponsor_id')) {
             $query->where('sponsor_id', $request->input('sponsor_id'));
@@ -33,8 +33,8 @@ class SponsorProductApiController extends Controller
 
         if ($request->has('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->input('search') . '%')
-                  ->orWhere('description', 'like', '%' . $request->input('search') . '%');
+                $q->where('name', 'like', '%'.$request->input('search').'%')
+                    ->orWhere('description', 'like', '%'.$request->input('search').'%');
             });
         }
 
@@ -169,6 +169,7 @@ class SponsorProductApiController extends Controller
             $maxProducts = $sponsor->getMonthlyProductQuota();
             if ($maxProducts !== null && $sponsor->hasReachedProductQuota()) {
                 DB::rollBack();
+
                 return response()->json([
                     'success' => false,
                     'data' => null,
@@ -220,7 +221,7 @@ class SponsorProductApiController extends Controller
 
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
-            'slug' => ['sometimes', 'string', 'max:255', 'unique:sponsor_products,slug,' . $id],
+            'slug' => ['sometimes', 'string', 'max:255', 'unique:sponsor_products,slug,'.$id],
             'description' => ['nullable', 'string'],
             // A price-only update must stay above the stored discount; a sent discount is checked by its own rule (BUG-012).
             'price' => ['sometimes', 'numeric', 'min:0', function (string $attribute, mixed $value, \Closure $fail) use ($request, $product) {
@@ -380,7 +381,7 @@ class SponsorProductApiController extends Controller
             ]);
         }
 
-        $tierRank = match(strtolower($sponsor->tier ?? '')) {
+        $tierRank = match (strtolower($sponsor->tier ?? '')) {
             'diamond' => 1,
             'platinum' => 2,
             'gold' => 3,
@@ -391,9 +392,9 @@ class SponsorProductApiController extends Controller
 
         $activeBestDeal->products()->syncWithoutDetaching([
             $product->id => [
-                'badge_text' => 'BEST DEAL ' . strtoupper($sponsor->tier ?? ''),
+                'badge_text' => 'BEST DEAL '.strtoupper($sponsor->tier ?? ''),
                 'order' => $tierRank,
-            ]
+            ],
         ]);
 
         return response()->json([
@@ -401,7 +402,7 @@ class SponsorProductApiController extends Controller
             'data' => [
                 'product_id' => $product->id,
                 'best_deal_id' => $activeBestDeal->id,
-                'badge_text' => 'BEST DEAL ' . strtoupper($sponsor->tier ?? ''),
+                'badge_text' => 'BEST DEAL '.strtoupper($sponsor->tier ?? ''),
                 'order' => $tierRank,
             ],
             'message' => "Produk '{$product->name}' berhasil diajukan dan langsung tayang di Best Deal!",
@@ -468,7 +469,7 @@ class SponsorProductApiController extends Controller
             }
 
             if (! ProductLinkRules::isMarketplaceUrl($validated[$field])) {
-                $errors[$field] = ['The ' . str_replace('_', ' ', $field) . ' must be an https link from shopee.co.id or tokopedia.com'];
+                $errors[$field] = ['The '.str_replace('_', ' ', $field).' must be an https link from shopee.co.id or tokopedia.com'];
             }
         }
 

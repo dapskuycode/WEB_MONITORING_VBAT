@@ -225,7 +225,7 @@ final class RbacMatrixTest extends TestCase
     {
         return User::create([
             'name' => ucfirst($role).' Test',
-            'email' => "{$role}_".uniqid()."@vbat.id",
+            'email' => "{$role}_".uniqid().'@vbat.id',
             'password' => 'password',
             'role' => $role,
         ]);

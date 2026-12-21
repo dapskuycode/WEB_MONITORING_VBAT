@@ -30,7 +30,7 @@ class WebhookController extends Controller
         $signature = $payload['signature_key'] ?? '';
 
         // Verify before persisting anything from this public endpoint (BUG-029).
-        if (!$this->midtrans->verifySignature($orderId, $statusCode, $grossAmount, $signature)) {
+        if (! $this->midtrans->verifySignature($orderId, $statusCode, $grossAmount, $signature)) {
             $externalId = substr((string) $orderId, 0, 255);
             WebhookLog::create([
                 'webhook_type' => 'midtrans',
@@ -41,6 +41,7 @@ class WebhookController extends Controller
                 'error_message' => 'Invalid signature',
             ]);
             Log::warning('Midtrans webhook signature invalid', ['order_id' => $externalId]);
+
             return response()->json(['error' => 'Invalid signature'], 400);
         }
 
@@ -57,11 +58,12 @@ class WebhookController extends Controller
             // Find transaction
             $transaction = PaymentTransaction::where('external_reference', $orderId)->first();
 
-            if (!$transaction) {
+            if (! $transaction) {
                 $webhookLog->update([
                     'status' => 'failed',
                     'error_message' => 'Transaction not found',
                 ]);
+
                 return response()->json(['error' => 'Transaction not found'], 404);
             }
 
@@ -109,7 +111,7 @@ class WebhookController extends Controller
                 return true;
             });
 
-            if (!$processed) {
+            if (! $processed) {
                 return $this->alreadyProcessed($webhookLog, $orderId);
             }
 
@@ -135,7 +137,7 @@ class WebhookController extends Controller
     private function isIgnoredTransition(string $current, mixed $incoming): bool
     {
         return $current === 'refund'
-            || ($current === 'settlement' && !in_array($incoming, ['refund', 'chargeback'], true));
+            || ($current === 'settlement' && ! in_array($incoming, ['refund', 'chargeback'], true));
     }
 
     private function alreadyProcessed(WebhookLog $webhookLog, string $orderId): JsonResponse
@@ -175,6 +177,7 @@ class WebhookController extends Controller
                     'user_id' => $transaction->user_id,
                     'course_type' => $courseType,
                 ]);
+
                 continue;
             }
 

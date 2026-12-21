@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\City;
+use App\Models\Membership;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -86,7 +88,7 @@ class LegacyDataSeeder extends Seeder
         ];
 
         foreach ($sampleDemographics as $s) {
-            $city = \App\Models\City::find($s['city_id']);
+            $city = City::find($s['city_id']);
             $user = User::firstOrCreate(
                 ['email' => $s['email']],
                 [
@@ -103,10 +105,10 @@ class LegacyDataSeeder extends Seeder
 
             // Berikan membership KTA resmi untuk teknisi percontohan
             if (in_array($s['email'], ['andi@teknisi.id', 'rian@repair.id', 'siti@service.id'])) {
-                \App\Models\Membership::updateOrCreate(
+                Membership::updateOrCreate(
                     ['user_id' => $user->id],
                     [
-                        'membership_number' => 'VBAT-2026-' . str_pad((string)$user->id, 4, '0', STR_PAD_LEFT),
+                        'membership_number' => 'VBAT-2026-'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT),
                         'status' => 'active',
                         'purchase_type' => 'bundling',
                         'issued_at' => now()->subMonths(1),

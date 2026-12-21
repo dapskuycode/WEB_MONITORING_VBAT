@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Certificate;
-use App\Models\User;
 use App\Services\CertificateService;
 use App\Services\ToastService;
 use Livewire\Component;
@@ -14,11 +13,17 @@ class CertificateManager extends Component
     use WithPagination;
 
     public $search = '';
+
     public $status = 'all';
+
     public $selectedCertificate;
+
     public $showIssueModal = false;
+
     public $showRevokeModal = false;
+
     public $courseId;
+
     public $revokeReason = '';
 
     public function searchCertificates()
@@ -41,7 +46,7 @@ class CertificateManager extends Component
 
         $this->showIssueModal = false;
         $this->courseId = null;
-        ToastService::success($this, 'Sertifikat Berhasil Diterbitkan', 'Nomor: ' . $certificate->certificate_number);
+        ToastService::success($this, 'Sertifikat Berhasil Diterbitkan', 'Nomor: '.$certificate->certificate_number);
     }
 
     public function openRevokeModal($certificateId)
@@ -67,9 +72,9 @@ class CertificateManager extends Component
     public function render()
     {
         $certificates = Certificate::query()
-            ->when($this->search, fn($q) => $q->where('certificate_number', 'like', "%{$this->search}%")
-                ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$this->search}%")))
-            ->when($this->status !== 'all', fn($q) => $q->where('status', $this->status))
+            ->when($this->search, fn ($q) => $q->where('certificate_number', 'like', "%{$this->search}%")
+                ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$this->search}%")))
+            ->when($this->status !== 'all', fn ($q) => $q->where('status', $this->status))
             ->with('user')
             ->latest()
             ->paginate(20);

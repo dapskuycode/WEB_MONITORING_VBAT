@@ -38,7 +38,7 @@ class SocialLoginService
                 ? User::where('email', $email)->first()
                 : null;
 
-            if (!$user) {
+            if (! $user) {
                 // Create new user
                 $user = User::create([
                     'name' => $name,
@@ -95,6 +95,6 @@ class SocialLoginService
 
     private function generateTempEmail(string $providerId): string
     {
-        return $providerId . '@' . Str::random(8) . '.temp.vbat.local';
+        return $providerId.'@'.Str::random(8).'.temp.vbat.local';
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 use App\Notifications\PasswordResetCode;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -216,7 +217,7 @@ class PasswordResetCodeTest extends TestCase
 
     public function test_code_notification_is_queued(): void
     {
-        $this->assertInstanceOf(\Illuminate\Contracts\Queue\ShouldQueue::class, new PasswordResetCode('123456'));
+        $this->assertInstanceOf(ShouldQueue::class, new PasswordResetCode('123456'));
     }
 
     public function test_forgot_is_throttled_per_ip(): void

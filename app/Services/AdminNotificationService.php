@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\AdminNotification;
 use App\Models\AdminAuditLog;
+use App\Models\AdminNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -12,17 +12,9 @@ class AdminNotificationService
     /**
      * Create an admin notification.
      *
-     * @param string $type e.g. 'product.uploaded', 'campaign.paused'
-     * @param string $title
-     * @param string|null $body
-     * @param string $actorType 'sponsor' | 'admin' | 'system'
-     * @param int|null $actorId
-     * @param string|null $targetType
-     * @param int|null $targetId
-     * @param array|null $metadata
-     * @param string|null $deepLink
-     * @param int|null $recipientAdminId null = broadcast
-     * @return AdminNotification
+     * @param  string  $type  e.g. 'product.uploaded', 'campaign.paused'
+     * @param  string  $actorType  'sponsor' | 'admin' | 'system'
+     * @param  int|null  $recipientAdminId  null = broadcast
      */
     public function notify(
         string $type,
@@ -94,17 +86,18 @@ class AdminNotificationService
         if ($adminId) {
             $query->where(function (Builder $q) use ($adminId) {
                 $q->whereNull('recipient_admin_id')
-                  ->orWhere('recipient_admin_id', $adminId);
+                    ->orWhere('recipient_admin_id', $adminId);
             });
         }
 
         $notification = $query->first();
 
-        if (!$notification) {
+        if (! $notification) {
             return false;
         }
 
         $notification->markAsRead();
+
         return true;
     }
 

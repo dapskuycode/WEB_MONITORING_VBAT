@@ -2,8 +2,8 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\Badge;
 use App\Models\Achievement;
+use App\Models\Badge;
 use App\Models\Streak;
 use App\Services\ToastService;
 use Livewire\Component;
@@ -14,15 +14,22 @@ class GamificationManager extends Component
     use WithPagination;
 
     public $search = '';
+
     public $showBadgeModal = false;
+
     public $showAchievementModal = false;
+
     public $showStreakConfigModal = false;
 
     // Badge form
     public $badgeCode;
+
     public $badgeName;
+
     public $badgeDescription;
+
     public $badgeIconUrl;
+
     public $badgeXpReward;
 
     // Achievement filter
@@ -30,6 +37,7 @@ class GamificationManager extends Component
 
     // Streak config
     public $graceDays = 2;
+
     public $timezone = 'Asia/Jakarta';
 
     public function mount()
@@ -87,12 +95,12 @@ class GamificationManager extends Component
     public function render()
     {
         $badges = Badge::query()
-            ->when($this->search, fn($q) => $q->where('code', 'like', "%{$this->search}%")
+            ->when($this->search, fn ($q) => $q->where('code', 'like', "%{$this->search}%")
                 ->orWhere('name', 'like', "%{$this->search}%"))
             ->paginate(10);
 
         $achievements = Achievement::query()
-            ->when($this->userId, fn($q) => $q->where('user_id', $this->userId))
+            ->when($this->userId, fn ($q) => $q->where('user_id', $this->userId))
             ->with('badge', 'user')
             ->latest()
             ->paginate(20);

@@ -2,24 +2,31 @@
 
 namespace App\Livewire\Admin;
 
+use App\Services\ToastService;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Services\ToastService;
 
 class ProfileFieldManager extends Component
 {
     use WithPagination;
 
     public $showFieldModal = false;
+
     public $showKtaPreview = false;
+
     public $showCertPreview = false;
 
     // Field form
     public $fieldId;
+
     public $fieldName;
+
     public $fieldType = 'text';
+
     public $fieldLabel;
+
     public $fieldRequired = false;
+
     public $fieldOrder = 0;
 
     // Template data

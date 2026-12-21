@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\LearningBookmark;
+use App\Models\LearningMaterial;
+use App\Models\Lesson;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -25,11 +28,11 @@ class BookmarkApiController extends Controller
             ->with(['bookmarkable'])
             ->orderBy('created_at', 'desc');
 
-        if (!empty($validated['bookmarkable_type'])) {
+        if (! empty($validated['bookmarkable_type'])) {
             $modelMap = [
-                'course' => \App\Models\Course::class,
-                'learning_material' => \App\Models\LearningMaterial::class,
-                'lesson' => \App\Models\Lesson::class,
+                'course' => Course::class,
+                'learning_material' => LearningMaterial::class,
+                'lesson' => Lesson::class,
             ];
             $query->where('bookmarkable_type', $modelMap[$validated['bookmarkable_type']]);
         }
@@ -62,9 +65,9 @@ class BookmarkApiController extends Controller
         ]);
 
         $modelMap = [
-            'course' => \App\Models\Course::class,
-            'learning_material' => \App\Models\LearningMaterial::class,
-            'lesson' => \App\Models\Lesson::class,
+            'course' => Course::class,
+            'learning_material' => LearningMaterial::class,
+            'lesson' => Lesson::class,
         ];
 
         $bookmarkableType = $modelMap[$validated['bookmarkable_type']];
@@ -78,6 +81,7 @@ class BookmarkApiController extends Controller
 
         if ($existing) {
             $existing->delete();
+
             return response()->json([
                 'success' => true,
                 'data' => ['bookmarked' => false],
@@ -111,9 +115,9 @@ class BookmarkApiController extends Controller
         ]);
 
         $modelMap = [
-            'course' => \App\Models\Course::class,
-            'learning_material' => \App\Models\LearningMaterial::class,
-            'lesson' => \App\Models\Lesson::class,
+            'course' => Course::class,
+            'learning_material' => LearningMaterial::class,
+            'lesson' => Lesson::class,
         ];
 
         $exists = LearningBookmark::where('user_id', $userId)

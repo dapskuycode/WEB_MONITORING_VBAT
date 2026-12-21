@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\Notification;
 use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -122,7 +123,7 @@ class NotificationApiTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'student']);
 
-        $service = app(\App\Services\NotificationService::class);
+        $service = app(NotificationService::class);
 
         $service->createIdempotent(
             recipientType: 'user',

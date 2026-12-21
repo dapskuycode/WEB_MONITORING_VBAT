@@ -2,11 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\Badge;
 use App\Models\Achievement;
+use App\Models\Badge;
 use App\Models\Streak;
 use App\Models\User;
-use Carbon\Carbon;
 
 class GamificationService
 {
@@ -15,7 +14,7 @@ class GamificationService
         $streak = $user->streaks()->where('type', $type)->first();
         $today = now()->toDateString();
 
-        if (!$streak) {
+        if (! $streak) {
             // First streak
             $streak = Streak::create([
                 'user_id' => $user->id,
@@ -52,7 +51,7 @@ class GamificationService
     {
         $badge = Badge::where('code', $badgeCode)->first();
 
-        if (!$badge) {
+        if (! $badge) {
             return null;
         }
 
@@ -66,7 +65,7 @@ class GamificationService
         }
 
         // Server-side verification: badge logic
-        if (!self::verifyBadgeEvent($user, $badgeCode, $context)) {
+        if (! self::verifyBadgeEvent($user, $badgeCode, $context)) {
             return null;
         }
 
@@ -81,9 +80,9 @@ class GamificationService
     {
         // Server-side verification logic per badge
         return match ($badgeCode) {
-            'first_login' => !Achievement::where('user_id', $user->id)->exists(),
-            'quiz_master' => (int)$context >= 10, // Must have 10+ quizzes passed
-            'lesson_complete' => (int)$context > 0,
+            'first_login' => ! Achievement::where('user_id', $user->id)->exists(),
+            'quiz_master' => (int) $context >= 10, // Must have 10+ quizzes passed
+            'lesson_complete' => (int) $context > 0,
             'streak_7' => $user->streaks()->where('current_streak', '>=', 7)->exists(),
             default => false,
         };

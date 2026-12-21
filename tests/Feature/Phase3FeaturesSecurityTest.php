@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\AlumniShop;
 use App\Models\OfficialStoreProduct;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -30,9 +30,9 @@ return new class extends Migration
         // Old values: platinum, gold, silver, partner → mapped by slug
         $tierMap = [
             'platinum' => 'platinum',
-            'gold'     => 'gold',
-            'silver'   => 'silver',
-            'partner'  => 'kontribusi', // Old "partner" maps to new "kontribusi" tier
+            'gold' => 'gold',
+            'silver' => 'silver',
+            'partner' => 'kontribusi', // Old "partner" maps to new "kontribusi" tier
         ];
 
         foreach ($tierMap as $oldTier => $newSlug) {

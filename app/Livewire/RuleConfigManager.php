@@ -11,10 +11,15 @@ class RuleConfigManager extends Component
     use WithPagination;
 
     public $key;
+
     public $value;
+
     public $data_type = 'string';
+
     public $description;
+
     public $editingId = null;
+
     public $search = '';
 
     protected $rules = [
@@ -104,10 +109,10 @@ class RuleConfigManager extends Component
     public function render()
     {
         $query = RuleConfig::query();
-        
+
         if ($this->search) {
             $query->where('key', 'like', "%{$this->search}%")
-                  ->orWhere('description', 'like', "%{$this->search}%");
+                ->orWhere('description', 'like', "%{$this->search}%");
         }
 
         $configs = $query->paginate(10);

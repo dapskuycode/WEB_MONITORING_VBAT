@@ -7,7 +7,9 @@ use App\Models\LearningMaterial;
 use App\Models\Lesson;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LearningMaterialApiTest extends TestCase
@@ -276,25 +278,25 @@ class LearningMaterialApiTest extends TestCase
     /** BUG-032: the stored extension comes from the file content, never from the client name. */
     public function test_upload_thumbnail_ignores_client_extension(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('public');
+        Storage::fake('public');
         $this->actingAs($this->adminUser());
         [$course, $lesson] = $this->createCourseAndLesson();
         $material = LearningMaterial::factory()->create([
             'lesson_id' => $lesson->id, 'material_type' => 'text_content', 'content_text' => 'x', 'status' => 'draft',
         ]);
-        $img = \Illuminate\Http\UploadedFile::fake()->image('a.png', 10, 10);
+        $img = UploadedFile::fake()->image('a.png', 10, 10);
         $png = file_get_contents($img->getRealPath());
         // A real UploadedFile, so MIME is sniffed from content like in production (fakes trust the name).
         $tmp = tempnam(sys_get_temp_dir(), 'pg');
         file_put_contents($tmp, $png.'<script>alert(1)</script>');
-        $polyglot = new \Illuminate\Http\UploadedFile($tmp, 'x.html', null, null, true);
+        $polyglot = new UploadedFile($tmp, 'x.html', null, null, true);
 
         $path = $this->postJson("/api/v1/learning-materials/{$material->id}/thumbnail", [
             'thumbnail' => $polyglot, 'expected_revision' => $material->revision,
         ])->assertOk()->json('data.thumbnail_path');
 
         $this->assertStringEndsWith('.png', $path);
-        $this->assertSame([], preg_grep('/\.html$/', \Illuminate\Support\Facades\Storage::disk('public')->allFiles()));
+        $this->assertSame([], preg_grep('/\.html$/', Storage::disk('public')->allFiles()));
     }
 
     public function test_can_filter_by_explicit_status(): void

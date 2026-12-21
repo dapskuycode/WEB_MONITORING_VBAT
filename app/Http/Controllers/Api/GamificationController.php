@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Badge;
-use App\Models\Achievement;
-use App\Models\Streak;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,7 +16,7 @@ class GamificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $achievements->map(fn($ach) => [
+            'data' => $achievements->map(fn ($ach) => [
                 'id' => $ach->id,
                 'badge' => [
                     'code' => $ach->badge->code,
@@ -39,7 +37,7 @@ class GamificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $streaks->map(fn($s) => [
+            'data' => $streaks->map(fn ($s) => [
                 'type' => $s->type,
                 'current_streak' => $s->current_streak,
                 'last_activity_date' => $s->last_activity_date->toDateString(),
@@ -53,7 +51,7 @@ class GamificationController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $badges->map(fn($b) => [
+            'data' => $badges->map(fn ($b) => [
                 'code' => $b->code,
                 'name' => $b->name,
                 'description' => $b->description,

@@ -2,14 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\BenefitCategory;
 use App\Models\BestDeal;
 use App\Models\Campaign;
-use App\Models\Placement;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\SponsorTier;
-use App\Models\TierBenefit;
 use App\Models\User;
 use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -93,7 +90,7 @@ class SponsorAdvancedFeaturesTest extends TestCase
                 'sponsor_id' => $sponsor->id,
                 'name' => "Produk Part {$i}",
                 'price' => 50000,
-                'shopee_url' => 'https://shopee.co.id/product/123/' . $i,
+                'shopee_url' => 'https://shopee.co.id/product/123/'.$i,
                 'is_active' => true,
             ]);
         }
@@ -145,7 +142,7 @@ class SponsorAdvancedFeaturesTest extends TestCase
                 'sponsor_id' => $sponsor->id,
                 'name' => "Produk Bulan Lalu {$i}",
                 'price' => 50000,
-                'shopee_url' => 'https://shopee.co.id/product/old/' . $i,
+                'shopee_url' => 'https://shopee.co.id/product/old/'.$i,
                 'is_active' => true,
             ]);
             $p->created_at = now()->subMonth();

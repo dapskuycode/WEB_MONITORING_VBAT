@@ -79,7 +79,7 @@ class Sponsor extends Model
 
     public function getLogoUrlAttribute(): ?string
     {
-        if (!$this->logo_path) {
+        if (! $this->logo_path) {
             return null;
         }
 
@@ -91,12 +91,12 @@ class Sponsor extends Model
             return asset($this->logo_path);
         }
 
-        return asset('storage/' . ltrim($this->logo_path, '/'));
+        return asset('storage/'.ltrim($this->logo_path, '/'));
     }
 
     public function getHeaderImageUrlFullAttribute(): ?string
     {
-        if (!$this->header_image_url) {
+        if (! $this->header_image_url) {
             return null;
         }
 
@@ -108,7 +108,7 @@ class Sponsor extends Model
             return asset($this->header_image_url);
         }
 
-        return asset('storage/' . ltrim($this->header_image_url, '/'));
+        return asset('storage/'.ltrim($this->header_image_url, '/'));
     }
 
     /**
@@ -224,7 +224,7 @@ class Sponsor extends Model
     public function syncCampaignWeights(): void
     {
         $sov = $this->resolveBenefit('share_of_voice');
-        $weight = ($sov !== null && is_numeric($sov)) ? (int)$sov : (int)($this->weight ?? 0);
+        $weight = ($sov !== null && is_numeric($sov)) ? (int) $sov : (int) ($this->weight ?? 0);
         $this->campaigns()->update(['weight' => $weight]);
     }
 
@@ -244,7 +244,7 @@ class Sponsor extends Model
             return null; // Unlimited
         }
 
-        return (int)$quota;
+        return (int) $quota;
     }
 
     /**
@@ -285,39 +285,37 @@ class Sponsor extends Model
         }
 
         $slot = $this->resolveBenefit('best_deal_slot');
-        return $slot !== null ? (int)$slot : 1;
+
+        return $slot !== null ? (int) $slot : 1;
     }
 
     /**
      * Get quota for a specific feature based on tier benefits
      *
-     * @param string $feature Benefit category slug (e.g., 'hero_slider', 'kuota_produk')
-     * @return int
+     * @param  string  $feature  Benefit category slug (e.g., 'hero_slider', 'kuota_produk')
      */
     public function getQuota(string $feature): int
     {
         $value = $this->resolveBenefit($feature);
+
         return is_numeric($value) ? (int) $value : 0;
     }
 
     /**
      * Get available quota for a feature (total - used)
      *
-     * @param string $feature Benefit category slug
-     * @return int
+     * @param  string  $feature  Benefit category slug
      */
     public function getAvailableQuota(string $feature): int
     {
         $total = $this->getQuota($feature);
         $used = $this->getUsedQuota($feature);
+
         return max(0, $total - $used);
     }
 
     /**
      * Get used quota for a feature
-     *
-     * @param string $feature
-     * @return int
      */
     protected function getUsedQuota(string $feature): int
     {

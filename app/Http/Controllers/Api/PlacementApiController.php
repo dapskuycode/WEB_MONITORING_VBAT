@@ -10,7 +10,6 @@ use App\Models\SponsorProduct;
 use App\Services\PlacementSelectionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class PlacementApiController extends Controller
 {
@@ -27,10 +26,10 @@ class PlacementApiController extends Controller
     {
         $validTypes = ['hero_slider', 'horizontal_infeed', 'popup', 'best_deal', 'card_infeed'];
 
-        if (!in_array($type, $validTypes, true)) {
+        if (! in_array($type, $validTypes, true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invalid placement type. Valid: ' . implode(', ', $validTypes),
+                'message' => 'Invalid placement type. Valid: '.implode(', ', $validTypes),
             ], 422);
         }
 

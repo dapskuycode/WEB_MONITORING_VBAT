@@ -37,7 +37,7 @@ class SponsorTierMatrixTest extends TestCase
             ->where('benefit_category_id', $heroSlider->id)
             ->first();
 
-        $this->assertTrue((bool)$benefit->is_disabled);
+        $this->assertTrue((bool) $benefit->is_disabled);
         $this->assertNull($benefit->value);
     }
 
@@ -50,7 +50,7 @@ class SponsorTierMatrixTest extends TestCase
             ->where('benefit_category_id', $quota->id)
             ->first();
 
-        $this->assertTrue((bool)$benefit->is_unlimited);
+        $this->assertTrue((bool) $benefit->is_unlimited);
         $this->assertNull($benefit->value);
     }
 

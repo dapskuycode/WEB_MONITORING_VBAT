@@ -6,22 +6,25 @@ use Livewire\Component;
 
 /**
  * Toast Service for VBAT Ponsel
- * 
+ *
  * Provides unified toast notifications using Flux UI toast system.
  * Supports: success, error, warning, info variants with semantic colors.
- * 
+ *
  * Usage from Livewire component:
  *   ToastService::success($this, 'Berhasil Disimpan', 'Data mitra sponsor baru telah ditambahkan.');
  *   ToastService::error($this, 'Gagal Mengunggah', 'Ukuran file banner melebihi batas maksimal 2MB.');
- * 
+ *
  * Usage from Controller (session flash):
  *   ToastService::flashSuccess('Berhasil Disimpan', 'Data telah disimpan.');
  */
 class ToastService
 {
     const VARIANT_SUCCESS = 'success';
+
     const VARIANT_ERROR = 'error';
+
     const VARIANT_WARNING = 'warning';
+
     const VARIANT_INFO = 'info';
 
     // ========================================
@@ -77,7 +80,7 @@ class ToastService
     public static function flash(string $variant, string $heading, ?string $text = null, ?int $duration = null): void
     {
         $toasts = session()->get('toasts', []);
-        
+
         $toasts[] = [
             'variant' => $variant,
             'heading' => $heading,
@@ -205,11 +208,17 @@ class ToastService
     public static function importComplete(Component $component, int $created = 0, int $updated = 0, int $skipped = 0): void
     {
         $details = [];
-        if ($created > 0) $details[] = "{$created} ditambahkan";
-        if ($updated > 0) $details[] = "{$updated} diperbarui";
-        if ($skipped > 0) $details[] = "{$skipped} dilewati";
-        
-        $message = implode(', ', $details) . '.';
+        if ($created > 0) {
+            $details[] = "{$created} ditambahkan";
+        }
+        if ($updated > 0) {
+            $details[] = "{$updated} diperbarui";
+        }
+        if ($skipped > 0) {
+            $details[] = "{$skipped} dilewati";
+        }
+
+        $message = implode(', ', $details).'.';
         self::success($component, 'Import Selesai', $message);
     }
 

@@ -2,13 +2,11 @@
 
 namespace Tests\Feature\Api;
 
-use App\Models\BenefitCategory;
 use App\Models\AdminAuditLog;
 use App\Models\AdminNotification;
-use App\Models\BestDeal;
+use App\Models\BenefitCategory;
 use App\Models\Campaign;
 use App\Models\Sponsor;
-use App\Models\SponsorBenefitOverride;
 use App\Models\SponsorProduct;
 use App\Models\SponsorTier;
 use App\Models\User;
@@ -39,7 +37,7 @@ class AdminApiTest extends TestCase
     private function createBenefitCategory(): BenefitCategory
     {
         return BenefitCategory::create([
-            'slug' => 'logo-display-' . uniqid(),
+            'slug' => 'logo-display-'.uniqid(),
             'name' => fake()->words(2, true),
             'description' => fake()->sentence(),
             'value_type' => 'boolean',
@@ -51,7 +49,7 @@ class AdminApiTest extends TestCase
     private function createSponsorTier(): SponsorTier
     {
         return SponsorTier::create([
-            'slug' => 'tier-' . uniqid(),
+            'slug' => 'tier-'.uniqid(),
             'name' => fake()->company(),
             'badge_label' => fake()->word(),
             'sort_order' => fake()->numberBetween(1, 10),

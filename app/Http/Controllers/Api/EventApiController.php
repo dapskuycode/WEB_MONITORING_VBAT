@@ -8,6 +8,7 @@ use App\Services\AnalyticsEventService;
 use App\Services\ProductPricingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class EventApiController extends Controller
 {
@@ -28,7 +29,7 @@ class EventApiController extends Controller
         ]);
 
         $service = new AnalyticsEventService;
-        $sessionId = $request->input('session_id', (string) \Illuminate\Support\Str::uuid());
+        $sessionId = $request->input('session_id', (string) Str::uuid());
 
         $count = $service->logBatch(
             $request->input('events'),
@@ -45,6 +46,7 @@ class EventApiController extends Controller
             ],
         ], 201);
     }
+
     /**
      * Poin 2.4 & 4.3 Harga Dinamis & Multi-Event Diskon Aktif (EVENT-02):
      * Cek seluruh event diskon aktif untuk Shop & Home serta daftar produk terpilih.

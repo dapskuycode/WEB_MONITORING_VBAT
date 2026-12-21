@@ -2,12 +2,15 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\BestDeal;
 use App\Models\Campaign;
+use App\Models\CampaignLog;
 use App\Models\PlacementConfig;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\SponsorTier;
 use App\Models\User;
+use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +21,7 @@ class PlacementApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\SponsorTierSeeder::class);
+        $this->seed(SponsorTierSeeder::class);
     }
 
     public function test_placement_returns_empty_for_no_config(): void
@@ -140,7 +143,7 @@ class PlacementApiTest extends TestCase
         $sponsor = Sponsor::factory()->create(['tier_id' => $tier->id]);
         $product = SponsorProduct::factory()->create(['sponsor_id' => $sponsor->id]);
 
-        $deal = \App\Models\BestDeal::create([
+        $deal = BestDeal::create([
             'title' => 'Flash Sale Phone',
             'description' => 'Best deal ever',
             'is_active' => true,
@@ -177,7 +180,7 @@ class PlacementApiTest extends TestCase
         ]);
 
         // Log 2 impressions (reaching daily limit)
-        \App\Models\CampaignLog::factory()->count(2)->create([
+        CampaignLog::factory()->count(2)->create([
             'campaign_id' => $campaign->id,
             'event_type' => 'impression',
             'created_at' => now(),

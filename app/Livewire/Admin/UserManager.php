@@ -17,14 +17,23 @@ class UserManager extends Component
     use WithPagination;
 
     public $search = '';
+
     public $roleFilter = '';
+
     public $showModal = false;
+
     public $selectedUserId = null;
+
     public $name = '';
+
     public $email = '';
+
     public $role = 'student';
+
     public $phone = '';
+
     public $password = '';
+
     public $password_confirmation = '';
 
     protected $queryString = ['search', 'roleFilter'];
@@ -86,7 +95,7 @@ class UserManager extends Component
         $this->validate($rules);
 
         if ($isCreate) {
-            $user = new User();
+            $user = new User;
             $user->name = $this->name;
             $user->email = strtolower(trim($this->email));
             $user->role = $this->role;
@@ -111,6 +120,7 @@ class UserManager extends Component
 
             if ($user->id === $actor->id && $this->role !== 'super_admin') {
                 $this->addError('role', 'Super Admin tidak dapat menurunkan role akunnya sendiri.');
+
                 return;
             }
 
@@ -155,6 +165,7 @@ class UserManager extends Component
         $user = User::findOrFail($id);
         if ($user->id === $actor->id) {
             session()->flash('error', 'Super Admin tidak dapat menghapus akunnya sendiri.');
+
             return;
         }
 

@@ -6,7 +6,10 @@ use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\SponsorTier;
 use App\Models\User;
+use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -17,7 +20,7 @@ class SponsorProductApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\SponsorTierSeeder::class);
+        $this->seed(SponsorTierSeeder::class);
     }
 
     private function adminUser(): User
@@ -28,6 +31,7 @@ class SponsorProductApiTest extends TestCase
     private function createSponsorWithTier(string $tierSlug = 'gold'): Sponsor
     {
         $tier = SponsorTier::where('slug', $tierSlug)->first();
+
         return Sponsor::factory()->create(['tier_id' => $tier->id, 'tier' => $tierSlug]);
     }
 
@@ -258,20 +262,20 @@ class SponsorProductApiTest extends TestCase
     #[Test]
     public function test_upload_image_ignores_client_extension(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('public');
+        Storage::fake('public');
         $product = $this->ownedProduct();
-        $img = \Illuminate\Http\UploadedFile::fake()->image('a.png', 10, 10);
+        $img = UploadedFile::fake()->image('a.png', 10, 10);
         $png = file_get_contents($img->getRealPath());
         // A real UploadedFile, so MIME is sniffed from content like in production (fakes trust the name).
         $tmp = tempnam(sys_get_temp_dir(), 'pg');
         file_put_contents($tmp, $png.'<script>alert(1)</script>');
-        $polyglot = new \Illuminate\Http\UploadedFile($tmp, 'x.html', null, null, true);
+        $polyglot = new UploadedFile($tmp, 'x.html', null, null, true);
 
         $path = $this->postJson("/api/v1/products/{$product->id}/image", ['image' => $polyglot])
             ->assertOk()->json('data.image_path');
 
         $this->assertStringEndsWith('.png', $path);
-        $this->assertSame([], preg_grep('/\.html$/', \Illuminate\Support\Facades\Storage::disk('public')->allFiles()));
+        $this->assertSame([], preg_grep('/\.html$/', Storage::disk('public')->allFiles()));
     }
 
     #[Test]

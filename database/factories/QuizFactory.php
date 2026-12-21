@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Quiz;
 use App\Models\LearningMaterial;
+use App\Models\Quiz;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

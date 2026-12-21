@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\BenefitCategory;
 use App\Models\Sponsor;
-use App\Models\SponsorBenefitOverride;
 use App\Models\SponsorProduct;
 use App\Models\SponsorTier;
 use App\Policies\SponsorPolicy;
@@ -59,6 +58,7 @@ class SponsorApiController extends Controller
                 'icon_url' => $tier?->icon_url
                     ? Storage::disk('public')->url($tier->icon_url) : null,
             ];
+
             return $sponsor;
         });
 
@@ -82,11 +82,11 @@ class SponsorApiController extends Controller
     public function showcase(): JsonResponse
     {
         $sponsors = Sponsor::with([
-                'sponsorTier',
-                'products' => function ($q) {
-                    $q->where('is_active', true)->orderBy('order')->take(8);
-                }
-            ])
+            'sponsorTier',
+            'products' => function ($q) {
+                $q->where('is_active', true)->orderBy('order')->take(8);
+            },
+        ])
             ->where('is_active', true)
             ->orderByDesc('weight')
             ->orderBy('id')
@@ -148,6 +148,7 @@ class SponsorApiController extends Controller
                     if ($pImage && ! str_starts_with($pImage, 'http') && ! str_starts_with($pImage, 'assets/')) {
                         $pImage = Storage::disk('public')->url($pImage);
                     }
+
                     return [
                         'id' => $p->id,
                         'name' => $p->name,
@@ -426,7 +427,7 @@ class SponsorApiController extends Controller
         $path = $validated['logo']->store('sponsors/logos', 'public');
 
         $sponsor->update(['logo_path' => $path]);
-        $url = asset('storage/' . ltrim($path, '/'));
+        $url = asset('storage/'.ltrim($path, '/'));
 
         return response()->json([
             'success' => true,
@@ -467,11 +468,11 @@ class SponsorApiController extends Controller
 
         $updates = [];
 
-        if (!empty($validated['header_banner'])) {
+        if (! empty($validated['header_banner'])) {
             $updates['co_branding_header_url'] = $validated['header_banner']->store('sponsor/co-branding', 'public');
         }
 
-        if (!empty($validated['splash_logo'])) {
+        if (! empty($validated['splash_logo'])) {
             $updates['co_branding_splash_url'] = $validated['splash_logo']->store('sponsor/co-branding', 'public');
         }
 

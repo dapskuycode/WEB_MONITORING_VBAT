@@ -13,21 +13,31 @@ class ContentManager extends Component
     use WithPagination;
 
     public $activeTab = 'info';
+
     public $showInfoModal = false;
+
     public $showLegalModal = false;
 
     // Info form
     public $infoId;
+
     public $infoSlug;
+
     public $infoTitle;
+
     public $infoContent;
+
     public $infoPremiumOnly = false;
+
     public $infoWhatsappNumber;
 
     // Legal form
     public $legalId;
+
     public $legalType;
+
     public $legalVersion;
+
     public $legalContent;
 
     public function openInfoModal($id = null)

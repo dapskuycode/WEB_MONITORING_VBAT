@@ -2,9 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\BenefitCategory;
-use App\Models\SponsorProduct;
 use App\Models\Sponsor;
+use App\Models\SponsorProduct;
 use App\Models\SponsorTier;
 use App\Models\User;
 use Database\Seeders\SponsorTierSeeder;
@@ -142,14 +141,14 @@ class SponsorDashboardTest extends TestCase
             ->call('toggleStatus', $sponsor->id);
 
         $sponsor->refresh();
-        $this->assertFalse((bool)$sponsor->is_active);
+        $this->assertFalse((bool) $sponsor->is_active);
 
         Livewire::actingAs($this->admin)
             ->test('admin.sponsor-manager')
             ->call('toggleStatus', $sponsor->id);
 
         $sponsor->refresh();
-        $this->assertTrue((bool)$sponsor->is_active);
+        $this->assertTrue((bool) $sponsor->is_active);
     }
 
     public function test_open_detail_modal_shows_profile_and_benefits()
@@ -190,7 +189,7 @@ class SponsorDashboardTest extends TestCase
         $this->assertNotNull($sponsor);
         $this->assertEquals('gold', $sponsor->tier);
         $this->assertEquals(35, $sponsor->weight); // Gold SOV is 35
-        $this->assertTrue((bool)$sponsor->is_active);
+        $this->assertTrue((bool) $sponsor->is_active);
     }
 
     public function test_inactive_sponsor_products_are_hidden_from_public_api()
@@ -220,7 +219,7 @@ class SponsorDashboardTest extends TestCase
 
     public function test_admin_can_upload_valid_sponsor_logo()
     {
-        if (!extension_loaded('gd')) {
+        if (! extension_loaded('gd')) {
             $this->markTestSkipped('GD extension not installed');
         }
 
@@ -291,7 +290,7 @@ class SponsorDashboardTest extends TestCase
 
     public function test_sponsor_can_upload_logo_from_sponsor_portal_dashboard()
     {
-        if (!extension_loaded('gd')) {
+        if (! extension_loaded('gd')) {
             $this->markTestSkipped('GD extension not installed');
         }
 

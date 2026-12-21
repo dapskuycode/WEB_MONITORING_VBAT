@@ -88,24 +88,24 @@ class PublicMediaProxyTest extends TestCase
     // so the public proxy stays image-only (main's PDF/CSV allowance is intentionally not merged).
     public function test_pdf_in_public_storage_is_not_served_by_public_proxy(): void
     {
-        $this->writeTemp(storage_path('app/public/'.$this->name.'.pdf'), "%PDF-1.4
+        $this->writeTemp(storage_path('app/public/'.$this->name.'.pdf'), '%PDF-1.4
 1 0 obj
 <<>>
 endobj
 trailer
 <<>>
 %%EOF
-");
+');
 
         $this->assertBothRoutes($this->name.'.pdf', 404);
     }
 
     public function test_csv_in_public_storage_is_not_served_by_public_proxy(): void
     {
-        $this->writeTemp(storage_path('app/public/'.$this->name.'.csv'), "id,name
+        $this->writeTemp(storage_path('app/public/'.$this->name.'.csv'), 'id,name
 1,Andi
 2,Budi
-");
+');
 
         $this->assertBothRoutes($this->name.'.csv', 404);
     }

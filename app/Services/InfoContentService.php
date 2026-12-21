@@ -3,14 +3,13 @@
 namespace App\Services;
 
 use App\Models\InfoContent;
-use Illuminate\Support\Str;
 
 class InfoContentService
 {
     public static function getWhatsAppCTA(InfoContent $content, bool $isPremium): ?string
     {
         // CTA hanya untuk premium
-        if (!$isPremium || !$content->is_premium || !$content->whatsapp_number) {
+        if (! $isPremium || ! $content->is_premium || ! $content->whatsapp_number) {
             return null;
         }
 
@@ -24,7 +23,7 @@ class InfoContentService
 
         $message = "Halo, saya tertarik dengan: {$title}";
 
-        return "https://wa.me/{$cleanNumber}?text=" . urlencode($message);
+        return "https://wa.me/{$cleanNumber}?text=".urlencode($message);
     }
 
     public static function isWhatsAppConfigured(string $number): bool

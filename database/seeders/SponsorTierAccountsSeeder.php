@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
-use App\Models\SponsorTier;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -84,7 +83,7 @@ class SponsorTierAccountsSeeder extends Seeder
                     'role' => 'sponsor',
                     'birth_date' => '1990-01-01',
                     'gender' => 'male',
-                    'phone' => '0812' . rand(10000000, 99999999),
+                    'phone' => '0812'.rand(10000000, 99999999),
                     'profile_completed' => true,
                 ]
             );
@@ -102,7 +101,7 @@ class SponsorTierAccountsSeeder extends Seeder
                     'phone' => $user->phone,
                     'whatsapp' => '628123456789',
                     'is_active' => true,
-                    'website_url' => 'https://shopee.co.id/' . $cfg['sponsor_slug'],
+                    'website_url' => 'https://shopee.co.id/'.$cfg['sponsor_slug'],
                 ]
             );
 
@@ -110,27 +109,27 @@ class SponsorTierAccountsSeeder extends Seeder
             if ($sponsor->products()->count() < 2) {
                 SponsorProduct::create([
                     'sponsor_id' => $sponsor->id,
-                    'name' => 'Produk Unggulan ' . $cfg['sponsor_name'] . ' #1',
-                    'slug' => $cfg['sponsor_slug'] . '-item-1-' . time(),
+                    'name' => 'Produk Unggulan '.$cfg['sponsor_name'].' #1',
+                    'slug' => $cfg['sponsor_slug'].'-item-1-'.time(),
                     'description' => 'Produk sampel kualitas standar industri servis ponsel profesional.',
                     'price' => 150000,
                     'discount_price' => 125000,
                     'image_path' => 'assets/images/sample_product.png',
-                    'shopee_url' => 'https://shopee.co.id/' . $cfg['sponsor_slug'],
-                    'tokopedia_url' => 'https://tokopedia.com/' . $cfg['sponsor_slug'],
+                    'shopee_url' => 'https://shopee.co.id/'.$cfg['sponsor_slug'],
+                    'tokopedia_url' => 'https://tokopedia.com/'.$cfg['sponsor_slug'],
                     'is_active' => true,
                 ]);
 
                 SponsorProduct::create([
                     'sponsor_id' => $sponsor->id,
-                    'name' => 'Aksesoris Tambahan ' . $cfg['sponsor_name'] . ' #2',
-                    'slug' => $cfg['sponsor_slug'] . '-item-2-' . time(),
+                    'name' => 'Aksesoris Tambahan '.$cfg['sponsor_name'].' #2',
+                    'slug' => $cfg['sponsor_slug'].'-item-2-'.time(),
                     'description' => 'Perlengkapan komplementer untuk melengkapi meja servis teknisi.',
                     'price' => 75000,
                     'discount_price' => 60000,
                     'image_path' => 'assets/images/sample_product.png',
-                    'shopee_url' => 'https://shopee.co.id/' . $cfg['sponsor_slug'],
-                    'tokopedia_url' => 'https://tokopedia.com/' . $cfg['sponsor_slug'],
+                    'shopee_url' => 'https://shopee.co.id/'.$cfg['sponsor_slug'],
+                    'tokopedia_url' => 'https://tokopedia.com/'.$cfg['sponsor_slug'],
                     'is_active' => true,
                 ]);
             }

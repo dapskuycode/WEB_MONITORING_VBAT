@@ -12,7 +12,7 @@ class LegalController extends Controller
     {
         $legal = LegalContent::getLatest('terms');
 
-        if (!$legal) {
+        if (! $legal) {
             return response()->json(['success' => false, 'message' => 'Not found'], 404);
         }
 
@@ -31,7 +31,7 @@ class LegalController extends Controller
     {
         $legal = LegalContent::getLatest('privacy');
 
-        if (!$legal) {
+        if (! $legal) {
             return response()->json(['success' => false, 'message' => 'Not found'], 404);
         }
 
@@ -50,7 +50,7 @@ class LegalController extends Controller
     {
         $legal = LegalContent::getLatest('about');
 
-        if (!$legal) {
+        if (! $legal) {
             return response()->json(['success' => false, 'message' => 'Not found'], 404);
         }
 
@@ -69,7 +69,7 @@ class LegalController extends Controller
     {
         $legal = LegalContent::getLatest('consent');
 
-        if (!$legal) {
+        if (! $legal) {
             return response()->json(['success' => false, 'message' => 'Not found'], 404);
         }
 

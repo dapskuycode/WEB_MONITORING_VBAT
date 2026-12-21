@@ -57,7 +57,7 @@ class AdminUserApiController extends Controller
         $actor = $request->user();
 
         $user = DB::transaction(function () use ($validated, $actor, $request) {
-            $user = new User();
+            $user = new User;
             $user->name = $validated['name'];
             $user->email = strtolower(trim($validated['email']));
             $user->password = Hash::make($validated['password']);

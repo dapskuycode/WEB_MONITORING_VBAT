@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\Membership;
 use App\Models\User;
 use App\Services\MembershipService;
 use App\Services\ToastService;
@@ -14,8 +13,11 @@ class MembershipManager extends Component
     use WithPagination;
 
     public $search = '';
+
     public $selectedUser;
+
     public $showIssueModal = false;
+
     public $tier = 'basic';
 
     public function mount()
@@ -36,7 +38,7 @@ class MembershipManager extends Component
 
     public function issueMembership()
     {
-        if (!$this->selectedUser) {
+        if (! $this->selectedUser) {
             return;
         }
 
@@ -50,7 +52,7 @@ class MembershipManager extends Component
     public function render()
     {
         $users = User::query()
-            ->when($this->search, fn($q) => $q->where('name', 'like', "%{$this->search}%")
+            ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%")
                 ->orWhere('email', 'like', "%{$this->search}%"))
             ->with('membership')
             ->paginate(20);

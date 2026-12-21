@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\AdminNotificationService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +18,7 @@ class SponsorProduct extends Model
     {
         // REQ-ANA-02: fire admin notification when sponsor creates/updates/deletes a product
         static::created(function (self $product) {
-            app(\App\Services\AdminNotificationService::class)->notify(
+            app(AdminNotificationService::class)->notify(
                 type: 'product.uploaded',
                 title: 'New product uploaded',
                 body: "Sponsor product #{$product->id} ({$product->name}) was uploaded.",
@@ -30,7 +31,7 @@ class SponsorProduct extends Model
         });
 
         static::updated(function (self $product) {
-            app(\App\Services\AdminNotificationService::class)->notify(
+            app(AdminNotificationService::class)->notify(
                 type: 'product.edited',
                 title: 'Product edited',
                 body: "Sponsor product #{$product->id} was edited.",
@@ -43,7 +44,7 @@ class SponsorProduct extends Model
         });
 
         static::deleted(function (self $product) {
-            app(\App\Services\AdminNotificationService::class)->notify(
+            app(AdminNotificationService::class)->notify(
                 type: 'product.deleted',
                 title: 'Product deleted',
                 body: "Sponsor product #{$product->id} was deleted.",

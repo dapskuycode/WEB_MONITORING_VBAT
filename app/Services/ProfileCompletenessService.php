@@ -31,6 +31,6 @@ class ProfileCompletenessService
             'address' => $user->address,
         ];
 
-        return array_keys(array_filter($required, fn($v) => !$v));
+        return array_keys(array_filter($required, fn ($v) => ! $v));
     }
 }

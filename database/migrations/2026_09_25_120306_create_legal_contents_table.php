@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('content');
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
-            
+
             $table->unique(['type', 'version']);
         });
     }

@@ -28,11 +28,11 @@ return new class extends Migration
         // 2. Update best_deals: add selection tracking
         Schema::table('best_deals', function (Blueprint $table) {
             $table->foreignId('selected_by')->nullable()->after('is_active')
-                  ->constrained('users')->nullOnDelete();
+                ->constrained('users')->nullOnDelete();
             $table->string('selection_type', 20)->default('manual') // manual, auto, none
-                  ->after('selected_by');
+                ->after('selected_by');
             $table->foreignId('sponsor_product_id')->nullable()->after('selection_type')
-                  ->constrained('sponsor_products')->nullOnDelete();
+                ->constrained('sponsor_products')->nullOnDelete();
         });
 
         // 3. Update campaign_logs: add placement context

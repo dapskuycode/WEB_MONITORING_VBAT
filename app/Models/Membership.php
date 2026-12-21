@@ -50,6 +50,7 @@ class Membership extends Model
     {
         $date = now()->format('Ym');
         $random = strtoupper(substr(md5(uniqid('', true)), 0, 6));
-        return $prefix . '-' . $date . '-' . $random;
+
+        return $prefix.'-'.$date.'-'.$random;
     }
 }

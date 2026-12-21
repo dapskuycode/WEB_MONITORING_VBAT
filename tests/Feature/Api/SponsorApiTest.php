@@ -2,11 +2,10 @@
 
 namespace Tests\Feature\Api;
 
-use App\Models\City;
-use App\Models\Province;
 use App\Models\Sponsor;
 use App\Models\SponsorTier;
 use App\Models\User;
+use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +19,7 @@ class SponsorApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\SponsorTierSeeder::class);
+        $this->seed(SponsorTierSeeder::class);
     }
 
     #[Test]
@@ -175,7 +174,7 @@ class SponsorApiTest extends TestCase
     #[Test]
     public function test_admin_can_upload_sponsor_logo(): void
     {
-        if (!extension_loaded('gd')) {
+        if (! extension_loaded('gd')) {
             $this->markTestSkipped('GD extension not installed');
         }
 
@@ -202,7 +201,7 @@ class SponsorApiTest extends TestCase
     #[Test]
     public function test_sponsor_can_upload_own_logo(): void
     {
-        if (!extension_loaded('gd')) {
+        if (! extension_loaded('gd')) {
             $this->markTestSkipped('GD extension not installed');
         }
 
@@ -231,7 +230,7 @@ class SponsorApiTest extends TestCase
     #[Test]
     public function test_sponsor_cannot_upload_logo_for_other_sponsor(): void
     {
-        if (!extension_loaded('gd')) {
+        if (! extension_loaded('gd')) {
             $this->markTestSkipped('GD extension not installed');
         }
 

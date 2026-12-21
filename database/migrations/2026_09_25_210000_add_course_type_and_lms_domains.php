@@ -11,8 +11,8 @@ return new class extends Migration
         // 1. Course type for Free Class / Android / iPhone / Hardware Solution
         Schema::table('courses', function (Blueprint $table) {
             $table->enum('type', ['free_class', 'android', 'iphone', 'hardware_solution'])
-                  ->default('android')
-                  ->after('status');
+                ->default('android')
+                ->after('status');
             $table->boolean('is_free_class')->default(false)->after('type');
             $table->timestamp('published_at')->nullable()->after('is_free_class');
             $table->timestamp('archived_at')->nullable()->after('published_at');

@@ -128,7 +128,7 @@ class FeedApiTest extends TestCase
         $this->assertNotNull($meta['next_cursor']);
 
         // Second page
-        $response2 = $this->getJson('/api/v1/feed/shop?per_page=10&cursor=' . $meta['next_cursor']);
+        $response2 = $this->getJson('/api/v1/feed/shop?per_page=10&cursor='.$meta['next_cursor']);
         $response2->assertOk();
 
         $items1 = $response1->json('data');
@@ -328,7 +328,7 @@ class FeedApiTest extends TestCase
         $this->assertNotNull($meta1['next_cursor']);
 
         // Second page
-        $response2 = $this->getJson('/api/v1/feed/home?per_page=5&cursor=' . $meta1['next_cursor']);
+        $response2 = $this->getJson('/api/v1/feed/home?per_page=5&cursor='.$meta1['next_cursor']);
         $response2->assertOk();
         $meta2 = $response2->json('meta');
         $this->assertFalse($meta2['has_more']);
@@ -336,8 +336,8 @@ class FeedApiTest extends TestCase
 
         // No duplicates — compare composite identity (content_type + id), since
         // products and materials live in separate tables with overlapping id ranges.
-        $keys1 = array_map(fn ($i) => $i['content_type'] . ':' . $i['id'], $response1->json('data'));
-        $keys2 = array_map(fn ($i) => $i['content_type'] . ':' . $i['id'], $response2->json('data'));
+        $keys1 = array_map(fn ($i) => $i['content_type'].':'.$i['id'], $response1->json('data'));
+        $keys2 = array_map(fn ($i) => $i['content_type'].':'.$i['id'], $response2->json('data'));
         $this->assertEmpty(array_intersect($keys1, $keys2), 'Home feed pages should not have duplicate items');
     }
 
@@ -354,7 +354,7 @@ class FeedApiTest extends TestCase
         $cursor = null;
 
         for ($page = 1; $page <= 3; $page++) {
-            $url = '/api/v1/feed/shop?per_page=10' . ($cursor ? '&cursor=' . $cursor : '');
+            $url = '/api/v1/feed/shop?per_page=10'.($cursor ? '&cursor='.$cursor : '');
             $response = $this->getJson($url);
             $response->assertOk();
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\AdminNotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ class Campaign extends Model
     {
         // REQ-ANA-02: fire admin notification when sponsor creates/edits a campaign
         static::created(function (self $campaign) {
-            app(\App\Services\AdminNotificationService::class)->notify(
+            app(AdminNotificationService::class)->notify(
                 type: 'campaign.created',
                 title: 'New campaign created',
                 body: "Campaign #{$campaign->id} ({$campaign->title}) was created.",
@@ -29,7 +30,7 @@ class Campaign extends Model
         });
 
         static::updated(function (self $campaign) {
-            app(\App\Services\AdminNotificationService::class)->notify(
+            app(AdminNotificationService::class)->notify(
                 type: 'campaign.edited',
                 title: 'Campaign edited',
                 body: "Campaign #{$campaign->id} ({$campaign->title}) was edited.",

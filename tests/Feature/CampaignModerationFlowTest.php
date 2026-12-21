@@ -18,7 +18,9 @@ class CampaignModerationFlowTest extends TestCase
     use RefreshDatabase;
 
     protected Sponsor $sponsor;
+
     protected User $sponsorUser;
+
     protected User $adminUser;
 
     protected function setUp(): void

@@ -2,12 +2,12 @@
 
 namespace App\Livewire;
 
-use App\Models\Campaign;
 use App\Models\BestDeal;
+use App\Models\Campaign;
+use App\Models\FeedConfig;
+use App\Models\PlacementConfig;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
-use App\Models\PlacementConfig;
-use App\Models\FeedConfig;
 use App\Support\CampaignMediaRules;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -21,47 +21,77 @@ class FeedManager extends Component
 
     // Campaign properties
     public $selectedCampaignId = null;
+
     public $campaignTitle = '';
+
     public $campaignSponsorId = null;
+
     public $campaignPlacementType = 'hero_slider';
+
     public $campaignMediaFile = null;
+
     public $campaignMediaType = 'image';
+
     public $campaignTargetUrl = '';
+
     public $campaignDescription = '';
+
     public $campaignDailyLimit = 1000;
+
     public $campaignWeight = 1;
+
     public $campaignStartDate = '';
+
     public $campaignEndDate = '';
+
     public $campaignStatus = 'draft';
 
     // BestDeal properties
     public $selectedBestDealId = null;
+
     public $bestDealTitle = '';
+
     public $bestDealDescription = '';
+
     public $bestDealBannerFile = null;
+
     public $bestDealStartAt = '';
+
     public $bestDealEndAt = '';
+
     public $bestDealIsActive = true;
+
     public $bestDealSponsorProductId = null;
+
     public $bestDealProducts = [];
 
     // PlacementConfig properties
     public $selectedPlacementId = null;
+
     public $placementType = '';
+
     public $placementEnabled = true;
+
     public $placementProbability = 50;
+
     public $placementMaxDaily = null;
 
     // FeedConfig properties
     public $selectedFeedId = null;
+
     public $feedType = '';
+
     public $feedEnabled = true;
+
     public $feedProbability = 50;
 
     // Filters
     public $campaignSearch = '';
+
     public $sponsorFilter = '';
+
     public $placementFilter = '';
+
     public $statusFilter = '';
 
     public function mount()
@@ -87,10 +117,10 @@ class FeedManager extends Component
     private function getCampaigns()
     {
         return Campaign::with('sponsor')
-            ->when($this->campaignSearch, fn($q) => $q->where('title', 'like', "%{$this->campaignSearch}%"))
-            ->when($this->sponsorFilter, fn($q) => $q->where('sponsor_id', $this->sponsorFilter))
-            ->when($this->placementFilter, fn($q) => $q->where('placement_type', $this->placementFilter))
-            ->when($this->statusFilter, fn($q) => $q->where('status', $this->statusFilter))
+            ->when($this->campaignSearch, fn ($q) => $q->where('title', 'like', "%{$this->campaignSearch}%"))
+            ->when($this->sponsorFilter, fn ($q) => $q->where('sponsor_id', $this->sponsorFilter))
+            ->when($this->placementFilter, fn ($q) => $q->where('placement_type', $this->placementFilter))
+            ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))
             ->orderBy('created_at', 'desc')
             ->paginate(10);
     }
@@ -201,11 +231,11 @@ class FeedManager extends Component
             'bestDealTitle' => 'required|string|max:255',
             'bestDealSponsorProductId' => 'nullable|exists:sponsor_products,id',
             // BUG-026: banner hanya gambar aman (tanpa SVG/HTML); nullable agar banner lama tetap saat edit.
-            'bestDealBannerFile' => \App\Support\CampaignMediaRules::thumbnail(),
+            'bestDealBannerFile' => CampaignMediaRules::thumbnail(),
         ], [
-            'bestDealBannerFile.image' => \App\Support\CampaignMediaRules::MESSAGES['thumbnailFile.image'],
-            'bestDealBannerFile.mimes' => \App\Support\CampaignMediaRules::MESSAGES['thumbnailFile.mimes'],
-            'bestDealBannerFile.mimetypes' => \App\Support\CampaignMediaRules::MESSAGES['thumbnailFile.mimetypes'],
+            'bestDealBannerFile.image' => CampaignMediaRules::MESSAGES['thumbnailFile.image'],
+            'bestDealBannerFile.mimes' => CampaignMediaRules::MESSAGES['thumbnailFile.mimes'],
+            'bestDealBannerFile.mimetypes' => CampaignMediaRules::MESSAGES['thumbnailFile.mimetypes'],
         ]);
 
         $data = [
@@ -231,7 +261,7 @@ class FeedManager extends Component
         }
 
         // Sync products
-        if (!empty($this->bestDealProducts)) {
+        if (! empty($this->bestDealProducts)) {
             $bestDeal->products()->sync($this->bestDealProducts);
         }
 

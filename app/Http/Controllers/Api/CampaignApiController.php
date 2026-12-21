@@ -11,6 +11,7 @@ use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Services\ProductPricingService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 
 class CampaignApiController extends Controller
 {
@@ -421,7 +422,7 @@ class CampaignApiController extends Controller
      * insertion_interval) and each campaign's daily_limit.
      *
      * @param  array<int, string>  $placementTypes
-     * @return array{campaigns: \Illuminate\Support\Collection<int, array<string, mixed>>, placement: array<string, mixed>}
+     * @return array{campaigns: Collection<int, array<string, mixed>>, placement: array<string, mixed>}
      */
     private function selectCampaignsForPlacement(
         array $placementTypes,

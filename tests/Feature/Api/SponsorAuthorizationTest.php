@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\Sponsor;
 use App\Models\SponsorTier;
 use App\Models\User;
+use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -28,7 +29,7 @@ class SponsorAuthorizationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\SponsorTierSeeder::class);
+        $this->seed(SponsorTierSeeder::class);
 
         $this->student = User::factory()->create(['role' => 'student']);
         $this->sponsorUser = User::factory()->create(['role' => 'sponsor']);

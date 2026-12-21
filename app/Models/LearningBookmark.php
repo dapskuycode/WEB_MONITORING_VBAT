@@ -26,9 +26,6 @@ class LearningBookmark extends Model
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * @return MorphTo
-     */
     public function bookmarkable(): MorphTo
     {
         return $this->morphTo();

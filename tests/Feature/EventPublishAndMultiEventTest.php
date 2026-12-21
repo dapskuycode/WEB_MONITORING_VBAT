@@ -3,10 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\DiscountEvent;
-use App\Models\Sponsor;
-use App\Models\SponsorProduct;
-use App\Models\SponsorTier;
-use App\Models\User;
 use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;

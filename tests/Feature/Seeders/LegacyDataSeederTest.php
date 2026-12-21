@@ -4,6 +4,8 @@ namespace Tests\Feature\Seeders;
 
 use App\Models\User;
 use Database\Seeders\LegacyDataSeeder;
+use Database\Seeders\SponsorTierAccountsSeeder;
+use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -36,14 +38,14 @@ class LegacyDataSeederTest extends TestCase
     public function test_rerun_keeps_changed_password_and_name_of_existing_users(): void
     {
         $this->seed(LegacyDataSeeder::class);
-        $this->seed(\Database\Seeders\SponsorTierSeeder::class);
-        $this->seed(\Database\Seeders\SponsorTierAccountsSeeder::class);
+        $this->seed(SponsorTierSeeder::class);
+        $this->seed(SponsorTierAccountsSeeder::class);
 
         $emails = ['admin@vbatponsel.com', 'sponsor@braderparts.com', 'sponsor@diamond.com', 'andi@teknisi.id'];
         User::whereIn('email', $emails)->get()->each->update(['password' => Hash::make('rahasia-baru'), 'name' => 'Nama Asli']);
 
         $this->seed(LegacyDataSeeder::class);
-        $this->seed(\Database\Seeders\SponsorTierAccountsSeeder::class);
+        $this->seed(SponsorTierAccountsSeeder::class);
 
         foreach ($emails as $email) {
             $user = User::where('email', $email)->firstOrFail();

@@ -179,7 +179,6 @@ class FeedService
     /**
      * Cursor-based pagination for Eloquent query.
      *
-     * @param Builder $query
      * @return Collection<int, mixed>
      */
     private function cursorPaginate(Builder $query, ?string $cursor, int $perPage): Collection
@@ -239,7 +238,7 @@ class FeedService
     /**
      * Insert banner items into feed at configured intervals, honoring max_banners and daily_limit.
      *
-     * @param Collection<int, array<string, mixed>> $items
+     * @param  Collection<int, array<string, mixed>>  $items
      * @return Collection<int, array<string, mixed>>
      */
     private function insertBanners(Collection $items, ?FeedConfig $config, string $feedType): Collection
@@ -319,7 +318,7 @@ class FeedService
             'shopee_url' => $p->shopee_url,
             'tokopedia_url' => $p->tokopedia_url,
             'rating' => $p->rating ? (string) $p->rating : null,
-            'sold' => $p->sold_count !== null ? (string) $p->sold_count . '+' : null,
+            'sold' => $p->sold_count !== null ? (string) $p->sold_count.'+' : null,
             'partner_logo' => $sponsorLogo,
             'sponsor_logo' => $sponsorLogo,
             'sponsor' => [
@@ -444,9 +443,8 @@ class FeedService
      * type, we must exclude items that would have already been consumed by the cursor
      * position, accounting for cross-type ordering via TYPE_RANK.
      *
-     * @param Builder $query
-     * @param array<string, mixed> $cut
-     * @param string $currentType 'product' or 'material'
+     * @param  array<string, mixed>  $cut
+     * @param  string  $currentType  'product' or 'material'
      */
     private function applyHomeCursor(Builder $query, array $cut, string $currentType): void
     {

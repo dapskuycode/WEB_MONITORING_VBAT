@@ -12,8 +12,11 @@ use Illuminate\Support\Str;
 class MidtransService
 {
     private string $serverKey;
+
     private string $clientKey;
+
     private string $snapUrl;
+
     private bool $isProduction;
 
     public function __construct()
@@ -64,7 +67,7 @@ class MidtransService
     ): array {
         $this->ensureServerKey();
 
-        $orderId = 'VBAT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8));
+        $orderId = 'VBAT-'.now()->format('Ymd').'-'.strtoupper(Str::random(8));
 
         // Harga dihitung di server dari paket dan aturan promo, tidak pernah dari klien.
         $price = app(AccessRuleService::class)->bestPrice($user, $package)['price'];
@@ -98,7 +101,7 @@ class MidtransService
                 'name' => $package->name,
             ]],
             'callbacks' => [
-                'finish' => config('app.url') . '/payment/finish',
+                'finish' => config('app.url').'/payment/finish',
             ],
         ];
 
@@ -108,7 +111,7 @@ class MidtransService
 
         if ($response->failed()) {
             $transaction->update(['status' => 'failed']);
-            throw new \RuntimeException('Midtrans API error: ' . $response->body());
+            throw new \RuntimeException('Midtrans API error: '.$response->body());
         }
 
         $data = $response->json();
@@ -135,7 +138,8 @@ class MidtransService
             return false;
         }
 
-        $hash = hash('sha512', $orderId . $statusCode . $grossAmount . $this->serverKey);
+        $hash = hash('sha512', $orderId.$statusCode.$grossAmount.$this->serverKey);
+
         return hash_equals($hash, $signature);
     }
 
@@ -154,7 +158,7 @@ class MidtransService
             ->get($url);
 
         if ($response->failed()) {
-            throw new \RuntimeException('Failed to fetch transaction status: ' . $response->body());
+            throw new \RuntimeException('Failed to fetch transaction status: '.$response->body());
         }
 
         return $response->json();

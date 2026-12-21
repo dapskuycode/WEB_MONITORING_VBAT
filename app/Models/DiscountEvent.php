@@ -56,14 +56,15 @@ class DiscountEvent extends Model
     public function isOngoing(): bool
     {
         $now = now();
-        return (bool)$this->is_active 
-            && ($this->start_at === null || $this->start_at <= $now->copy()->addMinutes(1)) 
+
+        return (bool) $this->is_active
+            && ($this->start_at === null || $this->start_at <= $now->copy()->addMinutes(1))
             && ($this->end_at === null || $this->end_at >= $now);
     }
 
     public function isScheduled(): bool
     {
-        return (bool)$this->is_active && $this->start_at !== null && $this->start_at > now()->copy()->addMinutes(1);
+        return (bool) $this->is_active && $this->start_at !== null && $this->start_at > now()->copy()->addMinutes(1);
     }
 
     public function isExpired(): bool

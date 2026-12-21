@@ -8,9 +8,13 @@ class LmsConfig extends Model
 {
     // Config keys for LMS domain (all configurable via Admin)
     public const KEY_VIDEO_COMPLETION_THRESHOLD = 'video_completion_threshold';
+
     public const KEY_HARDWARE_SOLUTION_THRESHOLD = 'hardware_solution_threshold';
+
     public const KEY_QUIZ_DEFAULT_MAX_ATTEMPTS = 'quiz_default_max_attempts';
+
     public const KEY_QUIZ_DEFAULT_PASSING_SCORE = 'quiz_default_passing_score';
+
     public const KEY_ALUMNI_CUTOFF_DATE = 'alumni_cutoff_date';
 
     // Default values (NOT hardcoded in business logic — read from DB)
@@ -44,6 +48,7 @@ class LmsConfig extends Model
         if ($config) {
             return self::castValue($config->value, $config->type);
         }
+
         return self::DEFAULTS[$key] ?? $default;
     }
 

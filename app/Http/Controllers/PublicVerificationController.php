@@ -95,7 +95,7 @@ class PublicVerificationController extends Controller
                 return $part;
             }
 
-            return mb_substr($part, 0, 2) . str_repeat('*', max(1, mb_strlen($part) - 2));
+            return mb_substr($part, 0, 2).str_repeat('*', max(1, mb_strlen($part) - 2));
         }, $parts));
     }
 
@@ -109,18 +109,18 @@ class PublicVerificationController extends Controller
             $safeLabel = e($label);
             $safeValue = e((string) $value);
             $rowsHtml .= "<tr><td style=\"padding:10px 0;color:#64748B;font-size:14px;\">{$safeLabel}</td>"
-                . "<td style=\"padding:10px 0;color:#0F172A;font-size:14px;font-weight:600;text-align:right;\">{$safeValue}</td></tr>";
+                ."<td style=\"padding:10px 0;color:#0F172A;font-size:14px;font-weight:600;text-align:right;\">{$safeValue}</td></tr>";
         }
 
         return '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            . '<title>' . e($title) . ' — VBAT Ponsel</title></head>'
-            . '<body style="margin:0;background:#F5F7FA;font-family:system-ui,-apple-system,sans-serif;padding:24px;">'
-            . '<div style="max-width:480px;margin:32px auto;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px;">'
-            . "<span style=\"display:inline-block;background:{$badgeBg};color:{$badgeFg};padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;\">{$badgeText}</span>"
-            . '<h1 style="margin:14px 0 6px;font-size:20px;color:#0F172A;">' . e($title) . '</h1>'
-            . '<p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.5;">' . e($subtitle) . '</p>'
-            . '<table style="width:100%;border-collapse:collapse;border-top:1px solid #E2E8F0;">' . $rowsHtml . '</table>'
-            . '<p style="margin:20px 0 0;color:#94A3B8;font-size:12px;text-align:center;">Verifikasi Resmi · VBAT Ponsel</p>'
-            . '</div></body></html>';
+            .'<title>'.e($title).' — VBAT Ponsel</title></head>'
+            .'<body style="margin:0;background:#F5F7FA;font-family:system-ui,-apple-system,sans-serif;padding:24px;">'
+            .'<div style="max-width:480px;margin:32px auto;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px;">'
+            ."<span style=\"display:inline-block;background:{$badgeBg};color:{$badgeFg};padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;\">{$badgeText}</span>"
+            .'<h1 style="margin:14px 0 6px;font-size:20px;color:#0F172A;">'.e($title).'</h1>'
+            .'<p style="margin:0 0 18px;color:#475569;font-size:14px;line-height:1.5;">'.e($subtitle).'</p>'
+            .'<table style="width:100%;border-collapse:collapse;border-top:1px solid #E2E8F0;">'.$rowsHtml.'</table>'
+            .'<p style="margin:20px 0 0;color:#94A3B8;font-size:12px;text-align:center;">Verifikasi Resmi · VBAT Ponsel</p>'
+            .'</div></body></html>';
     }
 }

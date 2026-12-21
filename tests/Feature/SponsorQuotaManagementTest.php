@@ -6,6 +6,7 @@ use App\Models\Campaign;
 use App\Models\Sponsor;
 use App\Models\SponsorTier;
 use App\Models\User;
+use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,18 +20,19 @@ class SponsorQuotaManagementTest extends TestCase
     use RefreshDatabase;
 
     protected Sponsor $sponsor;
+
     protected User $sponsorUser;
 
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         // Force fresh tier_benefits - delete and reseed
         \DB::table('tier_benefits')->delete();
-        
+
         // Seed tier benefits for quota calculations
-        $this->seed(\Database\Seeders\SponsorTierSeeder::class);
-        
+        $this->seed(SponsorTierSeeder::class);
+
         $this->sponsorUser = User::factory()->create(['role' => 'sponsor']);
         $platinumTier = SponsorTier::where('slug', 'platinum')->firstOrFail();
         $this->sponsor = Sponsor::factory()->create([
@@ -129,12 +131,12 @@ class SponsorQuotaManagementTest extends TestCase
     {
         // Force reload tier_benefits - other tests may have polluted cache
         \DB::table('tier_benefits')->delete();
-        $this->seed(\Database\Seeders\SponsorTierSeeder::class);
+        $this->seed(SponsorTierSeeder::class);
         \Cache::flush();
-        
+
         // Clear model cache - force fresh DB query
         SponsorTier::clearBootedModels();
-        
+
         // Pin tier_id too: the factory picks a random tier_id, and quota is resolved from it.
         $tierId = fn (string $slug) => SponsorTier::where('slug', $slug)->firstOrFail()->id;
         $free = Sponsor::factory()->create(['tier' => 'free', 'tier_id' => $tierId('free')]);

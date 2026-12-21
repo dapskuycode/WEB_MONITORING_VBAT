@@ -3,7 +3,6 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\DiscountEvent;
-use App\Models\SponsorProduct;
 use App\Models\User;
 use App\Services\ProductPricingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;

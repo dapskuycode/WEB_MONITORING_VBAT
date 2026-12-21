@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Province;
 use App\Models\Sponsor;
 use App\Models\SponsorTier;
 use Illuminate\Database\Eloquent\Factories\Factory;

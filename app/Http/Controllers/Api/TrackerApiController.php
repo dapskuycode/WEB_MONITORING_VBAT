@@ -40,7 +40,7 @@ class TrackerApiController extends Controller
         if (! $product && $request->filled('product_name')) {
             $pName = trim($request->input('product_name'));
             $product = SponsorProduct::where('name', $pName)
-                ->orWhere('name', 'LIKE', '%' . $pName . '%')
+                ->orWhere('name', 'LIKE', '%'.$pName.'%')
                 ->first();
             if (! $product && str_contains(strtolower($pName), 'infinix')) {
                 $product = SponsorProduct::where('name', 'LIKE', '%Infinix%')->first();
@@ -102,7 +102,7 @@ class TrackerApiController extends Controller
         if (! $product && $request->filled('product_name')) {
             $pName = trim($request->input('product_name'));
             $product = SponsorProduct::where('name', $pName)
-                ->orWhere('name', 'LIKE', '%' . $pName . '%')
+                ->orWhere('name', 'LIKE', '%'.$pName.'%')
                 ->first();
             if (! $product && str_contains(strtolower($pName), 'infinix')) {
                 $product = SponsorProduct::where('name', 'LIKE', '%Infinix%')->first();
@@ -174,7 +174,7 @@ class TrackerApiController extends Controller
             return [
                 'id' => $p?->id,
                 'name' => $p?->name ?? 'Produk Sponsor',
-                'price' => 'Rp' . number_format($p?->price ?? 0, 0, ',', '.'),
+                'price' => 'Rp'.number_format($p?->price ?? 0, 0, ',', '.'),
                 'image' => $image ?? '',
                 'partner' => $p?->sponsor?->name ?? '',
                 'tier' => $p?->sponsor?->tier ?? '',

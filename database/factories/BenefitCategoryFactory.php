@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\BenefitCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 class BenefitCategoryFactory extends Factory
 {
@@ -14,7 +15,7 @@ class BenefitCategoryFactory extends Factory
         $name = $this->faker->unique()->words(2, true);
 
         return [
-            'slug' => \Illuminate\Support\Str::slug($name),
+            'slug' => Str::slug($name),
             'name' => $name,
             'description' => $this->faker->sentence(),
             'icon' => null,

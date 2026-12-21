@@ -2,16 +2,15 @@
 
 namespace Tests\Feature\Api;
 
-use App\Models\AdminAuditLog;
-use App\Models\AdminNotification;
 use App\Models\Campaign;
 use App\Models\PlacementConfig;
-use App\Models\PushNotification;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\SponsorTier;
 use App\Models\User;
+use App\Services\PlacementSelectionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -20,8 +19,11 @@ class GapClosingFeatureTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $sponsorUser;
+
     protected Sponsor $diamondSponsor;
+
     protected SponsorTier $diamondTier;
 
     protected function setUp(): void
@@ -68,7 +70,7 @@ class GapClosingFeatureTest extends TestCase
     #[Test]
     public function co_branding_upload_requires_auth(): void
     {
-        $response = $this->postJson('/api/v1/sponsors/' . $this->diamondSponsor->id . '/co-branding', []);
+        $response = $this->postJson('/api/v1/sponsors/'.$this->diamondSponsor->id.'/co-branding', []);
 
         $response->assertStatus(401);
     }
@@ -88,7 +90,7 @@ class GapClosingFeatureTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->sponsorUser)
-            ->postJson('/api/v1/sponsors/' . $bronzeSponsor->id . '/co-branding', []);
+            ->postJson('/api/v1/sponsors/'.$bronzeSponsor->id.'/co-branding', []);
 
         $response->assertStatus(403);
         $response->assertJsonFragment([
@@ -100,10 +102,10 @@ class GapClosingFeatureTest extends TestCase
     #[Test]
     public function co_branding_upload_accepts_header_banner_image(): void
     {
-        $file = \Illuminate\Http\UploadedFile::fake()->create('header.jpg', 100, 'image/jpeg');
+        $file = UploadedFile::fake()->create('header.jpg', 100, 'image/jpeg');
 
         $response = $this->actingAs($this->sponsorUser)
-            ->postJson('/api/v1/sponsors/' . $this->diamondSponsor->id . '/co-branding', [
+            ->postJson('/api/v1/sponsors/'.$this->diamondSponsor->id.'/co-branding', [
                 'header_banner' => $file,
             ]);
 
@@ -116,10 +118,10 @@ class GapClosingFeatureTest extends TestCase
     #[Test]
     public function co_branding_upload_accepts_splash_logo_image(): void
     {
-        $file = \Illuminate\Http\UploadedFile::fake()->create('splash.png', 50, 'image/png');
+        $file = UploadedFile::fake()->create('splash.png', 50, 'image/png');
 
         $response = $this->actingAs($this->sponsorUser)
-            ->postJson('/api/v1/sponsors/' . $this->diamondSponsor->id . '/co-branding', [
+            ->postJson('/api/v1/sponsors/'.$this->diamondSponsor->id.'/co-branding', [
                 'splash_logo' => $file,
             ]);
 
@@ -132,11 +134,11 @@ class GapClosingFeatureTest extends TestCase
     #[Test]
     public function co_branding_upload_accepts_both_files(): void
     {
-        $header = \Illuminate\Http\UploadedFile::fake()->create('header.jpg', 100, 'image/jpeg');
-        $splash = \Illuminate\Http\UploadedFile::fake()->create('splash.png', 50, 'image/png');
+        $header = UploadedFile::fake()->create('header.jpg', 100, 'image/jpeg');
+        $splash = UploadedFile::fake()->create('splash.png', 50, 'image/png');
 
         $response = $this->actingAs($this->sponsorUser)
-            ->postJson('/api/v1/sponsors/' . $this->diamondSponsor->id . '/co-branding', [
+            ->postJson('/api/v1/sponsors/'.$this->diamondSponsor->id.'/co-branding', [
                 'header_banner' => $header,
                 'splash_logo' => $splash,
             ]);
@@ -149,10 +151,10 @@ class GapClosingFeatureTest extends TestCase
     #[Test]
     public function co_branding_upload_rejects_non_image_files(): void
     {
-        $file = \Illuminate\Http\UploadedFile::fake()->create('document.pdf', 1000, 'application/pdf');
+        $file = UploadedFile::fake()->create('document.pdf', 1000, 'application/pdf');
 
         $response = $this->actingAs($this->sponsorUser)
-            ->postJson('/api/v1/sponsors/' . $this->diamondSponsor->id . '/co-branding', [
+            ->postJson('/api/v1/sponsors/'.$this->diamondSponsor->id.'/co-branding', [
                 'header_banner' => $file,
             ]);
 
@@ -163,7 +165,7 @@ class GapClosingFeatureTest extends TestCase
     public function co_branding_upload_rejects_empty_payload(): void
     {
         $response = $this->actingAs($this->sponsorUser)
-            ->postJson('/api/v1/sponsors/' . $this->diamondSponsor->id . '/co-branding', []);
+            ->postJson('/api/v1/sponsors/'.$this->diamondSponsor->id.'/co-branding', []);
 
         $response->assertStatus(422);
         $response->assertJsonFragment([
@@ -189,7 +191,7 @@ class GapClosingFeatureTest extends TestCase
             'order' => 1,
         ]);
 
-        $response = $this->getJson('/api/v1/sponsors/' . $this->diamondSponsor->id . '/storefront');
+        $response = $this->getJson('/api/v1/sponsors/'.$this->diamondSponsor->id.'/storefront');
 
         $response->assertStatus(200);
         $response->assertJson(['success' => true]);
@@ -224,7 +226,7 @@ class GapClosingFeatureTest extends TestCase
             'tier_id' => $this->diamondTier->id, 'weight' => 10, 'is_active' => false,
         ]);
 
-        $response = $this->getJson('/api/v1/sponsors/' . $inactiveSponsor->id . '/storefront');
+        $response = $this->getJson('/api/v1/sponsors/'.$inactiveSponsor->id.'/storefront');
         $response->assertStatus(404);
     }
 
@@ -245,7 +247,7 @@ class GapClosingFeatureTest extends TestCase
         }
 
         // Default per_page=20 should return 20 items
-        $response = $this->getJson('/api/v1/sponsors/' . $this->diamondSponsor->id . '/storefront?per_page=20');
+        $response = $this->getJson('/api/v1/sponsors/'.$this->diamondSponsor->id.'/storefront?per_page=20');
         $response->assertStatus(200);
         $this->assertCount(20, $response->json('data.products'));
         $this->assertEquals(25, $response->json('meta.total_products'));
@@ -287,7 +289,7 @@ class GapClosingFeatureTest extends TestCase
 
         // Try to activate the 7th
         $response = $this->actingAs($this->admin)
-            ->putJson('/api/v1/admin/campaigns/' . $seventhCampaign->id, [
+            ->putJson('/api/v1/admin/campaigns/'.$seventhCampaign->id, [
                 'status' => 'active',
             ]);
 
@@ -326,7 +328,7 @@ class GapClosingFeatureTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->admin)
-            ->putJson('/api/v1/admin/campaigns/' . $sixthCampaign->id, [
+            ->putJson('/api/v1/admin/campaigns/'.$sixthCampaign->id, [
                 'status' => 'active',
             ]);
 
@@ -364,7 +366,7 @@ class GapClosingFeatureTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->admin)
-            ->putJson('/api/v1/admin/campaigns/' . $cardCampaign->id, [
+            ->putJson('/api/v1/admin/campaigns/'.$cardCampaign->id, [
                 'status' => 'active',
             ]);
 
@@ -521,7 +523,7 @@ class GapClosingFeatureTest extends TestCase
         ]);
 
         // Run selection multiple times — diamond should be selected more often due to SoV
-        $service = app(\App\Services\PlacementSelectionService::class);
+        $service = app(PlacementSelectionService::class);
         $diamondWins = 0;
         $runs = 50;
 
@@ -566,7 +568,7 @@ class GapClosingFeatureTest extends TestCase
             'daily_limit' => 0,
         ]);
 
-        $service = app(\App\Services\PlacementSelectionService::class);
+        $service = app(PlacementSelectionService::class);
         $selected = $service->select('horizontal_infeed', slots: 1);
 
         $this->assertCount(1, $selected);
@@ -602,7 +604,7 @@ class GapClosingFeatureTest extends TestCase
     #[Test]
     public function sponsors_show_includes_co_branding_and_badge(): void
     {
-        $response = $this->getJson('/api/v1/sponsors/' . $this->diamondSponsor->id);
+        $response = $this->getJson('/api/v1/sponsors/'.$this->diamondSponsor->id);
 
         $response->assertStatus(200);
         $data = $response->json('data');

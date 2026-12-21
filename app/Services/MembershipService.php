@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Membership;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Support\Str;
 
 class MembershipService
@@ -44,7 +43,7 @@ class MembershipService
     {
         $membership = $user->membership;
 
-        if (!$membership) {
+        if (! $membership) {
             return false;
         }
 

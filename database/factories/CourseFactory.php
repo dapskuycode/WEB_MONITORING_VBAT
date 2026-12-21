@@ -16,9 +16,9 @@ class CourseFactory extends Factory
 
         return [
             'title' => $title,
-            'slug' => Str::slug($title) . '-' . fake()->randomNumber(4),
+            'slug' => Str::slug($title).'-'.fake()->randomNumber(4),
             'description' => fake()->paragraph(3),
-            'thumbnail_path' => 'learning/thumbnails/' . fake()->uuid() . '.jpg',
+            'thumbnail_path' => 'learning/thumbnails/'.fake()->uuid().'.jpg',
             'status' => 'published',
             'type' => Course::TYPE_ANDROID,
             'is_free_class' => false,

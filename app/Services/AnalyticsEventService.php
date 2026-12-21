@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\AnalyticsEvent;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
