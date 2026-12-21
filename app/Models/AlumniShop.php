@@ -46,10 +46,11 @@ class AlumniShop extends Model
         $before = $this->only(['verification_status', 'verified_by', 'verified_at']);
 
         DB::transaction(function () use ($status, $actor, $reason, $before) {
-            $this->verification_status = $status;
-            $this->verified_by = $status === 'approved' ? $actor->id : null;
-            $this->verified_at = $status === 'approved' ? now() : null;
-            $this->save();
+            $this->fill([
+                'verification_status' => $status,
+                'verified_by' => $status === 'approved' ? $actor->id : null,
+                'verified_at' => $status === 'approved' ? now() : null,
+            ])->save();
 
             AdminAuditLog::create([
                 'action' => 'alumni_shop.moderated',

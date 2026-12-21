@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
@@ -40,6 +41,7 @@ class OfficialStoreManager extends Component
 
     public int|string $sort_order = 0;
 
+    /** @var TemporaryUploadedFile|null */
     public $image = null;
 
     public ?string $flash = null;

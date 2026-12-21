@@ -109,12 +109,6 @@ parameters:
 			path: app/Http/Controllers/Api/AlumniShopApiController.php
 
 		-
-			message: '#^Property App\\Models\\AlumniShop\:\:\$verified_by \(int\<0, max\>\|null\) does not accept int\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Http/Controllers/Api/AlumniShopApiController.php
-
-		-
 			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\AlumniShop\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: method.unresolvableReturnType
 			count: 1

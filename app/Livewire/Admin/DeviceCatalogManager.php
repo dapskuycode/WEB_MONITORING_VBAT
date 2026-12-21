@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
@@ -32,6 +33,7 @@ class DeviceCatalogManager extends Component
 
     public bool $is_popular = false;
 
+    /** @var TemporaryUploadedFile|null */
     public $logo = null;
 
     /** The brand whose models are listed. */
@@ -182,7 +184,7 @@ class DeviceCatalogManager extends Component
 
         $model = $this->modelId
             ? $this->openModel($this->modelId)
-            : DeviceBrand::findOrFail($this->openBrandId)->models()->make(['is_active' => true]);
+            : new DeviceModel(['device_brand_id' => DeviceBrand::findOrFail($this->openBrandId)->id, 'is_active' => true]);
         $before = $model->exists ? $model->getAttributes() : null;
         $model->fill($data + [
             'has_course' => $this->has_course,
