@@ -186,8 +186,8 @@ Route::prefix('v1')->group(function () {
     Route::get('/sponsors/tiers', [SponsorApiController::class, 'listTiers']);
     Route::get('/sponsors/showcase', [SponsorApiController::class, 'showcase']);
     Route::get('/sponsors', [SponsorApiController::class, 'index']);
-    Route::get('/sponsors/{sponsor}', [SponsorApiController::class, 'show']);
-    Route::get('/sponsors/{sponsor}/storefront', [SponsorApiController::class, 'storefront']);
+    Route::get('/sponsors/{sponsor}', [SponsorApiController::class, 'show'])->whereNumber('sponsor');
+    Route::get('/sponsors/{sponsor}/storefront', [SponsorApiController::class, 'storefront'])->whereNumber('sponsor');
     Route::get('/products', [SponsorProductApiController::class, 'index']);
     Route::get('/products/{product}', [SponsorProductApiController::class, 'show']);
 
