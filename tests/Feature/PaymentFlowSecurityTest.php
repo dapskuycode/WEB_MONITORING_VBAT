@@ -63,7 +63,7 @@ class PaymentFlowSecurityTest extends TestCase
 
         Http::assertSent(function ($request) {
             return $request['transaction_details']['gross_amount'] === 2500000
-                && in_array('other_qris', $request['enabled_payments'], true);
+                && count($request['enabled_payments']) === 9;
         });
 
         // Also test Virtual Account method, with another buyer: the first one would get the open order back
@@ -72,6 +72,8 @@ class PaymentFlowSecurityTest extends TestCase
             'package_id' => $package->id,
             'payment_method' => 'va_bca',
         ])->assertStatus(201)->assertJsonPath('data.payment_method', 'va_bca');
+        // The chosen method is only stored: the order can still be paid any supported way
+        Http::assertNotSent(fn ($request) => count($request['enabled_payments']) !== 9);
 
         // Invalid payment_method rejected
         $this->postJson('/api/v1/payment/transactions', [

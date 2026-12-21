@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
 
 class MidtransService
 {
+    // Always all of them: an open order is returned again, so it must not be tied to one bank.
+    private const ENABLED_PAYMENTS = ['bca_va', 'bni_va', 'bri_va', 'echannel', 'permata_va', 'other_va', 'other_qris', 'gopay', 'shopeepay'];
+
     private string $serverKey;
 
     private string $clientKey;
@@ -31,33 +34,6 @@ class MidtransService
         $this->snapUrl = $this->isProduction
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
-    }
-
-    /**
-     * Map mobile checkout payment method choice to Midtrans Snap enabled_payments.
-     *
-     * @return list<string>
-     */
-    public static function resolveEnabledPayments(?string $method): array
-    {
-        return match ($method) {
-            'va_bca' => ['bca_va'],
-            'va_bni' => ['bni_va'],
-            'va_bri' => ['bri_va'],
-            'va_mandiri' => ['echannel'],
-            'qris' => ['other_qris', 'gopay', 'shopeepay'],
-            default => [
-                'bca_va',
-                'bni_va',
-                'bri_va',
-                'echannel',
-                'permata_va',
-                'other_va',
-                'other_qris',
-                'gopay',
-                'shopeepay',
-            ],
-        };
     }
 
     /**
@@ -132,7 +108,7 @@ class MidtransService
                 'order_id' => $orderId,
                 'gross_amount' => $price,
             ],
-            'enabled_payments' => self::resolveEnabledPayments($paymentMethod),
+            'enabled_payments' => self::ENABLED_PAYMENTS,
             'customer_details' => [
                 'first_name' => $user->name,
                 'email' => $user->email,
