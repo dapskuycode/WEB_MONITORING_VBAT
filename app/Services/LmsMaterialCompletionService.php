@@ -43,6 +43,7 @@ class LmsMaterialCompletionService
                 DB::table('lms_reading_progress')->insert([...$identity, 'reached_end_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
             } elseif ($step === 'confirm' && ! $progress->completed_at) {
                 DB::table('lms_reading_progress')->where('id', $progress->id)->update(['completed_at' => now(), 'updated_at' => now()]);
+                GamificationService::learned($user->id);
             }
 
             return $this->data($user, $material);

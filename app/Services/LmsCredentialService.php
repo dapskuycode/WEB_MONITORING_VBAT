@@ -46,6 +46,7 @@ class LmsCredentialService
                 $certificate->update(['document_path' => $path, 'qr_data' => $this->verificationUrl($certificate)]);
                 AuditLog::create(['actor_type' => 'system', 'actor_id' => $user->id, 'action' => 'lms.certificate.issued', 'auditable_type' => Certificate::class,
                     'auditable_id' => $certificate->id, 'new_values' => ['number' => $number, 'course_id' => $course->id], 'old_values' => []]);
+                GamificationService::badgesChanged($user->id);
 
                 return $certificate;
             } catch (\Throwable $e) {

@@ -685,6 +685,9 @@ class LmsAssignmentService
                 $submission->resubmit_allowed = false;
             }
             $submission->save();
+            if ($publish && $passed) {
+                GamificationService::learned($submission->user_id, $submission->submitted_at);
+            }
 
             DB::table('lms_submission_requests')->insert([
                 'scope_key' => $scopeKey,

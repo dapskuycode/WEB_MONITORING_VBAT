@@ -190,6 +190,10 @@ class LmsGradingService
             $attempt->is_passed = false;
         }
         $attempt->save();
+        if ($passed) {
+            // The learner studied when submitting, not when a reviewer published the grade.
+            GamificationService::learned($attempt->user_id, $attempt->submitted_at);
+        }
         AuditLog::create(['actor_type' => $actor === null ? 'system' : 'admin', 'actor_id' => $actor, 'action' => 'lms.grade.'.$status,
             'auditable_type' => QuizAttempt::class, 'auditable_id' => $attempt->id, 'old_values' => $before,
             'new_values' => [...$attempt->only(['score', 'is_passed', 'grade_status', 'grade_version', 'published_revision']), 'reason' => $reason], 'ip_address' => request()->ip()]);

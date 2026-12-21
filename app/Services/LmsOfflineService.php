@@ -676,6 +676,9 @@ class LmsOfflineService
                     'completed_at' => $completedAt,
                     'updated_at' => $now,
                 ]);
+                if ($confirmRead && ! $progress->completed_at) {
+                    GamificationService::learned($user->id, $occurredAt);
+                }
 
                 DB::table('lms_offline_licenses')->where('id', $license->id)->update([
                     'last_sequence' => $sequence,

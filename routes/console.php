@@ -1,10 +1,13 @@
 <?php
 
+use App\Models\Badge;
 use App\Models\LearningMaterial;
 use App\Models\LmsUpload;
 use App\Models\PaymentTransaction;
 use App\Models\QuizAttempt;
+use App\Models\User;
 use App\Services\FcmAccessToken;
+use App\Services\GamificationService;
 use App\Services\LmsFileService;
 use App\Services\LmsNotificationService;
 use App\Services\LmsOfflineService;
@@ -126,6 +129,32 @@ Artisan::command('payments:backfill-grants {--apply : Write the missing premium 
     });
     $this->info(($this->option('apply') ? 'Completed' : 'Dry run; would complete').": {$count}");
 })->purpose('Give buyers from before the settlement fix their premium access and membership card; dry run by default');
+
+Artisan::command('gamification:backfill {--apply : Award the badges}', function () {
+    if (Badge::doesntExist()) {
+        $this->error('No badges in the database: run GamificationSeeder first.');
+
+        return 1;
+    }
+    $counts = [];
+    User::chunkById(100, function ($users) use (&$counts) {
+        foreach ($users as $user) {
+            foreach (GamificationService::dueBadges($user) as $badge) {
+                $counts[$badge->code] = ($counts[$badge->code] ?? 0) + 1;
+            }
+            if ($this->option('apply')) {
+                GamificationService::evaluateBadges($user);
+            }
+        }
+    });
+    foreach ($counts as $code => $count) {
+        $this->line("{$code}: {$count}");
+    }
+    $this->info(($this->option('apply') ? 'Awarded' : 'Dry run; would award').': '.array_sum($counts));
+
+    return 0;
+})->purpose('Award the badges that existing learning history already proves; dry run by default, never writes streaks');
+
 Artisan::command('payments:sync-pending', function () {
     $checked = 0;
     $failures = 0;

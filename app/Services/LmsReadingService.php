@@ -66,6 +66,9 @@ class LmsReadingService
             DB::table('lms_reading_progress')->where('id', $progress->id)->update(['last_page' => $data['page'], 'max_page' => max($progress->max_page, $data['page']),
                 'reached_end_at' => $progress->reached_end_at ?? ($data['page'] === $upload->page_count ? now() : null),
                 'completed_at' => $progress->completed_at ?? ($data['confirm_read'] ? now() : null), 'updated_at' => now()]);
+            if ($data['confirm_read'] && ! $progress->completed_at) {
+                GamificationService::learned($user->id);
+            }
             DB::table('lms_reading_events')->insert(['session_id' => $id, 'event_id' => $data['event_id'], 'sequence' => $data['sequence'], 'payload_hash' => $hash, 'created_at' => now(), 'updated_at' => now()]);
             DB::table('lms_reading_sessions')->where('id', $id)->update(['sequence' => $data['sequence'], 'expires_at' => now()->addMinutes(30), 'updated_at' => now()]);
             $session->sequence = $data['sequence'];

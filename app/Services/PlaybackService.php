@@ -96,7 +96,10 @@ class PlaybackService
             }
             $progress->resume_ms = $position;
             if ($progress->covered_ms >= $session->duration_ms * .95 && $progress->max_position_ms >= $session->duration_ms * .95) {
-                $progress->completed_at ??= now();
+                if ($progress->completed_at === null) {
+                    $progress->completed_at = now();
+                    GamificationService::learned($user->id);
+                }
             }
             $progress->save();
             $session->update(['last_sequence' => $data['sequence'], 'last_position_ms' => $position,

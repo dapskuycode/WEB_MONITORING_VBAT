@@ -31,23 +31,4 @@ class Streak extends Model
     {
         return $this->belongsTo(User::class);
     }
-
-    public function updateStreak(): void
-    {
-        $today = now()->toDateString();
-        $yesterday = now()->subDay()->toDateString();
-
-        if ($this->last_activity_date->toDateString() === $today) {
-            return;
-        }
-
-        if ($this->last_activity_date->toDateString() === $yesterday) {
-            $this->increment('current_streak');
-        } else {
-            $this->current_streak = 1;
-        }
-
-        $this->last_activity_date = $today;
-        $this->save();
-    }
 }
