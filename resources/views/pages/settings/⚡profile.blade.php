@@ -1,5 +1,6 @@
 <?php
 
+use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Flux\Flux;
@@ -11,10 +12,12 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 new #[Layout('layouts.admin')] #[Title('Pengaturan Profil')] class extends Component {
+    use PasswordValidationRules;
     use ProfileValidationRules;
 
     public string $name = '';
     public string $email = '';
+    public string $current_password = '';
 
     /**
      * Mount the component.
@@ -33,8 +36,13 @@ new #[Layout('layouts.admin')] #[Title('Pengaturan Profil')] class extends Compo
         $user = Auth::user();
 
         $validated = $this->validate($this->profileRules($user->id));
+        // A new address can take over the account through "Lupa sandi", so only the password holder may set it.
+        if (mb_strtolower(trim($validated['email'])) !== mb_strtolower((string) $user->email)) {
+            $this->validate(['current_password' => $this->currentPasswordRules()], ['current_password.required' => 'Masukkan kata sandi saat ini untuk mengganti email.']);
+        }
 
         $user->fill($validated)->save();
+        $this->reset('current_password');
 
         Flux::toast(variant: 'success', text: __('Profil berhasil diperbarui.'));
     }
@@ -142,6 +150,20 @@ new #[Layout('layouts.admin')] #[Title('Pengaturan Profil')] class extends Compo
                         @endif
                     </div>
                 @endif
+            </div>
+
+            <div>
+                <label for="current_password" class="block text-sm font-medium text-[#212121] dark:text-zinc-200 mb-2">Kata sandi saat ini (wajib bila email diganti)</label>
+                <input
+                    id="current_password"
+                    wire:model="current_password"
+                    type="password"
+                    autocomplete="current-password"
+                    class="w-full px-4 py-2.5 border border-gray-200 dark:border-zinc-700 rounded-lg text-sm bg-white dark:bg-zinc-800 text-[#212121] dark:text-zinc-100 placeholder-[#828282] dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#1a73e8] focus:border-transparent transition-colors"
+                >
+                @error('current_password')
+                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                @enderror
             </div>
 
             <!-- Save Button -->

@@ -84,7 +84,16 @@ class User extends Authenticatable implements PasskeyUser
         DB::table('sessions')->where('user_id', $this->id)->when($keepSessionId, fn ($query) => $query->where('id', '!=', $keepSessionId))->delete();
         DB::table('password_reset_codes')->where('email', $this->email)->delete();
         DB::table('password_reset_tokens')->where('email', $this->email)->delete();
-        $this->forceFill(['remember_token' => Str::random(60)])->saveQuietly();
+        // A phone of an earlier holder must stop receiving this account's messages.
+        DB::table('lms_device_push_tokens')->where('user_id', $this->id)->delete();
+        $fill = ['remember_token' => Str::random(60)];
+        if (! $this->isStaff()) {
+            // App users cannot add these on the web any more; whatever exists came from before and may not be the owner's.
+            // Staff keep them: an admin manages those accounts, and two-factor protects the panel.
+            $this->passkeys()->delete();
+            $fill += ['two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null];
+        }
+        $this->forceFill($fill)->saveQuietly();
     }
 
     protected function casts(): array
@@ -129,6 +138,14 @@ class User extends Authenticatable implements PasskeyUser
     public function avatarUrl(): ?string
     {
         return $this->avatar_url === null || str_starts_with($this->avatar_url, 'http') ? $this->avatar_url : asset('storage/'.$this->avatar_url);
+    }
+
+    /** Roles that work in the web panel; the others (students, technicians) use the app. */
+    public const STAFF_ROLES = ['super_admin', 'instructor', 'sponsor'];
+
+    public function isStaff(): bool
+    {
+        return in_array($this->role, self::STAFF_ROLES, true);
     }
 
     public function isSuperAdmin(): bool

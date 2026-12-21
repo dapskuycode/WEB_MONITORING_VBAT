@@ -159,8 +159,9 @@ class PaidAccessReviewTest extends TestCase
     public function test_b1_changing_the_address_on_any_path_clears_the_verification(): void
     {
         $this->alumniRule();
-        $web = User::factory()->create(['role' => 'student']);
-        Livewire::actingAs($web)->test('pages::settings.profile')->set('email', 'alumni@example.com')->call('updateProfileInformation')->assertHasNoErrors();
+        // The web profile is for staff, and an address change there needs the current password.
+        $web = User::factory()->create(['role' => 'sponsor']);
+        Livewire::actingAs($web)->test('pages::settings.profile')->set('email', 'alumni@example.com')->set('current_password', 'password')->call('updateProfileInformation')->assertHasNoErrors();
         $this->assertNull($web->fresh()->email_verified_at);
         $this->assertFalse($this->access($web->fresh())['has_access']);
 

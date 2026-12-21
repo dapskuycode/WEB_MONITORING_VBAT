@@ -10,6 +10,7 @@ use App\Models\SponsorTier;
 use App\Models\User;
 use Database\Seeders\FeedConfigSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -115,5 +116,64 @@ class ReviewFixCheckTest extends TestCase
         $this->feedPage('placement')->set('placementType', 'hero_slider')->set('placementMaxSlots', 1)->call('savePlacementConfig')->assertHasNoErrors();
 
         $this->getJson('/api/v1/banners/hero')->assertOk()->assertJsonPath('placement.max_slots', 1)->assertJsonPath('total_slides', 1);
+    }
+
+    public function test_account_app_users_stay_out_of_the_web_account_pages_and_credential_routes(): void
+    {
+        foreach (['student', 'technician'] as $role) {
+            $user = User::factory()->create(['role' => $role]);
+            $this->actingAs($user);
+            foreach (['/settings/profile', '/settings/appearance', '/settings/security', '/user/passkeys/options'] as $url) {
+                $this->get($url)->assertRedirect(route('student.app'));
+            }
+            foreach (['/user/passkeys', '/user/two-factor-authentication', '/user/confirm-password'] as $url) {
+                $this->post($url)->assertRedirect(route('student.app'));
+            }
+            $this->assertSame(0, DB::table('passkeys')->count());
+            $this->assertNull($user->fresh()->two_factor_secret);
+        }
+
+        foreach (['sponsor', 'instructor', 'super_admin'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]))->get('/settings/profile')->assertOk();
+        }
+    }
+
+    public function test_account_changing_the_address_on_the_web_needs_the_current_password(): void
+    {
+        $user = User::factory()->create(['role' => 'sponsor', 'email' => 'lama@example.com', 'password' => 'Rahasia-123']);
+        $page = Livewire::actingAs($user)->test('pages::settings.profile');
+
+        $page->set('email', 'baru@example.com')->call('updateProfileInformation')->assertHasErrors('current_password');
+        $page->set('current_password', 'salah')->call('updateProfileInformation')->assertHasErrors('current_password');
+        $this->assertSame('lama@example.com', $user->fresh()->email);
+
+        $page->set('current_password', 'Rahasia-123')->call('updateProfileInformation')->assertHasNoErrors();
+        $this->assertSame('baru@example.com', $user->fresh()->email);
+
+        // A name alone needs no password.
+        Livewire::actingAs($user->fresh())->test('pages::settings.profile')->set('name', 'Nama Baru')->call('updateProfileInformation')->assertHasNoErrors();
+    }
+
+    private function giveCredentials(User $user): void
+    {
+        DB::table('passkeys')->insert(['user_id' => $user->id, 'name' => 'kunci', 'credential_id' => "cred-{$user->id}", 'credential' => '{}', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('lms_device_push_tokens')->insert(['user_id' => $user->id, 'device_id' => "hp-{$user->id}", 'push_token' => "fcm-{$user->id}", 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $user->forceFill(['two_factor_secret' => encrypt('secret'), 'two_factor_recovery_codes' => encrypt('[]'), 'two_factor_confirmed_at' => now()])->save();
+    }
+
+    public function test_account_a_reset_removes_every_credential_of_an_app_user_and_keeps_staff_two_factor(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        foreach ([$student, $admin] as $user) {
+            $this->giveCredentials($user);
+            $user->signOutEverywhere();
+        }
+
+        $this->assertSame(0, DB::table('lms_device_push_tokens')->count(), 'push tokens of everyone');
+        $this->assertSame([$admin->id], DB::table('passkeys')->pluck('user_id')->all(), 'only staff keep passkeys');
+        $this->assertNull($student->fresh()->two_factor_secret);
+        $this->assertNull($student->fresh()->two_factor_confirmed_at);
+        $this->assertNotNull($admin->fresh()->two_factor_confirmed_at);
     }
 }

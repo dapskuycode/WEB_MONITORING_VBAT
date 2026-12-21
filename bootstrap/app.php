@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\KeepAppUsersInTheApp;
 use App\Http\Middleware\LmsRequestCorrelation;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', [
             LmsRequestCorrelation::class,
         ]);
+        // Fortify registers its passkey and two-factor routes itself; app users must not reach them.
+        $middleware->appendToGroup('web', [KeepAppUsersInTheApp::class.':fortify']);
         // Logged-in users hitting guest pages go through role routing, not /dashboard (BUG-005).
         $middleware->redirectUsersTo('/home');
         $middleware->alias([

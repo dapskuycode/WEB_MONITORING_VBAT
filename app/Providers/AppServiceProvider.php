@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\KeepAppUsersInTheApp;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -30,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Livewire::addPersistentMiddleware([EnsureUserHasRole::class]);
+        Livewire::addPersistentMiddleware([EnsureUserHasRole::class, KeepAppUsersInTheApp::class]);
         RateLimiter::for('lms-quiz-read', fn ($r) => Limit::perMinute(120)->by('quiz-read:'.$r->user()->id));
         RateLimiter::for('lms-quiz-write', fn ($r) => Limit::perMinute(30)->by('quiz-write:'.$r->user()->id));
         RateLimiter::for('lms-quiz-save', fn ($r) => Limit::perMinute(60)->by('quiz-save:'.$r->user()->id.':'.$r->route('id')));
