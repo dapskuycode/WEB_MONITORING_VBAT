@@ -64,6 +64,29 @@ class PlacementApiTest extends TestCase
         $this->assertLessThanOrEqual(3, $count);
     }
 
+    public function test_campaigns_of_deleted_or_inactive_sponsors_are_not_served(): void
+    {
+        $tier = SponsorTier::where('slug', 'platinum')->first();
+        $live = Sponsor::factory()->create(['tier_id' => $tier->id, 'is_active' => true]);
+        $deleted = Sponsor::factory()->create(['tier_id' => $tier->id, 'is_active' => true]);
+        $inactive = Sponsor::factory()->create(['tier_id' => $tier->id, 'is_active' => false]);
+        PlacementConfig::factory()->create([
+            'placement_type' => 'hero_slider', 'tier_id' => null, 'max_slots' => 5, 'target_probability' => 1,
+        ]);
+        foreach ([$live, $deleted, $inactive] as $sponsor) {
+            Campaign::factory()->create([
+                'sponsor_id' => $sponsor->id, 'placement_type' => 'hero_slider', 'status' => 'active', 'weight' => 5,
+                'start_date' => now()->subDay()->toDateString(), 'end_date' => now()->addMonth()->toDateString(),
+            ]);
+        }
+        $deleted->delete();
+
+        $this->getJson('/api/v1/placements/hero_slider')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.sponsor.id', $live->id);
+    }
+
     public function test_invalid_placement_type_returns_422(): void
     {
         $response = $this->getJson('/api/v1/placements/invalid_type');

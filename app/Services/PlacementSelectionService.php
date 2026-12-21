@@ -85,6 +85,8 @@ class PlacementSelectionService
                 });
             })
             ->whereNull('deleted_at')
+            // A deleted or switched-off sponsor's campaigns must not be served (and would crash the payload).
+            ->whereHas('sponsor', fn ($q) => $q->where('is_active', true))
             ->with(['sponsor:id,name,slug,tier_id', 'sponsor.tier:id,slug,name'])
             ->limit($maxSlots * 3) // Get 3x candidates for better probability distribution
             ->get()
@@ -251,6 +253,8 @@ class PlacementSelectionService
         return Campaign::where('placement_type', $placementType)
             ->where('status', 'paused') // Paused = designated as fallback
             ->whereNull('deleted_at')
+            // A deleted or switched-off sponsor's campaigns must not be served (and would crash the payload).
+            ->whereHas('sponsor', fn ($q) => $q->where('is_active', true))
             ->with(['sponsor:id,name,slug,tier_id', 'sponsor.tier:id,slug,name'])
             ->limit($maxSlots)
             ->get();
