@@ -73,6 +73,19 @@ class User extends Authenticatable implements PasskeyUser
         });
     }
 
+    /**
+     * After a password is set: every other device signs in again, and a reset code or link sent earlier can no longer undo it.
+     * Called by each path that sets a password, not by a model event, because a login also rewrites the hash when it rehashes.
+     */
+    public function signOutEverywhere(?string $keepSessionId = null): void
+    {
+        $this->tokens()->delete();
+        DB::table('sessions')->where('user_id', $this->id)->when($keepSessionId, fn ($query) => $query->where('id', '!=', $keepSessionId))->delete();
+        DB::table('password_reset_codes')->where('email', $this->email)->delete();
+        DB::table('password_reset_tokens')->where('email', $this->email)->delete();
+        $this->forceFill(['remember_token' => Str::random(60)])->saveQuietly();
+    }
+
     protected function casts(): array
     {
         return [

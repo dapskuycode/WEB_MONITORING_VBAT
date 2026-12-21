@@ -133,6 +133,9 @@ class AdminUserApiController extends Controller
             }
             $user->save();
 
+            if (! empty($validated['password'])) {
+                $user->signOutEverywhere();
+            }
             if ($roleChanged || ! empty($validated['password'])) {
                 $this->revokeUserSessions($user);
             }

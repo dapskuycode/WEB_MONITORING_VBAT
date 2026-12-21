@@ -939,19 +939,19 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$email\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Livewire/Admin/UserManager.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 5
+			count: 3
 			path: app/Livewire/Admin/UserManager.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Livewire/Admin/UserManager.php
 
 		-
@@ -969,7 +969,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$role\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 1
 			path: app/Livewire/Admin/UserManager.php
 
 		-
@@ -987,7 +987,7 @@ parameters:
 		-
 			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:tokens\(\)\.$#'
 			identifier: method.notFound
-			count: 2
+			count: 1
 			path: app/Livewire/Admin/UserManager.php
 
 		-

@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -368,12 +367,9 @@ class AuthApiController extends Controller
         $user->forceFill([
             'password' => $request->password,
             'email_verified_at' => $user->email_verified_at ?? now(),
-        ])->setRememberToken(Str::random(60));
+        ]);
         $user->save();
-        $user->tokens()->delete();
-        if (Schema::hasTable('sessions')) {
-            DB::table('sessions')->where('user_id', $user->id)->delete();
-        }
+        $user->signOutEverywhere();
 
         return response()->json([
             'success' => true,

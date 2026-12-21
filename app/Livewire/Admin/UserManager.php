@@ -116,7 +116,7 @@ class UserManager extends Component
 
             ToastService::created($this, 'User');
         } else {
-            $user = User::findOrFail($this->selectedUserId);
+            $user = User::whereKey($this->selectedUserId)->firstOrFail();
 
             if ($user->id === $actor->id && $this->role !== 'super_admin') {
                 $this->addError('role', 'Super Admin tidak dapat menurunkan role akunnya sendiri.');
@@ -136,7 +136,9 @@ class UserManager extends Component
             }
             $user->save();
 
-            if ($roleChanged || $this->password !== '') {
+            if ($this->password !== '') {
+                $user->signOutEverywhere($user->is($actor) ? session()->getId() : null);
+            } elseif ($roleChanged) {
                 $user->tokens()->delete();
             }
 

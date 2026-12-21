@@ -83,6 +83,7 @@ new #[Layout('layouts.admin')] #[Title('Pengaturan keamanan')] class extends Com
         Auth::user()->update([
             'password' => $validated['password'],
         ]);
+        Auth::user()->signOutEverywhere(session()->getId());
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
