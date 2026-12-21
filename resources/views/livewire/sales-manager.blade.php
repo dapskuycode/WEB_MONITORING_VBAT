@@ -166,7 +166,7 @@
                     @if($unconfirmedCount > 0)
                         <div class="flex flex-wrap items-end gap-2">
                             <label class="block text-sm"><span class="block font-semibold mb-1">Konfirmasi semua yang belum: ketik jumlahnya ({{ $unconfirmedCount }})</span><input type="text" inputmode="numeric" wire:model="confirmAllCount" class="{{ $input }} w-32"></label>
-                            <button type="button" wire:click="confirmAllAccounts" wire:confirm="Konfirmasi semua akun ini sekaligus? Lakukan hanya bila Anda sudah memeriksa daftarnya dan mengenali semua akun ini sebagai alumni." class="{{ $secondary }}">Konfirmasi semua</button>
+                            <button type="button" wire:click="confirmAllAccounts(@js($shownUnconfirmedIds))" wire:confirm="Konfirmasi semua akun ini sekaligus? Lakukan hanya bila Anda sudah memeriksa daftarnya dan mengenali semua akun ini sebagai alumni." class="{{ $secondary }}">Konfirmasi semua</button>
                         </div>
                     @endif
                     <ul class="text-sm divide-y divide-slate-100 dark:divide-zinc-800">

@@ -202,9 +202,9 @@ class PaidAccessReviewTest extends TestCase
         $this->assertFalse($this->access($two->fresh())['has_access']);
 
         // Typing a number other than the one now on the list confirms nobody (SecondReviewTest covers the typed count).
-        $page->set('confirmAllCount', '1')->call('confirmAllAccounts')->assertHasErrors('confirmAllCount');
+        $page->set('confirmAllCount', '1')->call('confirmAllAccounts', [$two->id, $three->id])->assertHasErrors('confirmAllCount');
         $this->assertFalse($this->access($two->fresh())['has_access']);
-        $page->set('confirmAllCount', '2')->call('confirmAllAccounts');
+        $page->set('confirmAllCount', '2')->call('confirmAllAccounts', [$two->id, $three->id]);
         $this->assertTrue($this->access($two->fresh())['has_access']);
         $this->assertTrue($this->access($three->fresh())['has_access']);
         $this->assertNull($two->fresh()->email_verified_at, 'admin recognition is not mailbox proof');

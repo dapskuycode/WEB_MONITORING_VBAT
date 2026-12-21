@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\FeedManager;
+use App\Livewire\SalesManager;
 use App\Models\AccessRule;
 use App\Models\Campaign;
 use App\Models\FeedConfig;
@@ -195,5 +196,26 @@ class ReviewFixCheckTest extends TestCase
 
         $this->assertFalse($access('budi@gmäil.com'));
         $this->assertTrue($access(' Budi@Gmail.com'));
+    }
+
+    public function test_confirm_all_confirms_exactly_the_accounts_that_were_shown(): void
+    {
+        $rule = AccessRule::create(['name' => 'Alumni', 'audience' => 'emails', 'benefit' => 'free', 'period_mode' => 'fixed', 'is_active' => true]);
+        foreach (['satu', 'dua', 'tiga'] as $name) {
+            $rule->emails()->create(['email' => "{$name}@example.com", 'created_at' => now()]);
+        }
+        $one = User::factory()->unverified()->create(['email' => 'satu@example.com']);
+        $two = User::factory()->unverified()->create(['email' => 'dua@example.com']);
+        $page = Livewire::actingAs($this->admin())->test(SalesManager::class)->set('tab', 'rules')->call('manageEmails', $rule->id);
+        $shown = [$one->id, $two->id];
+
+        // While the page was open, one account left the list and a new one arrived: same count, other people.
+        $two->update(['email' => 'pergi@example.com']);
+        $three = User::factory()->unverified()->create(['email' => 'tiga@example.com']);
+        $page->set('confirmAllCount', '2')->call('confirmAllAccounts', $shown)->assertHasErrors('confirmAllCount');
+        $this->assertSame(0, $rule->emails()->whereNotNull('confirmed_user_id')->count());
+
+        $page->set('confirmAllCount', '2')->call('confirmAllAccounts', [$one->id, $three->id])->assertHasNoErrors();
+        $this->assertEqualsCanonicalizing([$one->id, $three->id], $rule->emails()->whereNotNull('confirmed_user_id')->pluck('confirmed_user_id')->all());
     }
 }

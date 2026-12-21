@@ -372,13 +372,25 @@ class SalesManager extends Component
         $this->confirm($this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->filter(fn (AccessRuleEmail $row) => (int) $row->getAttribute('user_id') === $userId));
     }
 
-    /** The admin types how many accounts they reviewed, so a confirmation of everyone is a deliberate act. */
-    public function confirmAllAccounts(): void
+    /**
+     * Confirms exactly the accounts the admin saw on the page, and only when the admin also typed how many they are.
+     *
+     * @param  list<int|string>  $shownIds  ids of the unconfirmed accounts shown when the page was rendered
+     */
+    public function confirmAllAccounts(array $shownIds = []): void
     {
         $this->resetErrorBag('confirmAllCount');
         $rows = $this->unconfirmed(AccessRule::findOrFail($this->emailRuleId));
-        if ($this->confirmAllCount !== (string) $rows->count()) {
-            $this->addError('confirmAllCount', "Ketik jumlah akun yang sudah Anda periksa: {$rows->count()}.");
+        $current = $rows->map(fn (AccessRuleEmail $row) => (int) $row->getAttribute('user_id'))->sort()->values()->all();
+        $shown = collect($shownIds)->map(fn ($id) => (int) $id)->sort()->values()->all();
+        if ($current !== $shown) {
+            $this->confirmAllCount = '';
+            $this->addError('confirmAllCount', 'Daftar akun berubah, atau tidak semua akun tampil di halaman ini. Periksa daftarnya lagi, lalu ketik ulang jumlahnya.');
+
+            return;
+        }
+        if ($this->confirmAllCount !== (string) count($shown)) {
+            $this->addError('confirmAllCount', 'Ketik jumlah akun yang tampil dan sudah Anda periksa: '.count($shown).'.');
 
             return;
         }
@@ -394,7 +406,8 @@ class SalesManager extends Component
             'packages' => PaymentPackage::withCount('transactions')->orderBy('sort_order')->orderBy('id')->get(),
             'rules' => AccessRule::withCount('emails')->orderByDesc('is_active')->orderByDesc('id')->get(),
             'emailRule' => $emailRule,
-            'emails' => $emailRule ? $this->emailList($emailRule) : null,
+            'emails' => $emails = $emailRule ? $this->emailList($emailRule) : null,
+            'shownUnconfirmedIds' => $emails ? $this->shownUnconfirmedIds($emails) : [],
             'unconfirmedCount' => $emailRule ? $this->unconfirmed($emailRule)->count() : 0,
             'typeLabels' => self::COURSE_TYPES,
         ]);
@@ -430,6 +443,20 @@ class SalesManager extends Component
             ->orderByRaw('case when access_rule_emails.google_conflict_at is not null then 0 when users.id is not null and users.email_verified_at is null and (access_rule_emails.confirmed_user_id is null or access_rule_emails.confirmed_user_id <> users.id) then 1 else 2 end')
             ->orderByDesc('access_rule_emails.id')
             ->paginate(50, pageName: 'emailPage');
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, AccessRuleEmail>  $page
+     * @return list<int>
+     */
+    private function shownUnconfirmedIds(LengthAwarePaginator $page): array
+    {
+        return array_values(collect($page->items())
+            ->filter(fn (AccessRuleEmail $row) => $row->getAttribute('user_id') !== null && $row->getAttribute('email_verified_at') === null
+                && AccessRuleService::normalisedEmail($row->getAttribute('user_email')) === $row->email
+                && (int) $row->confirmed_user_id !== (int) $row->getAttribute('user_id'))
+            ->map(fn (AccessRuleEmail $row) => (int) $row->getAttribute('user_id'))
+            ->all());
     }
 
     /** @param Collection<int, AccessRuleEmail> $rows rows of unconfirmed(), each with the user_id of its account */

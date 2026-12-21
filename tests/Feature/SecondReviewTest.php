@@ -218,9 +218,9 @@ class SecondReviewTest extends TestCase
         $users = [User::factory()->unverified()->create(['email' => 'satu@example.com']), User::factory()->unverified()->create(['email' => 'dua@example.com'])];
         $page = Livewire::actingAs($this->admin())->test(SalesManager::class)->set('tab', 'rules')->call('manageEmails', $rule->id);
 
-        $page->set('confirmAllCount', '1')->call('confirmAllAccounts')->assertHasErrors('confirmAllCount');
+        $page->set('confirmAllCount', '1')->call('confirmAllAccounts', [$users[0]->id, $users[1]->id])->assertHasErrors('confirmAllCount');
         $this->assertFalse($this->hasAlumniAccess($users[0]));
-        $page->set('confirmAllCount', '2')->call('confirmAllAccounts')->assertHasNoErrors();
+        $page->set('confirmAllCount', '2')->call('confirmAllAccounts', [$users[0]->id, $users[1]->id])->assertHasNoErrors();
         $this->assertTrue($this->hasAlumniAccess($users[0]));
         $this->assertTrue($this->hasAlumniAccess($users[1]));
     }
