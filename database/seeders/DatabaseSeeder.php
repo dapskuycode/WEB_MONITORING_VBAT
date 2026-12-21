@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             PaymentPackageSeeder::class,
             AccessRuleSeeder::class,
             LegalContentSeeder::class,
+            DeviceBrandSeeder::class,
         ]);
     }
 }

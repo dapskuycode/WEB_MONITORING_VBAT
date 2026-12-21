@@ -70,6 +70,7 @@ Route::middleware(['auth'])->group(function () {
         Route::view('admin/info', 'pages.admin.info')->name('admin.info');
         Route::view('admin/legal', 'pages.admin.legal')->name('admin.legal');
         Route::view('admin/faqs', 'pages.admin.faqs')->name('admin.faqs');
+        Route::view('admin/devices', 'pages.admin.devices')->name('admin.devices');
         Route::view('admin/memberships', 'pages.admin.memberships')->name('admin.memberships');
         Route::view('admin/certificates', 'pages.admin.certificates')->name('admin.certificates');
         Route::get('admin/feed', FeedManager::class)->name('admin.feed');
