@@ -185,6 +185,7 @@ class AuthApiController extends Controller
                 'facebook' => $user->facebook,
                 'tiktok' => $user->tiktok,
                 'youtube' => $user->youtube,
+                'avatar_url' => $user->avatarUrl(),
                 'profile_completed' => (bool) $user->isProfileComplete(),
                 'membership' => $user->membership?->membership_number,
                 'is_active_member' => $user->membership?->isActive() ?? false,

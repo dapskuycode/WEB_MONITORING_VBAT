@@ -94,6 +94,12 @@ class User extends Authenticatable implements PasskeyUser
             : $initials;
     }
 
+    /** Public address of the profile photo; the column holds a path on the public disk or a full address. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_url === null || str_starts_with($this->avatar_url, 'http') ? $this->avatar_url : asset('storage/'.$this->avatar_url);
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->role === 'super_admin';

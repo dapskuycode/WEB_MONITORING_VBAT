@@ -79,6 +79,8 @@ Route::prefix('v1')->group(function () {
         Route::delete('/auth/account', [AuthApiController::class, 'deleteAccount']);
         Route::get('/user/notification-preferences', [DemographicApiController::class, 'getNotificationPreferences']);
         Route::put('/user/notification-preferences', [DemographicApiController::class, 'updateNotificationPreferences']);
+        Route::post('/user/avatar', [DemographicApiController::class, 'uploadAvatar'])->middleware('throttle:10,1,avatar');
+        Route::delete('/user/avatar', [DemographicApiController::class, 'deleteAvatar']);
         Route::get('/user/alumni-shop', [AlumniShopApiController::class, 'myShop']);
         Route::put('/user/alumni-shop', [AlumniShopApiController::class, 'upsertMyShop']);
         Route::get('/lms/dashboard', [LmsOutcomeController::class, 'dashboard']);

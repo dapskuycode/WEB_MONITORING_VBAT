@@ -53,6 +53,8 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
         'DELETE api/v1/auth/account' => 'deletes request->user() only, requires current_password — Phase3FeaturesSecurityTest',
         'POST api/v1/user/demographics' => 'updates request->user() only — AdminHierarchyAndGenderSanitationTest, LmsBoundaryTest',
         'PUT api/v1/user/notification-preferences' => 'updates request->user() only — Phase3FeaturesSecurityTest',
+        'POST api/v1/user/avatar' => 'photo of request->user() only — AvatarUploadTest',
+        'DELETE api/v1/user/avatar' => 'photo of request->user() only — AvatarUploadTest',
         'PUT api/v1/user/alumni-shop' => 'shop keyed by token user id, public only after super_admin moderation — Phase3FeaturesSecurityTest',
         'POST api/v1/user/notifications/{id}/read' => 'markAsRead scoped to user id — NotificationApiTest',
         'POST api/v1/user/notifications/read-all' => 'markAllAsRead scoped to user id — NotificationApiTest',

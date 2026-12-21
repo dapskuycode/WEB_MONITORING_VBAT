@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\Province;
+use App\Services\AvatarService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -134,6 +135,31 @@ class DemographicApiController extends Controller
                 'profile_completed' => (bool) $user->profile_completed,
             ],
         ]);
+    }
+
+    public function uploadAvatar(Request $request, AvatarService $avatars): JsonResponse
+    {
+        $request->validate([
+            'avatar' => ['bail', 'required', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
+        ], [
+            'avatar.required' => 'Pilih foto terlebih dahulu.',
+            'avatar.image' => 'Gunakan foto JPG, PNG, atau WEBP.',
+            'avatar.mimes' => 'Gunakan foto JPG, PNG, atau WEBP.',
+            'avatar.mimetypes' => 'Gunakan foto JPG, PNG, atau WEBP.',
+            'avatar.max' => 'Ukuran foto maksimal 2 MB.',
+            'avatar.uploaded' => 'Foto gagal diunggah. Ukuran foto maksimal 2 MB.',
+        ]);
+
+        $avatars->replace($request->user(), $request->file('avatar'));
+
+        return response()->json(['success' => true, 'data' => ['avatar_url' => $request->user()->avatarUrl()]]);
+    }
+
+    public function deleteAvatar(Request $request, AvatarService $avatars): JsonResponse
+    {
+        $avatars->replace($request->user(), null);
+
+        return response()->json(['success' => true, 'data' => ['avatar_url' => null]]);
     }
 
     public function getProvinces(): JsonResponse

@@ -41,6 +41,9 @@ class AccountDeletionService
 
             $this->eraseRelatedData($user);
 
+            $photo = User::whereKey($user->id)->lockForUpdate()->value('avatar_url');
+            DB::afterCommit(fn () => app(AvatarService::class)->deleteFile($photo));
+
             $user->forceFill([
                 ...array_fill_keys([
                     'email_verified_at', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at', 'remember_token',
