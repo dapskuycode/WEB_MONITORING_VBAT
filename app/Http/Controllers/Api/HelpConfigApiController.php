@@ -9,6 +9,7 @@ use App\Models\HelpFaq;
 use App\Models\RuleConfig;
 use App\Models\User;
 use App\Services\EntitlementService;
+use App\Services\SocialLoginService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -38,7 +39,7 @@ class HelpConfigApiController extends Controller
         ]);
     }
 
-    public function appConfig(Request $request, EntitlementService $entitlements): JsonResponse
+    public function appConfig(Request $request, EntitlementService $entitlements, SocialLoginService $social): JsonResponse
     {
         $user = $request->user('sanctum');
         $hasClass = $user && ($entitlements->accessForType($user, Course::TYPE_ANDROID)['has_access']
@@ -57,6 +58,8 @@ class HelpConfigApiController extends Controller
                 'vip_whatsapp' => $hasClass ? RuleConfig::setting('vip_whatsapp') : null,
                 'community_whatsapp' => RuleConfig::setting('community_whatsapp'),
                 'supported_roles' => User::ROLES,
+                // Sign-in methods besides e-mail and password that work right now.
+                'auth_providers' => $social->googleEnabled() ? ['google'] : [],
                 'min_app_version' => RuleConfig::setting('min_app_version'),
                 'features' => $features,
             ],

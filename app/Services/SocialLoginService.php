@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\OAuthProvider;
+use App\Models\RuleConfig;
 use App\Models\User;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
@@ -30,7 +31,7 @@ class SocialLoginService
 
     public function googleEnabled(): bool
     {
-        return config('services.google.client_ids') !== [];
+        return config('services.google.client_ids') !== [] && RuleConfig::setting('google_login_enabled');
     }
 
     /**

@@ -82,6 +82,22 @@ class AppConfigTest extends TestCase
         $this->getJson('/api/v1/app-config')->assertJsonPath('data.features.wishlist_enabled', false);
     }
 
+    public function test_only_configured_and_switched_on_sign_in_methods_are_listed(): void
+    {
+        config(['services.google.client_ids' => []]);
+        $this->getJson('/api/v1/app-config')->assertJsonPath('data.auth_providers', []);
+
+        config(['services.google.client_ids' => ['web.apps.googleusercontent.com']]);
+        $this->getJson('/api/v1/app-config')->assertJsonPath('data.auth_providers', ['google']);
+
+        Livewire::actingAs(User::factory()->create(['role' => 'super_admin']))->test(RuleConfigManager::class)
+            ->call('edit', 'google_login_enabled')->set('value', 'false')->call('save')->assertHasNoErrors();
+        $this->getJson('/api/v1/app-config')->assertJsonPath('data.auth_providers', []);
+        // Switched off stops the sign-in itself, not only the button.
+        $this->postJson('/api/v1/auth/oauth/callback', ['provider' => 'google', 'id_token' => 'x'])
+            ->assertStatus(503)->assertJsonPath('error.code', 'OAUTH_UNAVAILABLE');
+    }
+
     public function test_popular_searches_come_from_the_rules(): void
     {
         $this->getJson('/api/v1/search/popular')->assertJsonPath('data.0', 'LCD iPhone');

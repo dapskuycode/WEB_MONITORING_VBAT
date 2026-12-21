@@ -25,6 +25,7 @@ class RuleConfig extends Model
         'discussion_enabled' => ['boolean', 'vbat.features.discussion_enabled', 'Diskusi'],
         'language_menu_enabled' => ['boolean', 'vbat.features.language_menu_enabled', 'Menu bahasa'],
         'superadmin_mobile_menu' => ['boolean', 'vbat.features.superadmin_mobile_menu', 'Menu super admin di aplikasi'],
+        'google_login_enabled' => ['boolean', 'vbat.google_login_enabled', 'Masuk dengan Google (butuh client ID Google di server)'],
     ];
 
     protected $fillable = [

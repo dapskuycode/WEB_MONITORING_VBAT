@@ -14,6 +14,9 @@ return [
 
     'min_app_version' => (string) (env('VBAT_MIN_APP_VERSION') ?: '1.0.0'),
 
+    // Switch for Google sign-in; it also needs services.google.client_ids.
+    'google_login_enabled' => true,
+
     'popular_searches' => ['LCD iPhone', 'IC Power', 'Solder Uap', 'Skema Android', 'Baterai Original', 'Multimeter'],
 
     'features' => [
