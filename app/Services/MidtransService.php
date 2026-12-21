@@ -58,19 +58,19 @@ class MidtransService
                 foreach ($open as $order) {
                     $hasLink = isset($order->midtrans_response['redirect_url']);
                     if ($hasLink && ! $replacePending && (int) $order->amount === $price) {
-                        return ['created' => false, 'order' => $this->orderData($order)];
+                        return ['created' => false, 'order' => [...$this->orderData($order), 'package_price' => $price]];
                     }
                     if ($this->cancel($order)) {
                         continue;
                     }
                     if ($hasLink) {
                         // No method chosen yet: Midtrans cannot cancel it, and its link can still be paid.
-                        return ['created' => false, 'order' => $this->orderData($order)];
+                        return ['created' => false, 'order' => [...$this->orderData($order), 'package_price' => $price]];
                     }
                     PaymentTransaction::whereKey($order->id)->where('status', 'pending')->update(['status' => 'failed']); // nobody ever got a link
                 }
 
-                return ['created' => true, 'order' => $this->createTransaction($user, $package, $paymentMethod)];
+                return ['created' => true, 'order' => [...$this->createTransaction($user, $package, $paymentMethod), 'package_price' => $price]];
             });
         } catch (LockTimeoutException) {
             throw new \RuntimeException('Another checkout of this buyer is still running');

@@ -9,6 +9,7 @@ use App\Models\AccessRule;
 use App\Models\AdminAuditLog;
 use App\Models\Campaign;
 use App\Models\FeedConfig;
+use App\Models\PaymentPackage;
 use App\Models\PlacementConfig;
 use App\Models\Sponsor;
 use App\Models\User;
@@ -16,6 +17,7 @@ use App\Services\AccessRuleService;
 use App\Services\EntitlementService;
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -287,5 +289,20 @@ class SecondReviewTest extends TestCase
 
         $rule->fresh()->update(['is_active' => true]);
         $this->assertNull($rule->fresh()->deactivated_at);
+    }
+
+    public function test_mb_a_reused_order_also_reports_the_current_price(): void
+    {
+        config(['services.midtrans.server_key' => 'k']);
+        Http::fake(fn (Request $request) => str_contains($request->url(), '/snap/')
+            ? Http::response(['token' => 't', 'redirect_url' => 'https://example.test/1'], 201)
+            : Http::response(['status_code' => '404'], 404));
+        $user = User::factory()->create();
+        $package = PaymentPackage::create(['code' => 'android', 'name' => 'Android', 'price' => 800000, 'type' => 'one_time', 'entitlements' => ['course_type' => ['android']], 'is_active' => true]);
+        $checkout = fn () => $this->actingAs($user, 'sanctum')->postJson('/api/v1/payment/transactions', ['package_id' => $package->id]);
+
+        $checkout()->assertCreated()->assertJsonPath('data.amount', 800000)->assertJsonPath('data.package_price', 800000);
+        $package->update(['price' => 700000]);
+        $checkout()->assertOk()->assertJsonPath('data.amount', 800000)->assertJsonPath('data.package_price', 700000);
     }
 }
