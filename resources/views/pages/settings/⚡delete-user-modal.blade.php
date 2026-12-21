@@ -2,6 +2,7 @@
 
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Actions\Logout;
+use App\Services\AccountDeletionService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -14,13 +15,19 @@ new #[Layout('layouts.admin')] class extends Component {
     /**
      * Delete the currently authenticated user.
      */
-    public function deleteUser(Logout $logout): void
+    public function deleteUser(Logout $logout, AccountDeletionService $deletion): void
     {
         $this->validate([
             'password' => $this->currentPasswordRules(),
         ]);
 
-        tap(Auth::user(), $logout(...))->delete();
+        if ($deletion->isLastSuperAdmin(Auth::user())) {
+            $this->addError('password', 'Tidak dapat menghapus satu-satunya akun Super Admin yang aktif.');
+
+            return;
+        }
+
+        $deletion->deleteOwnAccount(tap(Auth::user(), $logout(...)));
 
         $this->redirect('/', navigate: true);
     }

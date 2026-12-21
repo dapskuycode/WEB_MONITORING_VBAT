@@ -5,6 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property array<string, mixed>|null $before_state
+ * @property array<string, mixed>|null $after_state
+ */
 class AdminAuditLog extends Model
 {
     use HasFactory;

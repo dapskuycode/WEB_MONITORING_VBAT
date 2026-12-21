@@ -74,7 +74,7 @@ class CertificateController extends Controller
             'data' => [
                 'certificate_number' => $certificate->certificate_number,
                 'title' => $certificate->title,
-                'user_name' => $certificate->identity_snapshot['name'] ?? $certificate->user->name,
+                'user_name' => $certificate->identity_snapshot['name'] ?? $certificate->user->name ?? '-',
                 'type' => $certificate->type,
                 'issued_at' => $certificate->issued_at->toISOString(),
                 'expires_at' => $certificate->expires_at?->toISOString(),

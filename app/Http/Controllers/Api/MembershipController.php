@@ -52,7 +52,7 @@ class MembershipController extends Controller
             'success' => true,
             'data' => [
                 'membership_number' => $membership->membership_number,
-                'user_name' => self::maskName($membership->user->name), // public endpoint: no full name (BUG-044)
+                'user_name' => self::maskName($membership->user?->name), // public endpoint: no full name (BUG-044)
                 'status' => $membership->status,
                 'is_active' => $membership->isActive(),
                 'issued_at' => $membership->issued_at->toISOString(),

@@ -2,14 +2,25 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\AccessRule;
+use App\Models\AdminAuditLog;
+use App\Models\AlumniShop;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\LearningMaterial;
 use App\Models\Lesson;
+use App\Models\Membership;
+use App\Models\OAuthProvider;
+use App\Models\PaymentPackage;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Laravel\Sanctum\Sanctum;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class PrivacyBoundaryTest extends TestCase
@@ -118,6 +129,101 @@ class PrivacyBoundaryTest extends TestCase
         foreach (['application/json', '*/*', ''] as $accept) {
             $this->get($old, ['Accept' => $accept])->assertOk()->assertJsonPath('data.learner_name', 'Nama Sertifikat');
         }
+    }
+
+    /** A user whose name, contacts, social accounts and push token are spread over every table that stores them. */
+    private function userWithPersonalData(): User
+    {
+        $user = User::factory()->withTwoFactor()->create([
+            'name' => 'Rahasia Nama', 'email' => 'Rahasia@contoh.test', 'phone' => '0811-rahasia', 'whatsapp' => '0812-rahasia',
+            'address' => 'Jl. Rahasia 1', 'district' => 'Kec. Rahasia', 'village' => 'Desa Rahasia', 'birth_date' => '1990-01-01', 'gender' => 'male',
+            'instagram' => '@rahasia', 'facebook' => 'fb.rahasia', 'tiktok' => 'tt.rahasia', 'youtube' => 'yt.rahasia',
+            'avatar_url' => 'avatars/rahasia.jpg', 'notification_preferences' => ['promo' => true], 'profile_completed' => true,
+            'password' => 'MySecret123',
+        ]);
+        $now = now();
+        $user->createToken('HP Rahasia');
+        AlumniShop::create(['user_id' => $user->id, 'shop_name' => 'Rahasia Cell', 'address' => 'Jl. Rahasia 2', 'whatsapp_number' => '0813-rahasia']);
+        OAuthProvider::create(['user_id' => $user->id, 'provider' => 'google', 'provider_id' => 'g-rahasia', 'provider_email' => 'rahasia@contoh.test']);
+        DB::table('passkeys')->insert(['user_id' => $user->id, 'name' => 'HP Rahasia', 'credential_id' => 'cred-1', 'credential' => '{}', 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('sessions')->insert(['id' => 'sesi-1', 'user_id' => $user->id, 'payload' => '', 'last_activity' => $now->timestamp]);
+        DB::table('password_reset_tokens')->insert(['email' => $user->email, 'token' => 'x', 'created_at' => $now]);
+        DB::table('password_reset_codes')->insert(['email' => $user->email, 'code_hash' => 'x', 'expires_at' => $now]);
+        DB::table('lms_device_push_tokens')->insert(['user_id' => $user->id, 'device_id' => 'device-1', 'push_token' => 'push-rahasia', 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('lms_offline_devices')->insert(['user_id' => $user->id, 'device_id' => 'device-1', 'device_name' => 'HP Rahasia', 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('lms_notification_dispatches')->insert(['user_id' => $user->id, 'event_key' => 'k1', 'event_type' => 't', 'device_tokens' => '["push-rahasia"]', 'title' => 'Judul', 'body' => 'Isi', 'deep_link' => '/', 'created_at' => $now, 'updated_at' => $now]);
+        $rule = AccessRule::create(['name' => 'Alumni', 'audience' => 'emails', 'benefit' => 'free', 'period_mode' => 'fixed', 'is_active' => true]);
+        $rule->emails()->createMany([['email' => 'rahasia@contoh.test', 'created_at' => $now], ['email' => 'lain@contoh.test', 'created_at' => $now]]);
+        AdminAuditLog::create(['action' => 'user.updated', 'actor_type' => User::class, 'actor_id' => 999, 'target_type' => User::class, 'target_id' => $user->id,
+            'before_state' => ['name' => 'Rahasia Nama', 'email' => 'rahasia@contoh.test', 'role' => 'student', 'phone' => '0811-rahasia'], 'after_state' => null]);
+        Sponsor::factory()->create(['user_id' => $user->id, 'contact_email' => 'rahasia@contoh.test', 'phone' => '0811-rahasia', 'whatsapp' => '021-kantor', 'address' => 'Jl. Kantor']);
+
+        return $user;
+    }
+
+    /** Every row of every table as text, so a new table with a copy of the data fails the test too. */
+    private function assertNoPersonalDataLeft(): void
+    {
+        foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+            $this->assertStringNotContainsStringIgnoringCase('rahasia', (string) json_encode(DB::table($table)->get()), "Personal data left in {$table}.");
+        }
+    }
+
+    public function test_deleting_an_account_erases_personal_data_and_frees_the_email(): void
+    {
+        $user = $this->userWithPersonalData();
+        $package = PaymentPackage::factory()->create();
+        DB::table('payment_transactions')->insert(['user_id' => $user->id, 'payment_package_id' => $package->id, 'external_reference' => 'TRX-1',
+            'amount' => 800000, 'status' => 'settlement', 'created_at' => now(), 'updated_at' => now()]);
+        Certificate::create(['user_id' => $user->id, 'title' => 'Kelulusan', 'certificate_number' => 'VBAT-2026-CERT1', 'type' => 'course_completion',
+            'issued_at' => now(), 'is_public' => true, 'status' => 'valid', 'identity_snapshot' => ['name' => 'Nama Sertifikat', 'course_title' => 'Kelas Lama']]);
+        Membership::create(['user_id' => $user->id, 'membership_number' => 'KTA-1', 'status' => 'active', 'purchase_type' => 'Android', 'issued_at' => now()]);
+
+        Sanctum::actingAs($user);
+        $this->deleteJson('/api/v1/auth/account', ['current_password' => 'MySecret123'])->assertOk();
+
+        $this->assertNoPersonalDataLeft();
+        $gone = User::onlyTrashed()->findOrFail($user->id);
+        $this->assertSame(['Akun Terhapus', "deleted-{$user->id}@invalid"], [$gone->name, $gone->email]);
+        foreach (['phone', 'whatsapp', 'address', 'district', 'village', 'birth_date', 'gender', 'instagram', 'facebook', 'tiktok', 'youtube',
+            'avatar_url', 'notification_preferences', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'] as $field) {
+            $this->assertNull($gone->{$field}, $field);
+        }
+        $this->assertFalse(Hash::check('MySecret123', $gone->password));
+        $this->assertDatabaseHas('payment_transactions', ['external_reference' => 'TRX-1', 'user_id' => $user->id, 'status' => 'settlement']);
+        $this->assertDatabaseHas('access_rule_emails', ['email' => 'lain@contoh.test']);
+        $this->assertDatabaseHas('sponsors', ['user_id' => $user->id, 'whatsapp' => '021-kantor', 'address' => 'Jl. Kantor']);
+        $this->assertSame(['role' => 'student'], AdminAuditLog::where('action', 'user.updated')->sole()->before_state);
+
+        $this->app['auth']->forgetGuards();
+        $this->get('/verify/VBAT-2026-CERT1')->assertOk()->assertSee('Nama Sertifikat');
+        $this->getJson('/api/v1/membership/verify/KTA-1')->assertOk()->assertJsonPath('data.user_name', '');
+        $this->postJson('/api/v1/auth/register', ['name' => 'Baru', 'email' => 'Rahasia@contoh.test',
+            'password' => 'MySecret123', 'password_confirmation' => 'MySecret123'])->assertCreated();
+    }
+
+    public function test_deleting_an_account_from_the_web_settings_erases_the_same_data(): void
+    {
+        $user = $this->userWithPersonalData();
+
+        Livewire::actingAs($user)->test('pages::settings.delete-user-modal')->set('password', 'MySecret123')->call('deleteUser')
+            ->assertHasNoErrors()->assertRedirect('/');
+
+        $this->assertNoPersonalDataLeft();
+        $this->assertDatabaseHas('admin_audit_logs', ['action' => 'account.self_deleted', 'target_id' => $user->id]);
+    }
+
+    public function test_the_last_super_admin_cannot_delete_the_account_from_the_app_or_the_web(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin', 'name' => 'Admin Utama']);
+
+        Livewire::actingAs($admin)->test('pages::settings.delete-user-modal')->set('password', 'password')->call('deleteUser')
+            ->assertHasErrors('password');
+        Sanctum::actingAs($admin);
+        $this->deleteJson('/api/v1/auth/account', ['current_password' => 'password'])
+            ->assertUnprocessable()->assertJsonPath('error.code', 'LAST_SUPER_ADMIN');
+
+        $this->assertSame('Admin Utama', User::findOrFail($admin->id)->name);
     }
 
     public function test_feed_products_carry_the_discount_percentage(): void
