@@ -155,6 +155,7 @@
                     <select wire:model.live="statusFilter" class="block w-full rounded-md border-gray-300 shadow-sm">
                         <option value="">-- Semua status --</option>
                         <option value="draft">Draf</option>
+                        <option value="pending">Menunggu</option>
                         <option value="active">Aktif</option>
                         <option value="paused">Dijeda</option>
                         <option value="rejected">Ditolak</option>
@@ -278,37 +279,40 @@
         </div>
     @endif
 
-    {{-- Placement Config Tab --}}
+    {{-- Placement Config Tab: the values read by /banners/hero, /banners/shop-horizontal, /banners/cards and /banners/popup --}}
     @if($activeTab === 'placement')
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {{-- Placement Form --}}
             <div class="bg-white p-6 rounded-lg shadow">
-                <h2 class="text-lg font-semibold mb-4">{{ $selectedPlacementId ? 'Ubah' : 'Tambah' }} Penempatan</h2>
+                <h2 class="text-lg font-semibold mb-4">{{ $selectedPlacementId ? 'Ubah' : 'Atur' }} Penempatan Iklan</h2>
                 <form wire:submit.prevent="savePlacementConfig" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Jenis *</label>
-                        <select wire:model="placementType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                            <option value="">-- Pilih jenis --</option>
-                            <option value="hero">Hero Slider</option>
-                            <option value="card">Card Slider</option>
-                            <option value="horizontal">Banner Horizontal</option>
-                            <option value="popup">Pop-Up Iklan</option>
+                        <label for="placement-type" class="block text-sm font-medium text-gray-700">Penempatan *</label>
+                        <select id="placement-type" wire:model="placementType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                            @foreach(\App\Livewire\FeedManager::PLACEMENTS as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
                         </select>
                         @error('placementType') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Probabilitas (%) *</label>
-                        <input type="range" wire:model="placementProbability" min="0" max="100" class="w-full">
+                        <label for="placement-slots" class="block text-sm font-medium text-gray-700">Jumlah iklan yang tampil sekaligus *</label>
+                        <input id="placement-slots" type="number" wire:model="placementMaxSlots" min="1" max="20" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        @error('placementMaxSlots') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label for="placement-interval" class="block text-sm font-medium text-gray-700">Frekuensi: satu iklan setiap berapa item (kosong = bawaan aplikasi)</label>
+                        <input id="placement-interval" type="number" wire:model="placementInterval" min="1" max="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        @error('placementInterval') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label for="placement-probability" class="block text-sm font-medium text-gray-700">Peluang tampil (%) *</label>
+                        <input id="placement-probability" type="range" wire:model.live="placementProbability" min="0" max="100" class="w-full">
                         <p class="text-sm text-gray-600 mt-1">{{ $placementProbability }}%</p>
                         @error('placementProbability') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700">Maksimal tayang per hari</label>
-                        <input type="number" wire:model="placementMaxDaily" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                    </div>
                     <label class="flex items-center">
                         <input type="checkbox" wire:model="placementEnabled" class="rounded border-gray-300">
-                        <span class="ml-2 text-sm">Aktif</span>
+                        <span class="ml-2 text-sm">Aktif (nonaktif = aplikasi memakai nilai bawaan)</span>
                     </label>
                     <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md w-full">Simpan</button>
                     @if($selectedPlacementId)
@@ -317,61 +321,66 @@
                 </form>
             </div>
 
-            {{-- Placement List --}}
             <div class="bg-white p-6 rounded-lg shadow">
                 <h2 class="text-lg font-semibold mb-4">Daftar Penempatan</h2>
                 <div class="space-y-2">
                     @forelse($placementConfigs as $config)
-                        <div class="border rounded-lg p-3 hover:bg-gray-50">
+                        <div class="border rounded-lg p-3 hover:bg-gray-50" wire:key="placement-{{ $config->id }}">
                             <div class="flex justify-between items-start">
                                 <div class="flex-1">
-                                    <h3 class="font-medium">{{ ['hero' => 'Hero Slider', 'card' => 'Card Slider', 'horizontal' => 'Banner Horizontal', 'popup' => 'Pop-Up Iklan'][$config->type] ?? $config->type }}</h3>
-                                    <p class="text-xs text-gray-600">Probabilitas: {{ $config->probability }}%</p>
-                                    @if($config->max_daily_impressions)
-                                        <p class="text-xs text-gray-600">Maks. per hari: {{ $config->max_daily_impressions }}</p>
-                                    @endif
-                                    @if(!$config->enabled)
+                                    <h3 class="font-medium">{{ \App\Livewire\FeedManager::PLACEMENTS[$config->placement_type] ?? $config->placement_type }}{{ $config->tier_id ? ' (khusus tier)' : '' }}</h3>
+                                    <p class="text-xs text-gray-600">Maks. {{ $config->max_slots }} iklan · peluang {{ (int) round($config->target_probability * 100) }}%{{ $config->insertion_interval ? ' · setiap '.$config->insertion_interval.' item' : '' }}</p>
+                                    @if(! $config->is_active)
                                         <span class="inline-block px-2 py-1 text-xs bg-gray-200 text-gray-700 rounded mt-1">Nonaktif</span>
                                     @endif
                                 </div>
                                 <div class="flex space-x-2 text-xs">
                                     <button wire:click="editPlacementConfig({{ $config->id }})" class="text-blue-600">Ubah</button>
-                                    <button wire:click="deletePlacementConfig({{ $config->id }})" onclick="return confirm('Hapus?')" class="text-red-600">Hapus</button>
+                                    <button wire:click="deletePlacementConfig({{ $config->id }})" wire:confirm="Hapus penempatan ini? Aplikasi kembali memakai nilai bawaan." class="text-red-600">Hapus</button>
                                 </div>
                             </div>
                         </div>
                     @empty
-                        <p class="text-gray-500 text-center py-8">Belum ada konfigurasi penempatan.</p>
+                        <p class="text-gray-500 text-center py-8">Belum ada konfigurasi penempatan; aplikasi memakai nilai bawaan.</p>
                     @endforelse
                 </div>
             </div>
         </div>
     @endif
 
-    {{-- Feed Config Tab --}}
+    {{-- Feed Config Tab: the banners mixed into /feed/home and /feed/shop --}}
     @if($activeTab === 'feed')
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {{-- Feed Form --}}
             <div class="bg-white p-6 rounded-lg shadow">
-                <h2 class="text-lg font-semibold mb-4">{{ $selectedFeedId ? 'Ubah' : 'Tambah' }} Konfigurasi Feed</h2>
+                <h2 class="text-lg font-semibold mb-4">{{ $selectedFeedId ? 'Ubah' : 'Atur' }} Banner di Feed</h2>
                 <form wire:submit.prevent="saveFeedConfig" class="space-y-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Jenis feed *</label>
-                        <select wire:model="feedType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                            <option value="">-- Pilih jenis --</option>
-                            <option value="partner_feed">Feed Mitra</option>
-                            <option value="best_deals">Best Deal</option>
-                            <option value="informasi">Informasi</option>
-                            <option value="lowongan_kerja">Lowongan Kerja</option>
-                            <option value="magang">Magang</option>
+                        <label for="feed-type" class="block text-sm font-medium text-gray-700">Feed *</label>
+                        <select id="feed-type" wire:model="feedType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                            @foreach(\App\Livewire\FeedManager::FEEDS as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
                         </select>
                         @error('feedType') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Probabilitas (%) *</label>
-                        <input type="range" wire:model="feedProbability" min="0" max="100" class="w-full">
-                        <p class="text-sm text-gray-600 mt-1">{{ $feedProbability }}%</p>
-                        @error('feedProbability') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                        <label for="feed-banner" class="block text-sm font-medium text-gray-700">Jenis banner *</label>
+                        <select id="feed-banner" wire:model="feedBannerType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                            @foreach(\App\Livewire\FeedManager::FEED_BANNERS as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('feedBannerType') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label for="feed-interval" class="block text-sm font-medium text-gray-700">Frekuensi: satu banner setiap berapa item *</label>
+                        <input id="feed-interval" type="number" wire:model="feedInterval" min="1" max="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        @error('feedInterval') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label for="feed-max" class="block text-sm font-medium text-gray-700">Banner paling banyak per halaman *</label>
+                        <input id="feed-max" type="number" wire:model="feedMaxBanners" min="0" max="20" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        @error('feedMaxBanners') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <label class="flex items-center">
                         <input type="checkbox" wire:model="feedEnabled" class="rounded border-gray-300">
@@ -384,28 +393,28 @@
                 </form>
             </div>
 
-            {{-- Feed List --}}
             <div class="bg-white p-6 rounded-lg shadow">
                 <h2 class="text-lg font-semibold mb-4">Daftar Konfigurasi Feed</h2>
+                <p class="text-xs text-gray-600 mb-3">Per feed, aplikasi memakai baris aktif pertama.</p>
                 <div class="space-y-2">
                     @forelse($feedConfigs as $config)
-                        <div class="border rounded-lg p-3 hover:bg-gray-50">
+                        <div class="border rounded-lg p-3 hover:bg-gray-50" wire:key="feed-{{ $config->id }}">
                             <div class="flex justify-between items-start">
                                 <div class="flex-1">
-                                    <h3 class="font-medium">{{ ['partner_feed' => 'Feed Mitra', 'best_deals' => 'Best Deal', 'informasi' => 'Informasi', 'lowongan_kerja' => 'Lowongan Kerja', 'magang' => 'Magang'][$config->feed_type] ?? $config->feed_type }}</h3>
-                                    <p class="text-xs text-gray-600">Probabilitas: {{ $config->probability }}%</p>
-                                    @if(!$config->enabled)
+                                    <h3 class="font-medium">{{ \App\Livewire\FeedManager::FEEDS[$config->feed_type] ?? $config->feed_type }} · {{ \App\Livewire\FeedManager::FEED_BANNERS[$config->banner_type] ?? $config->banner_type }}</h3>
+                                    <p class="text-xs text-gray-600">Banner setiap {{ $config->insertion_interval }} item · maks. {{ $config->max_banners ?? ($config->metadata['max_banners'] ?? 5) }} banner</p>
+                                    @if(! $config->is_active)
                                         <span class="inline-block px-2 py-1 text-xs bg-gray-200 text-gray-700 rounded mt-1">Nonaktif</span>
                                     @endif
                                 </div>
                                 <div class="flex space-x-2 text-xs">
                                     <button wire:click="editFeedConfig({{ $config->id }})" class="text-blue-600">Ubah</button>
-                                    <button wire:click="deleteFeedConfig({{ $config->id }})" onclick="return confirm('Hapus?')" class="text-red-600">Hapus</button>
+                                    <button wire:click="deleteFeedConfig({{ $config->id }})" wire:confirm="Hapus konfigurasi feed ini?" class="text-red-600">Hapus</button>
                                 </div>
                             </div>
                         </div>
                     @empty
-                        <p class="text-gray-500 text-center py-8">Belum ada konfigurasi feed.</p>
+                        <p class="text-gray-500 text-center py-8">Belum ada konfigurasi feed; aplikasi memakai nilai bawaan.</p>
                     @endforelse
                 </div>
             </div>

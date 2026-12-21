@@ -65,25 +65,40 @@ class FeedManager extends Component
 
     public $bestDealProducts = [];
 
+    /** Placement values read by the /banners/* endpoints (PlacementConfig::placement_type). */
+    public const PLACEMENTS = ['hero_slider' => 'Hero Slider', 'horizontal_infeed' => 'Banner Horizontal', 'card_infeed' => 'Card Slider', 'popup' => 'Pop-Up Iklan', 'best_deal' => 'Best Deal'];
+
+    /** Feeds and their banner types as read by FeedService. */
+    public const FEEDS = ['home' => 'Beranda', 'shop' => 'Belanja'];
+
+    public const FEED_BANNERS = ['hero_slider' => 'Hero Slider', 'shop_horizontal' => 'Banner Horizontal', 'card_slider' => 'Card Slider', 'popup_modal' => 'Pop-Up Iklan'];
+
     // PlacementConfig properties
     public $selectedPlacementId = null;
 
-    public $placementType = '';
+    public $placementType = 'hero_slider';
 
     public $placementEnabled = true;
 
+    /** Percent on the page, 0-1 in the database. */
     public $placementProbability = 50;
 
-    public $placementMaxDaily = null;
+    public int|string $placementMaxSlots = 3;
+
+    public int|string|null $placementInterval = null;
 
     // FeedConfig properties
     public $selectedFeedId = null;
 
-    public $feedType = '';
+    public $feedType = 'home';
+
+    public string $feedBannerType = 'hero_slider';
 
     public $feedEnabled = true;
 
-    public $feedProbability = 50;
+    public int|string $feedInterval = 8;
+
+    public int|string $feedMaxBanners = 3;
 
     // Filters
     public $campaignSearch = '';
@@ -120,7 +135,8 @@ class FeedManager extends Component
             ->when($this->campaignSearch, fn ($q) => $q->where('title', 'like', "%{$this->campaignSearch}%"))
             ->when($this->sponsorFilter, fn ($q) => $q->where('sponsor_id', $this->sponsorFilter))
             ->when($this->placementFilter, fn ($q) => $q->where('placement_type', $this->placementFilter))
-            ->when($this->statusFilter, fn ($q) => $q->where('status', $this->statusFilter))
+            // Campaigns made here are saved as approved; older rows and the sponsor lifecycle say active.
+            ->when($this->statusFilter, fn ($q) => $q->whereIn('status', $this->statusFilter === 'active' ? ['active', 'approved'] : [$this->statusFilter]))
             ->orderBy('created_at', 'desc')
             ->paginate(10);
     }
@@ -306,18 +322,23 @@ class FeedManager extends Component
     public function savePlacementConfig()
     {
         $this->validate([
-            'placementType' => 'required|string|in:hero,card,horizontal,popup',
+            'placementType' => ['required', 'string', 'in:'.implode(',', array_keys(self::PLACEMENTS))],
             'placementProbability' => 'required|integer|min:0|max:100',
-        ]);
+            'placementMaxSlots' => 'required|integer|min:1|max:20',
+            'placementInterval' => 'nullable|integer|min:1|max:100',
+        ], attributes: ['placementMaxSlots' => 'jumlah iklan', 'placementInterval' => 'frekuensi']);
 
-        PlacementConfig::updateOrCreate(
-            ['type' => $this->placementType],
-            [
-                'enabled' => $this->placementEnabled,
-                'probability' => $this->placementProbability,
-                'max_daily_impressions' => $this->placementMaxDaily,
-            ]
-        );
+        // One general row per placement (tier_id null), the row the banner endpoints read.
+        $config = $this->selectedPlacementId
+            ? PlacementConfig::whereKey($this->selectedPlacementId)->firstOrFail()
+            : PlacementConfig::firstOrNew(['placement_type' => $this->placementType, 'tier_id' => null]);
+        $config->fill([
+            'placement_type' => $this->placementType,
+            'is_active' => (bool) $this->placementEnabled,
+            'target_probability' => $this->placementProbability / 100,
+            'max_slots' => (int) $this->placementMaxSlots,
+            'insertion_interval' => $this->placementInterval === null || $this->placementInterval === '' ? null : (int) $this->placementInterval,
+        ])->save();
 
         session()->flash('message', 'Penempatan disimpan.');
         $this->resetPlacementForm();
@@ -325,12 +346,13 @@ class FeedManager extends Component
 
     public function editPlacementConfig($id)
     {
-        $config = PlacementConfig::findOrFail($id);
+        $config = PlacementConfig::whereKey($id)->firstOrFail();
         $this->selectedPlacementId = $config->id;
-        $this->placementType = $config->type;
-        $this->placementEnabled = $config->enabled;
-        $this->placementProbability = $config->probability;
-        $this->placementMaxDaily = $config->max_daily_impressions;
+        $this->placementType = $config->placement_type;
+        $this->placementEnabled = $config->is_active;
+        $this->placementProbability = (int) round($config->target_probability * 100);
+        $this->placementMaxSlots = $config->max_slots;
+        $this->placementInterval = $config->insertion_interval;
     }
 
     public function deletePlacementConfig($id)
@@ -342,28 +364,35 @@ class FeedManager extends Component
 
     public function resetPlacementForm()
     {
+        $this->resetValidation();
         $this->selectedPlacementId = null;
-        $this->placementType = '';
+        $this->placementType = 'hero_slider';
         $this->placementEnabled = true;
         $this->placementProbability = 50;
-        $this->placementMaxDaily = null;
+        $this->placementMaxSlots = 3;
+        $this->placementInterval = null;
     }
 
     // ===== FEED CONFIG CRUD =====
     public function saveFeedConfig()
     {
         $this->validate([
-            'feedType' => 'required|string|in:partner_feed,best_deals,informasi,lowongan_kerja,magang',
-            'feedProbability' => 'required|integer|min:0|max:100',
-        ]);
+            'feedType' => ['required', 'string', 'in:'.implode(',', array_keys(self::FEEDS))],
+            'feedBannerType' => ['required', 'string', 'in:'.implode(',', array_keys(self::FEED_BANNERS))],
+            'feedInterval' => 'required|integer|min:1|max:100',
+            'feedMaxBanners' => 'required|integer|min:0|max:20',
+        ], attributes: ['feedInterval' => 'frekuensi', 'feedMaxBanners' => 'jumlah banner']);
 
-        FeedConfig::updateOrCreate(
-            ['feed_type' => $this->feedType],
-            [
-                'enabled' => $this->feedEnabled,
-                'probability' => $this->feedProbability,
-            ]
-        );
+        $config = $this->selectedFeedId
+            ? FeedConfig::whereKey($this->selectedFeedId)->firstOrFail()
+            : FeedConfig::firstOrNew(['feed_type' => $this->feedType, 'banner_type' => $this->feedBannerType]);
+        $config->fill([
+            'feed_type' => $this->feedType,
+            'banner_type' => $this->feedBannerType,
+            'is_active' => (bool) $this->feedEnabled,
+            'insertion_interval' => (int) $this->feedInterval,
+            'max_banners' => (int) $this->feedMaxBanners,
+        ])->save();
 
         session()->flash('message', 'Konfigurasi feed disimpan.');
         $this->resetFeedForm();
@@ -371,11 +400,13 @@ class FeedManager extends Component
 
     public function editFeedConfig($id)
     {
-        $config = FeedConfig::findOrFail($id);
+        $config = FeedConfig::whereKey($id)->firstOrFail();
         $this->selectedFeedId = $config->id;
         $this->feedType = $config->feed_type;
-        $this->feedEnabled = $config->enabled;
-        $this->feedProbability = $config->probability;
+        $this->feedBannerType = $config->banner_type;
+        $this->feedEnabled = $config->is_active;
+        $this->feedInterval = $config->insertion_interval;
+        $this->feedMaxBanners = $config->max_banners ?? ($config->metadata['max_banners'] ?? 5);
     }
 
     public function deleteFeedConfig($id)
@@ -387,9 +418,12 @@ class FeedManager extends Component
 
     public function resetFeedForm()
     {
+        $this->resetValidation();
         $this->selectedFeedId = null;
-        $this->feedType = '';
+        $this->feedType = 'home';
+        $this->feedBannerType = 'hero_slider';
         $this->feedEnabled = true;
-        $this->feedProbability = 50;
+        $this->feedInterval = 8;
+        $this->feedMaxBanners = 3;
     }
 }

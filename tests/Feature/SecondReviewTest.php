@@ -3,9 +3,14 @@
 namespace Tests\Feature;
 
 use App\Livewire\Admin\UserManager;
+use App\Livewire\FeedManager;
 use App\Livewire\SalesManager;
 use App\Models\AccessRule;
 use App\Models\AdminAuditLog;
+use App\Models\Campaign;
+use App\Models\FeedConfig;
+use App\Models\PlacementConfig;
+use App\Models\Sponsor;
 use App\Models\User;
 use App\Services\EntitlementService;
 use Firebase\JWT\JWT;
@@ -203,5 +208,59 @@ class SecondReviewTest extends TestCase
         $page->set('confirmAllCount', '2')->call('confirmAllAccounts')->assertHasNoErrors();
         $this->assertTrue($this->hasAlumniAccess($users[0]));
         $this->assertTrue($this->hasAlumniAccess($users[1]));
+    }
+
+    private function campaign(array $attributes = []): Campaign
+    {
+        return Campaign::factory()->create(['status' => 'approved', 'placement_type' => 'hero_slider', 'start_date' => now()->subDay(), 'end_date' => now()->addMonth(), ...$attributes]);
+    }
+
+    public function test_i4_placement_values_saved_on_the_page_change_the_banner_endpoint(): void
+    {
+        $this->campaign(['weight' => 5]);
+        $this->campaign(['weight' => 1]);
+        $page = Livewire::actingAs($this->admin())->test(FeedManager::class)->set('activeTab', 'placement');
+
+        $page->set('placementType', 'hero_slider')->set('placementMaxSlots', 1)->set('placementProbability', 40)->set('placementInterval', 4)
+            ->call('savePlacementConfig')->assertHasNoErrors()
+            ->assertSee('Maks. 1 iklan')->assertSee('40%')->assertSee('setiap 4 item');
+        $this->getJson('/api/v1/banners/hero')->assertOk()->assertJsonPath('total_slides', 1)
+            ->assertJsonPath('placement.max_slots', 1)->assertJsonPath('placement.target_probability', 0.4)->assertJsonPath('placement.insertion_interval', 4);
+
+        $page->call('editPlacementConfig', PlacementConfig::sole()->id)->assertSet('placementProbability', 40)->set('placementEnabled', false)->call('savePlacementConfig');
+        $this->assertSame(1, PlacementConfig::count());
+        $this->getJson('/api/v1/banners/hero')->assertJsonPath('total_slides', 2)->assertJsonPath('placement.max_slots', 6);
+    }
+
+    public function test_i4_feed_values_saved_on_the_page_change_the_feeds(): void
+    {
+        $page = Livewire::actingAs($this->admin())->test(FeedManager::class)->set('activeTab', 'feed');
+
+        $page->set('feedType', 'home')->set('feedBannerType', 'card_slider')->set('feedInterval', 3)->set('feedMaxBanners', 2)->call('saveFeedConfig')->assertHasNoErrors();
+        $page->set('feedType', 'shop')->set('feedBannerType', 'shop_horizontal')->set('feedInterval', 5)->set('feedMaxBanners', 1)->call('saveFeedConfig')->assertHasNoErrors()
+            ->assertSee('setiap 3 item')->assertSee('setiap 5 item');
+
+        $this->getJson('/api/v1/feed/home')->assertOk()->assertJsonPath('meta.banner_interval', 3)->assertJsonPath('meta.max_banners', 2)->assertJsonPath('meta.banner_type', 'card_slider');
+        $this->getJson('/api/v1/feed/shop')->assertOk()->assertJsonPath('meta.banner_interval', 5)->assertJsonPath('meta.max_banners', 1);
+
+        $page->call('editFeedConfig', FeedConfig::where('feed_type', 'home')->sole()->id)->assertSet('feedInterval', 3)->set('feedInterval', 6)->call('saveFeedConfig');
+        $this->assertSame(2, FeedConfig::count());
+        $this->getJson('/api/v1/feed/home')->assertJsonPath('meta.banner_interval', 6);
+    }
+
+    public function test_i4_the_active_filters_show_approved_and_running_campaigns(): void
+    {
+        $sponsor = Sponsor::factory()->create(['is_active' => true]);
+        Livewire::actingAs($admin = $this->admin())->test(FeedManager::class)
+            ->set('campaignTitle', 'Promo Tayang')->set('campaignSponsorId', $sponsor->id)->call('saveCampaign')->assertHasNoErrors();
+        $this->campaign(['title' => 'Promo Lama Berjalan', 'status' => 'active']);
+        $this->campaign(['title' => 'Promo Dijeda', 'status' => 'paused']);
+        $this->campaign(['title' => 'Promo Menunggu', 'status' => 'pending']);
+
+        Livewire::actingAs($admin)->test(FeedManager::class)->set('statusFilter', 'active')
+            ->assertSee('Promo Tayang')->assertSee('Promo Lama Berjalan')->assertDontSee('Promo Menunggu')->assertDontSee('Promo Dijeda');
+        Livewire::actingAs($admin)->test(FeedManager::class)->set('statusFilter', 'pending')->assertSee('Promo Menunggu')->assertDontSee('Promo Tayang');
+        Livewire::actingAs($admin)->test('admin.campaign-moderation')->call('setStatusFilter', 'approved')
+            ->assertSee('Promo Tayang')->assertSee('Promo Lama Berjalan')->assertSee('Promo Dijeda')->assertDontSee('Promo Menunggu');
     }
 }

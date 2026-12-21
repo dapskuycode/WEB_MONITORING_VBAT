@@ -51,6 +51,6 @@ class FeedManagerIndonesianTextTest extends TestCase
         $campaign = Campaign::factory()->create(['sponsor_id' => Sponsor::factory()->create()->id]);
 
         Livewire::test(FeedManager::class)->call('deleteCampaign', $campaign->id)->assertSee('Kampanye dihapus.');
-        Livewire::test(FeedManager::class)->set('feedType', 'best_deals')->call('saveFeedConfig')->assertSee('Konfigurasi feed disimpan.');
+        Livewire::test(FeedManager::class)->set('feedType', 'home')->call('saveFeedConfig')->assertSee('Konfigurasi feed disimpan.');
     }
 }

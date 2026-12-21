@@ -44,7 +44,8 @@ new class extends Component
         $query = Campaign::with('sponsor')->latest();
 
         if ($this->statusFilter !== 'all') {
-            $query->where('status', $this->statusFilter);
+            // Approved campaigns move on to active or paused in their lifecycle; they are still approved ones.
+            $query->whereIn('status', $this->statusFilter === 'approved' ? ['approved', 'active', 'paused'] : [$this->statusFilter]);
         }
 
         if ($this->placementFilter !== 'all') {
