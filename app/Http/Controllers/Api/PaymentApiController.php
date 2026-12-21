@@ -13,6 +13,7 @@ use App\Services\MidtransService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class PaymentApiController extends Controller
 {
@@ -113,6 +114,15 @@ class PaymentApiController extends Controller
         $transaction = PaymentTransaction::with('package')
             ->where('user_id', Auth::id())
             ->findOrFail($id);
+
+        if ($transaction->status === 'pending' && $transaction->updated_at?->lessThan(now()->subSeconds(10))) {
+            $transaction->touch(); // before the call, so polling clients do not queue up behind a slow gateway
+            try {
+                $transaction = $this->midtrans->sync($transaction);
+            } catch (\Throwable $e) {
+                Log::warning('Midtrans sync failed', ['order_id' => $transaction->external_reference, 'error' => $e::class]);
+            }
+        }
 
         return response()->json([
             'success' => true,

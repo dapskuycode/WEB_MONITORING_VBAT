@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
 use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -105,13 +106,18 @@ class MidtransService
             ],
         ];
 
-        $response = Http::withBasicAuth($this->serverKey, '')
-            ->withHeaders(['Accept' => 'application/json', 'Content-Type' => 'application/json'])
-            ->post($this->snapUrl, $payload);
+        try {
+            $response = Http::withBasicAuth($this->serverKey, '')
+                ->withHeaders(['Accept' => 'application/json', 'Content-Type' => 'application/json'])
+                ->post($this->snapUrl, $payload);
+        } catch (ConnectionException) {
+            $transaction->update(['status' => 'failed']);
+            throw new \RuntimeException('Midtrans is unreachable');
+        }
 
         if ($response->failed()) {
             $transaction->update(['status' => 'failed']);
-            throw new \RuntimeException('Midtrans API error: '.$response->body());
+            throw new \RuntimeException('Midtrans API error: HTTP '.$response->status());
         }
 
         $data = $response->json();
@@ -144,7 +150,30 @@ class MidtransService
     }
 
     /**
-     * Get transaction status from Midtrans
+     * Bring a transaction up to date with Midtrans, e.g. after a missed webhook.
+     *
+     * @throws \RuntimeException when Midtrans gives no usable answer; the transaction is then left as it was
+     */
+    public function sync(PaymentTransaction $transaction): PaymentTransaction
+    {
+        $payload = $this->getTransactionStatus($transaction->external_reference);
+
+        if ((string) ($payload['status_code'] ?? '') === '404') {
+            // Midtrans only knows an order once a payment method is chosen, and a Snap link lives 24 hours.
+            if ($transaction->created_at?->lessThan(now()->subHours(25))) {
+                PaymentTransaction::whereKey($transaction->id)->where('status', 'pending')->update(['status' => 'expired']);
+            }
+        } elseif (! isset($payload['transaction_status'])) {
+            throw new \RuntimeException('Midtrans returned no transaction status');
+        } else {
+            app(PaymentSettlementService::class)->apply($transaction, $payload);
+        }
+
+        return $transaction->refresh();
+    }
+
+    /**
+     * Get transaction status from Midtrans; status_code is '404' for an order it does not know.
      */
     public function getTransactionStatus(string $orderId): array
     {
@@ -154,14 +183,20 @@ class MidtransService
             ? "https://api.midtrans.com/v2/{$orderId}/status"
             : "https://api.sandbox.midtrans.com/v2/{$orderId}/status";
 
-        $response = Http::withBasicAuth($this->serverKey, '')
-            ->get($url);
-
-        if ($response->failed()) {
-            throw new \RuntimeException('Failed to fetch transaction status: '.$response->body());
+        try {
+            $response = Http::withBasicAuth($this->serverKey, '')->timeout(10)->get($url);
+        } catch (ConnectionException) {
+            throw new \RuntimeException('Midtrans is unreachable');
         }
 
-        return $response->json();
+        if ($response->notFound()) {
+            return ['status_code' => '404'];
+        }
+        if ($response->failed()) {
+            throw new \RuntimeException('Failed to fetch transaction status: HTTP '.$response->status());
+        }
+
+        return (array) $response->json();
     }
 
     private function ensureServerKey(): void

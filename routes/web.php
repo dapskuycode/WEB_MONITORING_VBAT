@@ -99,4 +99,7 @@ Route::get('/membership/verify/{membershipNumber}', [PublicVerificationControlle
     ->middleware('throttle:30,1')
     ->name('public.verify.membership');
 
+// Midtrans opens this page after payment; the app reads the real status from the server.
+Route::view('/payment/finish', 'pages.payment-finish')->name('payment.finish');
+
 require __DIR__.'/settings.php';

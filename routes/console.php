@@ -9,12 +9,14 @@ use App\Services\LmsFileService;
 use App\Services\LmsNotificationService;
 use App\Services\LmsOfflineService;
 use App\Services\LmsUploadService;
+use App\Services\MidtransService;
 use App\Services\PaymentSettlementService;
 use App\Services\QuizAttemptService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Schema;
@@ -124,6 +126,28 @@ Artisan::command('payments:backfill-grants {--apply : Write the missing premium 
     });
     $this->info(($this->option('apply') ? 'Completed' : 'Dry run; would complete').": {$count}");
 })->purpose('Give buyers from before the settlement fix their premium access and membership card; dry run by default');
+Artisan::command('payments:sync-pending', function () {
+    $checked = 0;
+    $failures = 0;
+    PaymentTransaction::where('status', 'pending')
+        ->whereBetween('created_at', [now()->subHours(48), now()->subMinutes(2)])
+        ->chunkById(100, function ($transactions) use (&$checked, &$failures) {
+            foreach ($transactions as $transaction) {
+                $checked++;
+                try {
+                    app(MidtransService::class)->sync($transaction);
+                } catch (Throwable $e) {
+                    $failures++;
+                    Log::warning('Midtrans sync failed', ['order_id' => $transaction->external_reference, 'error' => $e::class]);
+                }
+            }
+        });
+    $this->info("Pending payments checked: {$checked}; failed: {$failures}");
+
+    return $failures ? 1 : 0;
+})->purpose('Ask Midtrans for the status of pending payments whose webhook was missed');
+Schedule::command('payments:sync-pending')->everyFiveMinutes()->withoutOverlapping();
+
 // The one system cron entry (schedule:run) also keeps a queue worker alive, so no separate process manager is required.
 // The worker exits after 55 seconds and is started again by the next run, which also picks up newly deployed code.
 Schedule::command('queue:work --tries=3 --timeout=80 --max-time=55')->everyMinute()->withoutOverlapping(5)->runInBackground();

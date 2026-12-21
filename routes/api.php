@@ -307,7 +307,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/entitlements/courses/{courseId}/kta-certificate', [EntitlementApiController::class, 'issueKtaCertificate']);
 
         // 4. Payment — Transactions (auth required)
-        Route::post('/payment/transactions', [PaymentApiController::class, 'createTransaction']);
+        Route::post('/payment/transactions', [PaymentApiController::class, 'createTransaction'])->middleware('throttle:10,1,payment-create');
         Route::get('/payment/transactions', [PaymentApiController::class, 'transactions']);
         Route::get('/payment/transactions/{id}', [PaymentApiController::class, 'transactionDetail']);
 
