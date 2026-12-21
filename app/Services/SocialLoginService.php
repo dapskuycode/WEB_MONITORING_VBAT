@@ -156,26 +156,4 @@ class SocialLoginService
     {
         throw new HttpResponseException(response()->json(['success' => false, 'error' => ['code' => $code], 'message' => $message], $status));
     }
-
-    public function checkProfileComplete(User $user): bool
-    {
-        $required = [
-            'name',
-            'email',
-            'birth_date',
-            'gender',
-            'phone',
-            'province_id',
-            'city_id',
-            'address',
-        ];
-
-        foreach ($required as $field) {
-            if (empty($user->{$field})) {
-                return false;
-            }
-        }
-
-        return true;
-    }
 }

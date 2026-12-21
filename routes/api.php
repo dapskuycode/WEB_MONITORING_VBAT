@@ -32,7 +32,6 @@ use App\Http\Controllers\Api\LmsOutcomeController;
 use App\Http\Controllers\Api\MediaServeController;
 use App\Http\Controllers\Api\MembershipController;
 use App\Http\Controllers\Api\NotificationApiController;
-use App\Http\Controllers\Api\OAuthController;
 use App\Http\Controllers\Api\OfficialStoreApiController;
 use App\Http\Controllers\Api\PaymentApiController;
 use App\Http\Controllers\Api\PlacementApiController;
@@ -143,7 +142,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/lms/playback/{session}/events', [PlaybackController::class, 'event'])->whereUuid('session');
         Route::get('/lms/courses/{id}', [StudentCourseController::class, 'show'])->whereNumber('id');
         Route::get('/auth/me', [AuthApiController::class, 'me']);
-        Route::get('/auth/profile/status', [OAuthController::class, 'checkProfileStatus']);
 
         // Membership & KTA (Phase G — MEM-BE-01)
         Route::get('/membership', [MembershipController::class, 'show']);
