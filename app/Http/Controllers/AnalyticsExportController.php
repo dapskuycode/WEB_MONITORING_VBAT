@@ -82,7 +82,7 @@ class AnalyticsExportController extends Controller
         $totalProducts = SponsorProduct::count();
         $totalSoldProducts = (int) SponsorProduct::sum('sold_count');
 
-        $totalStudents = User::whereIn('role', ['user', 'technician', 'siswa', 'member'])
+        $totalStudents = User::whereIn('role', ['student', 'user', 'technician', 'siswa', 'member'])
             ->when($startDate && $endDate, fn ($q) => $q->whereBetween('created_at', [$startDate.' 00:00:00', $endDate.' 23:59:59']))
             ->count();
 

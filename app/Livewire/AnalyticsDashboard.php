@@ -16,7 +16,7 @@ class AnalyticsDashboard extends Component
 {
     use WithPagination;
 
-    public $dateRange = '01 Oct 2026 - 31 Oct 2026';
+    public $dateRange = '';
 
     public $dateStart;
 
@@ -24,15 +24,15 @@ class AnalyticsDashboard extends Component
 
     public function mount()
     {
-        $this->dateStart = request('start_date', '2026-10-01');
-        $this->dateEnd = request('end_date', '2026-10-31');
+        $this->dateStart = request('start_date', today()->subDays(29)->toDateString());
+        $this->dateEnd = request('end_date', today()->toDateString());
 
         try {
             $formattedStart = Carbon::parse($this->dateStart)->format('d M Y');
             $formattedEnd = Carbon::parse($this->dateEnd)->format('d M Y');
             $this->dateRange = "{$formattedStart} - {$formattedEnd}";
         } catch (\Exception $e) {
-            $this->dateRange = '01 Oct 2026 - 31 Oct 2026';
+            $this->dateRange = '';
         }
     }
 
@@ -53,7 +53,7 @@ class AnalyticsDashboard extends Component
 
         $dbActiveStudents = Entitlement::active()->count();
         if ($dbActiveStudents === 0) {
-            $dbActiveStudents = User::whereIn('role', ['user', 'technician', 'siswa', 'member'])->count();
+            $dbActiveStudents = User::whereIn('role', ['student', 'user', 'technician', 'siswa', 'member'])->count();
         }
         $totalActiveStudents = (int) $dbActiveStudents;
 
@@ -83,7 +83,7 @@ class AnalyticsDashboard extends Component
             // LMS: pendaftaran materi / siswa aktif yang dibuat pada periode ini
             $entitlementsCount = (int) Entitlement::whereBetween('created_at', [$period['start'], $period['end']])->count();
             if ($entitlementsCount === 0) {
-                $entitlementsCount = (int) User::whereIn('role', ['user', 'technician', 'siswa', 'member'])
+                $entitlementsCount = (int) User::whereIn('role', ['student', 'user', 'technician', 'siswa', 'member'])
                     ->whereBetween('created_at', [$period['start'], $period['end']])
                     ->count();
             }
@@ -133,7 +133,7 @@ class AnalyticsDashboard extends Component
         $lmsPolygon = '60,'.(200 - (int) round((($lmsTrend[0] ?? 0) / $chartMaxVal) * 160)).' '.$lmsPoints.' 660,200 60,200';
 
         // 3. User Demographics (Data Aktual Pengguna)
-        $techniciansCount = User::whereIn('role', ['user', 'technician', 'siswa', 'member'])->count();
+        $techniciansCount = User::whereIn('role', ['student', 'user', 'technician', 'siswa', 'member'])->count();
         $sponsorsCount = User::where('role', 'sponsor')->count();
         $adminsCount = User::where('role', 'super_admin')->count();
 

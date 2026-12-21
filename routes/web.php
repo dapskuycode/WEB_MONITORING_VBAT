@@ -79,8 +79,7 @@ Route::middleware(['auth'])->group(function () {
         Route::view('admin/rules', 'pages.admin.rules')->name('admin.rules');
         Route::get('admin/analytics', AnalyticsDashboard::class)->name('admin.analytics');
         Route::get('admin/export/analytics', [AnalyticsExportController::class, 'export'])->name('admin.export.analytics');
-        Route::view('admin/modal-ui-kit', 'pages.admin.modal-ui-kit')->name('admin.modal-ui-kit');
-        Route::view('admin/dark-theme', 'pages.admin.dark-theme')->name('admin.dark-theme');
+        Route::view('admin/audit', 'pages.admin.audit')->name('admin.audit');
     });
 
     // 2. Modul Sponsor (Mitra Sponsor, Super Admin, & Owner)
