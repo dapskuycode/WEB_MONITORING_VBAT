@@ -2859,9 +2859,11 @@ var require_module_cjs = __commonJS({
       if (!currentlyObserving)
         return callback();
       stopObservingMutations();
-      let result = callback();
-      startObservingMutations();
-      return result;
+      try {
+        return callback();
+      } finally {
+        startObservingMutations();
+      }
     }
     var isCollecting = false;
     var deferredMutations = [];
@@ -3224,7 +3226,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
           if (staticAttributes.find((attr) => attr.name === attribute2.name)) {
             return {
               name: `x-bind:${attribute2.name}`,
-              value: `"${attribute2.value}"`
+              value: JSON.stringify(String(attribute2.value))
             };
           }
           return attribute2;
@@ -4326,7 +4328,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         if (staticAttributes.find((attr) => attr.name === attribute2.name)) {
           return {
             name: `x-bind:${attribute2.name}`,
-            value: `"${attribute2.value}"`
+            value: JSON.stringify(String(attribute2.value))
           };
         }
         return attribute2;
@@ -4373,7 +4375,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       get transaction() {
         return transaction;
       },
-      version: "3.17.3",
+      version: "3.17.6",
       flushAndStopDeferringMutations,
       dontAutoEvaluateFunctions,
       disableEffectScheduling,
@@ -4446,6 +4448,31 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       }
       globals.add(value);
     });
+    var dangerousKeywords = /* @__PURE__ */ new Set([
+      "constructor",
+      "prototype",
+      "__proto__",
+      "__defineGetter__",
+      "__defineSetter__",
+      "__lookupGetter__",
+      "__lookupSetter__",
+      "setHTML",
+      "setHTMLUnsafe",
+      "insertAdjacentHTML",
+      "insertAdjacentElement",
+      "insertAdjacentText",
+      "setAttribute",
+      "setAttributeNS",
+      "setAttributeNode",
+      "setAttributeNodeNS",
+      "createElement",
+      "createElementNS",
+      "createDocumentFragment",
+      "createContextualFragment",
+      "appendChild",
+      "insertBefore",
+      "replaceChild"
+    ]);
     var Token = class {
       constructor(type2, value, start22, end) {
         this.type = type2;
@@ -5026,6 +5053,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
           case "Literal":
             return node.value;
           case "Identifier":
+            this.checkForDangerousKeywords(node.name);
             if (node.name in scope2) {
               const value2 = scope2[node.name];
               this.checkForDangerousValues(value2);
@@ -5046,7 +5074,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
             } else {
               property = node.property.name;
             }
-            this.checkForDangerousKeywords(property);
+            property = this.checkForDangerousKeywords(property);
             let memberValue = object[property];
             this.checkForDangerousValues(memberValue);
             if (typeof memberValue === "function") {
@@ -5068,15 +5096,17 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
               } else {
                 prop = node.callee.property.name;
               }
-              this.checkForDangerousKeywords(prop);
+              prop = this.checkForDangerousKeywords(prop);
               let func = obj[prop];
               if (typeof func !== "function") {
                 throw new Error("Value is not a function");
               }
+              this.checkForDangerousValues(func);
               returnValue = func.apply(obj, args);
             } else {
               if (node.callee.type === "Identifier") {
                 const name = node.callee.name;
+                this.checkForDangerousKeywords(name);
                 let func;
                 if (name in scope2) {
                   func = scope2[name];
@@ -5086,6 +5116,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
                 if (typeof func !== "function") {
                   throw new Error("Value is not a function");
                 }
+                this.checkForDangerousValues(func);
                 const thisContext = context !== null ? context : scope2;
                 returnValue = func.apply(thisContext, args);
               } else {
@@ -5093,6 +5124,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
                 if (typeof callee !== "function") {
                   throw new Error("Value is not a function");
                 }
+                this.checkForDangerousValues(callee);
                 returnValue = callee.apply(context, args);
               }
             }
@@ -5113,6 +5145,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
           case "UpdateExpression":
             if (node.argument.type === "Identifier") {
               const name = node.argument.name;
+              this.checkForDangerousKeywords(name);
               if (!(name in scope2)) {
                 throw new Error(`Undefined variable: ${name}`);
               }
@@ -5125,11 +5158,11 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
               return node.prefix ? scope2[name] : oldValue;
             } else if (node.argument.type === "MemberExpression") {
               const obj = this.evaluate({ node: node.argument.object, scope: scope2, context, forceBindingRootScopeToFunctions });
-              const prop = node.argument.computed ? this.evaluate({ node: node.argument.property, scope: scope2, context, forceBindingRootScopeToFunctions }) : node.argument.property.name;
+              let prop = node.argument.computed ? this.evaluate({ node: node.argument.property, scope: scope2, context, forceBindingRootScopeToFunctions }) : node.argument.property.name;
               if (this.isDOMObject(obj)) {
                 throw new Error("Property assignments on DOM objects are prohibited in the CSP build");
               }
-              this.checkForDangerousKeywords(prop);
+              prop = this.checkForDangerousKeywords(prop);
               const oldValue = obj[prop];
               if (node.operator === "++") {
                 obj[prop] = oldValue + 1;
@@ -5183,15 +5216,16 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
           case "AssignmentExpression":
             const value = this.evaluate({ node: node.right, scope: scope2, context, forceBindingRootScopeToFunctions });
             if (node.left.type === "Identifier") {
+              this.checkForDangerousKeywords(node.left.name);
               scope2[node.left.name] = value;
               return value;
             } else if (node.left.type === "MemberExpression") {
               const obj = this.evaluate({ node: node.left.object, scope: scope2, context, forceBindingRootScopeToFunctions });
-              const prop = node.left.computed ? this.evaluate({ node: node.left.property, scope: scope2, context, forceBindingRootScopeToFunctions }) : node.left.property.name;
+              let prop = node.left.computed ? this.evaluate({ node: node.left.property, scope: scope2, context, forceBindingRootScopeToFunctions }) : node.left.property.name;
               if (this.isDOMObject(obj)) {
                 throw new Error("Property assignments on DOM objects are prohibited in the CSP build");
               }
-              this.checkForDangerousKeywords(prop);
+              prop = this.checkForDangerousKeywords(prop);
               obj[prop] = value;
               return value;
             }
@@ -5227,30 +5261,12 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         return false;
       }
       checkForDangerousKeywords(keyword) {
-        let blacklist = [
-          "constructor",
-          "prototype",
-          "__proto__",
-          "__defineGetter__",
-          "__defineSetter__",
-          "insertAdjacentHTML",
-          "insertAdjacentElement",
-          "insertAdjacentText",
-          "setAttribute",
-          "setAttributeNS",
-          "setAttributeNode",
-          "setAttributeNodeNS",
-          "createElement",
-          "createElementNS",
-          "createDocumentFragment",
-          "createContextualFragment",
-          "appendChild",
-          "insertBefore",
-          "replaceChild"
-        ];
-        if (blacklist.includes(keyword)) {
+        if (typeof keyword !== "symbol")
+          keyword = String(keyword);
+        if (dangerousKeywords.has(keyword)) {
           throw new Error(`Accessing "${keyword}" is prohibited in the CSP build`);
         }
+        return keyword;
       }
       checkForDangerousValues(prop) {
         if (prop === null) {
@@ -5940,7 +5956,11 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     function isGetterSetter(value) {
       return value !== null && typeof value === "object" && typeof value.get === "function" && typeof value.set === "function";
     }
-    directive2("cloak", (el) => queueMicrotask(() => mutateDom(() => el.removeAttribute(prefix("cloak")))));
+    directive2("cloak", (el) => {
+      if (isCloning)
+        return el.removeAttribute(prefix("cloak"));
+      queueMicrotask(() => mutateDom(() => el.removeAttribute(prefix("cloak"))));
+    });
     addInitSelector(() => `[${prefix("init")}]`);
     directive2("init", skipDuringClone((el, { expression }, { evaluate: evaluate2 }) => {
       if (typeof expression === "string") {
@@ -9488,6 +9508,10 @@ var require_module_cjs6 = __commonJS({
           evaluator(() => {
           }, { scope: { "$width": width, "$height": height } });
         };
+        if (modifiers.includes("viewport")) {
+          onViewportResize(evaluate, cleanup);
+          return;
+        }
         let off = modifiers.includes("document") ? onDocumentResize(evaluate) : onElResize(el, evaluate);
         cleanup(() => off());
       }));
@@ -9499,6 +9523,17 @@ var require_module_cjs6 = __commonJS({
       });
       observer.observe(el);
       return () => observer.disconnect();
+    }
+    function onViewportResize(callback, cleanup) {
+      let viewport = window.visualViewport;
+      if (!viewport) {
+        cleanup(onElResize(document.documentElement, callback));
+        return;
+      }
+      let evaluate = () => callback(viewport.width, viewport.height);
+      viewport.addEventListener("resize", evaluate);
+      cleanup(() => viewport.removeEventListener("resize", evaluate));
+      evaluate();
     }
     var documentResizeObserver;
     var documentResizeObserverCallbacks = /* @__PURE__ */ new Set();
@@ -11735,6 +11770,11 @@ var WeakBag = class {
     return this.get(key).forEach(callback);
   }
 };
+function arrayPull(array, item) {
+  let index = array.indexOf(item);
+  if (index !== -1)
+    array.splice(index, 1);
+}
 function dispatch(target, name, detail = {}, bubbles = true) {
   target.dispatchEvent(
     new CustomEvent(name, {
@@ -11995,28 +12035,30 @@ function getNonce() {
   }
   return null;
 }
-function replaceNoncesInHtml(html) {
+function replaceNoncesInHtml(html, nonces) {
   let nonce2 = getNonce();
   if (!nonce2)
     return html;
-  let nonceMatch = html.match(/nonce="([^"]+)"/);
-  if (!nonceMatch)
-    return html;
-  let newNonce = nonceMatch[1];
-  if (newNonce === nonce2)
-    return html;
-  return html.replaceAll(`nonce="${newNonce}"`, `nonce="${nonce2}"`);
+  for (let newNonce of nonces) {
+    if (newNonce === nonce2)
+      continue;
+    html = html.replaceAll(`nonce="${newNonce}"`, `nonce="${nonce2}"`);
+  }
+  return html;
+}
+function getNoncesFromCspHeaders(headers) {
+  let policies = [
+    headers.get("Content-Security-Policy"),
+    headers.get("Content-Security-Policy-Report-Only")
+  ].join(" ");
+  return Array.from(policies.matchAll(/'nonce-([^']+)'/g), (match) => match[1]);
 }
 function cloneScriptTag(el) {
   let script = document.createElement("script");
   script.textContent = el.textContent;
   script.async = el.async;
   for (let attr of el.attributes) {
-    if (attr.name === "nonce") {
-      script.nonce = getNonce() || el.nonce;
-    } else {
-      script.setAttribute(attr.name, attr.value);
-    }
+    script.setAttribute(attr.name, attr.value);
   }
   return script;
 }
@@ -12721,19 +12763,19 @@ var InterceptorRegistry = class {
   addInterceptor(component, callback) {
     this.messageInterceptorCallbacksByComponent.add(component, callback);
     return () => {
-      this.messageInterceptorCallbacksByComponent.delete(component, callback);
+      arrayPull(this.messageInterceptorCallbacksByComponent.get(component), callback);
     };
   }
   addMessageInterceptor(callback) {
     this.messageInterceptorCallbacks.push(callback);
     return () => {
-      this.messageInterceptorCallbacks.splice(this.messageInterceptorCallbacks.indexOf(callback), 1);
+      arrayPull(this.messageInterceptorCallbacks, callback);
     };
   }
   addRequestInterceptor(callback) {
     this.requestInterceptorCallbacks.push(callback);
     return () => {
-      this.requestInterceptorCallbacks.splice(this.requestInterceptorCallbacks.indexOf(callback), 1);
+      arrayPull(this.requestInterceptorCallbacks, callback);
     };
   }
   getMessageInterceptors(message) {
@@ -12746,7 +12788,7 @@ var InterceptorRegistry = class {
     });
   }
   getRequestInterceptors(request) {
-    return this.requestInterceptorCallbacks.map((callback) => {
+    return Array.from(this.requestInterceptorCallbacks).map((callback) => {
       return new RequestInterceptor(request, callback);
     });
   }
@@ -13364,7 +13406,7 @@ function setNextActionInterceptor(callback) {
 function interceptAction(callback) {
   actionInterceptors.push(callback);
   return () => {
-    actionInterceptors.splice(actionInterceptors.indexOf(callback), 1);
+    arrayPull(actionInterceptors, callback);
   };
 }
 function interceptMessage(callback) {
@@ -13376,7 +13418,7 @@ function interceptRequest(callback) {
 function interceptPartition(callback) {
   partitionInterceptors.push(callback);
   return () => {
-    partitionInterceptors.splice(partitionInterceptors.indexOf(callback), 1);
+    arrayPull(partitionInterceptors, callback);
   };
 }
 function interceptComponentAction(component, actionNameOrCallback, maybeCallback) {
@@ -13430,7 +13472,7 @@ function fireAction(component, method, params = [], metadata = {}) {
   if (component.__isWireProxy)
     component = component.__instance;
   let action = constructAction(component, method, params, metadata);
-  actionInterceptors.forEach((callback) => {
+  Array.from(actionInterceptors).forEach((callback) => {
     callback({
       action,
       onSend: (cb) => action.onSendCallbacks.push(cb),
@@ -13478,7 +13520,7 @@ function createOrAddToOutstandingMessage(action) {
 function sendMessages() {
   let requests = /* @__PURE__ */ new Set();
   messageBus.eachPendingMessage((message) => {
-    partitionInterceptors.forEach((callback) => {
+    Array.from(partitionInterceptors).forEach((callback) => {
       callback({
         message,
         compileRequest: (messages2) => {
@@ -13834,7 +13876,7 @@ async function sendNavigateRequest(uri, callback, errorCallback) {
     let destination = getDestination(uri, response);
     let html = await response.text();
     let status = response.status;
-    callback(html, destination, status);
+    callback(html, destination, status, response.headers);
   } catch (error2) {
     errorCallback(error2);
     throw error2;
@@ -14444,9 +14486,9 @@ function generateWireObject(component, state) {
     get(target, property) {
       if (property === "__instance")
         return component;
-      if (property in aliases) {
+      if (Object.hasOwn(aliases, property)) {
         return getProperty(component, aliases[property]);
-      } else if (property in properties) {
+      } else if (Object.hasOwn(properties, property)) {
         return getProperty(component, property);
       } else if (property in state) {
         return state[property];
@@ -14733,13 +14775,13 @@ var Component = class {
   mergeQueuedUpdates(diff2) {
     Object.entries(this.queuedUpdates).forEach(([updateKey, updateValue]) => {
       Object.entries(diff2).forEach(([diffKey, diffValue]) => {
-        if (diffKey.startsWith(updateKey)) {
+        if (diffKey === updateKey || diffKey.startsWith(updateKey + ".")) {
           delete diff2[diffKey];
         }
       });
       diff2[updateKey] = updateValue;
     });
-    this.queuedUpdates = [];
+    this.queuedUpdates = {};
     return diff2;
   }
   getUpdates() {
@@ -14881,10 +14923,7 @@ var Component = class {
   addCleanup(cleanup) {
     this.cleanups.push(cleanup);
     return () => {
-      let index = this.cleanups.indexOf(cleanup);
-      if (index === -1)
-        return;
-      this.cleanups.splice(index, 1);
+      arrayPull(this.cleanups, cleanup);
     };
   }
   cleanup() {
@@ -14900,7 +14939,7 @@ function closestFragment(el, { isMatch, hasReachedBoundary }) {
   if (!hasReachedBoundary)
     hasReachedBoundary = () => false;
   let current = el;
-  while (current) {
+  while (current && !hasReachedBoundary({ el: current })) {
     let sibling = current.previousSibling;
     let foundEndMarker = [];
     while (sibling) {
@@ -14920,9 +14959,6 @@ function closestFragment(el, { isMatch, hasReachedBoundary }) {
       sibling = sibling.previousSibling;
     }
     current = current.parentElement;
-    if (current && hasReachedBoundary({ el: current })) {
-      break;
-    }
   }
   return null;
 }
@@ -15495,17 +15531,19 @@ function whenThisLinkIsPressed(el, callback) {
     callback((whenReleased) => whenReleased());
   });
 }
-function whenThisLinkIsHoveredFor(el, ms = 60, callback) {
-  el.addEventListener("mouseenter", (e) => {
-    let timeout = setTimeout(() => {
-      callback(e);
-    }, ms);
-    let handler = () => {
-      clearTimeout(timeout);
-      el.removeEventListener("mouseleave", handler);
-    };
-    el.addEventListener("mouseleave", handler);
-  });
+function whenThisLinkIsHoveredOrFocusedFor(el, ms = 60, callback) {
+  for (let [enterEvent, leaveEvent] of [["mouseenter", "mouseleave"], ["focus", "blur"]]) {
+    el.addEventListener(enterEvent, (e) => {
+      let timeout = setTimeout(() => {
+        callback(e);
+      }, ms);
+      let handler = () => {
+        clearTimeout(timeout);
+        el.removeEventListener(leaveEvent, handler);
+      };
+      el.addEventListener(leaveEvent, handler);
+    });
+  }
 }
 function extractDestinationFromLink(linkEl) {
   return createUrlObjectFromString2(linkEl.getAttribute("href"));
@@ -15549,7 +15587,13 @@ function fetchHtml(destination, callback, errorCallback) {
   }, errorCallback);
 }
 function performFetch(uri, callback, errorCallback) {
-  sendNavigateRequest(uri, callback, errorCallback).catch(() => {
+  sendNavigateRequest(uri, (html, destination, status, headers) => {
+    let contentType = (headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (contentType !== "text/html")
+      return callback(null, destination, status);
+    html = replaceNoncesInHtml(html, getNoncesFromCspHeaders(headers));
+    callback(html, destination, status);
+  }, errorCallback).catch(() => {
   });
 }
 
@@ -15748,6 +15792,10 @@ function injectStyles() {
 
     #nprogress {
       pointer-events: none;
+
+      /* NProgress fades out by setting opacity here, which creates a stacking context... */
+      position: relative;
+      z-index: 1031;
     }
 
     #nprogress .bar {
@@ -16075,8 +16123,8 @@ var attributesExemptFromScriptTagHashing = [
   "aria-hidden"
 ];
 function swapCurrentPageWithNewHtml(html, andThen) {
-  html = replaceNoncesInHtml(html);
   let newDocument = new DOMParser().parseFromString(html, "text/html");
+  newDocument.querySelectorAll("noscript").forEach((i) => i.textContent = i.innerHTML);
   let newHtml = newDocument.documentElement;
   let newBody = document.adoptNode(newDocument.body);
   let newHead = document.adoptNode(newDocument.head);
@@ -16371,7 +16419,7 @@ function navigate_default(Alpine27) {
   Alpine27.directive("navigate", (el, { modifiers }) => {
     let shouldPrefetchOnHover = modifiers.includes("hover");
     let preserveScroll = modifiers.includes("preserve-scroll");
-    shouldPrefetchOnHover && whenThisLinkIsHoveredFor(el, 60, () => {
+    shouldPrefetchOnHover && whenThisLinkIsHoveredOrFocusedFor(el, 60, () => {
       let destination = extractDestinationFromLink(el);
       if (linkShouldBeHandledNatively(el, destination) || isSamePageFragment(destination))
         return;
@@ -16417,7 +16465,7 @@ function navigate_default(Alpine27) {
     }
     showProgressBar && showAndStartProgressBar();
     fetchHtmlOrUsePrefetchedHtml(destination, (html, finalDestination) => {
-      if (!isSameOrigin(finalDestination)) {
+      if (html === null || !isSameOrigin(finalDestination)) {
         navigation.ready();
         navigation.finish();
         return visitNatively(finalDestination);
@@ -16991,7 +17039,9 @@ async function onlyIfAssetsHaventBeenLoadedAlreadyOnThisPage(key, callback) {
   await callback();
 }
 async function addAssetsToHeadTagOfPage(rawHtml) {
-  rawHtml = replaceNoncesInHtml(rawHtml);
+  let nonceMatch = rawHtml.match(/nonce="([^"]+)"/);
+  if (nonceMatch)
+    rawHtml = replaceNoncesInHtml(rawHtml, [nonceMatch[1]]);
   let newDocument = new DOMParser().parseFromString(rawHtml, "text/html");
   let newHead = document.adoptNode(newDocument.head);
   let children = [...newHead.children];
@@ -17266,7 +17316,8 @@ function closestIsland(el) {
   return closestFragment(el, {
     isMatch: ({ type: type2 }) => {
       return type2 === "island";
-    }
+    },
+    hasReachedBoundary: ({ el: el2 }) => el2.hasAttribute("wire:id")
   });
 }
 async function renderIsland(component, islandHtml) {
