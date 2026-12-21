@@ -62,7 +62,7 @@ Keputusan lain yang masih terbuka: apakah penghapusan akun oleh admin juga mengh
 
 ## 3. Migrasi `main..HEAD`
 
-`main` berada di `92389c2`. Lima migrasi baru; yang lain di selisih itu hanya menata spasi pada empat migrasi lama (`2026_09_24_150004`, `2026_09_24_170000`, `2026_09_25_120306`, `2026_09_25_210000`) dan tidak mengubah apa pun.
+`main` berada di `92389c2`. Tujuh migrasi baru; yang lain di selisih itu hanya menata spasi pada empat migrasi lama (`2026_09_24_150004`, `2026_09_24_170000`, `2026_09_25_120306`, `2026_09_25_210000`) dan tidak mengubah apa pun.
 
 | Berkas | Yang diubah | Bisa dibatalkan? |
 |---|---|---|
@@ -71,6 +71,10 @@ Keputusan lain yang masih terbuka: apakah penghapusan akun oleh admin juga mengh
 | `2026_12_23_000000_rename_training_info_category` | `info_contents.category` 'Pelatihan' menjadi 'Upgrade Kelas Offline' | **Tidak** (tanpa `down()`) |
 | `2026_12_23_100000_add_delivery_status_to_push_notifications` | `push_notifications`: kolom `kind` (`promo`/`announcement`, bawaan `promo`); `success_count` dan `failure_count` boleh kosong dan **semua dikosongkan** (angka lama hasil `rand()`); `sent_at` baris yang belum `sent` dikosongkan; `lms_notification_dispatches.title` jadi `string(255)` | **Sebagian.** `down()` menghapus `kind`, tetapi angka dan `sent_at` yang dikosongkan tidak kembali, dan panjang judul tetap |
 | `2026_12_24_100000_allow_users_without_password` | `users.password` boleh kosong (akun Google) | `down()` mengisi sandi acak untuk akun tanpa sandi (akun Google terkunci) lalu mewajibkan isian. **Jangan dipakai** |
+| `2026_12_26_100000_add_admin_confirmation_to_access_rule_emails` | `access_rule_emails`: `confirmed_user_id`, `confirmed_by`, `confirmed_at` (konfirmasi admin untuk satu akun) dan `google_conflict_at` (peringatan login Google) | Ya, `down()` menghapus kolom itu; konfirmasi admin ikut hilang |
+| `2026_12_26_110000_add_deactivated_at_to_access_rules` | `access_rules.deactivated_at`; aturan yang pernah aktif lalu mati diisi dari `updated_at` | Ya, `down()` menghapus kolom |
+
+Semua migrasi di atas aman dijalankan ulang setelah gagal di tengah: kolom yang sudah ada dilewati, dan perubahan data hanya mengenai baris yang belum diubah.
 
 Tidak satu pun diuji di MySQL: tes otomatis memakai SQLite. Tiga di antaranya memakai `->change()` yang di MySQL menjadi `ALTER TABLE`; latih dulu (bagian 6). `2026_12_20_100000_backfill_default_package_original_prices` sudah ada di `main` dan hanya mengisi `original_price` paket yang masih berharga bawaan.
 
@@ -193,7 +197,7 @@ sudo -u www composer install --no-dev --optimize-autoloader --no-interaction    
 
 # 2. Database
 art migrate:status --pending         # harus persis migrasi di bagian 3 (atau lebih bila server tertinggal)
-art migrate --force                  # lima migrasi bagian 3, tiap baris "DONE"
+art migrate --force                  # tujuh migrasi bagian 3, tiap baris "DONE"
 
 # 3. Seeder (kolom Staging di bagian 4)
 for s in GamificationSeeder PaymentPackageSeeder AccessRuleSeeder RegionSeeder LegalContentSeeder DeviceBrandSeeder FeedConfigSeeder; do
