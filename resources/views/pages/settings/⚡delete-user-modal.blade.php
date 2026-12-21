@@ -51,7 +51,7 @@ new #[Layout('layouts.admin')] class extends Component {
             <flux:heading size="lg">Apakah Anda yakin ingin menghapus akun Anda?</flux:heading>
 
             <flux:subheading>
-                Setelah akun Anda dihapus, semua data dan sumber dayanya akan dihapus secara permanen. Silakan masukkan kata sandi Anda untuk mengonfirmasi bahwa Anda ingin menghapus akun Anda secara permanen.
+                Data pribadi akun dihapus secara permanen: nama, email, nomor HP, alamat, foto, sesi masuk, dan perangkat terdaftar. Catatan transaksi, sertifikat, KTA, dan daftar alumni milik admin tetap disimpan. Masukkan kata sandi Anda untuk mengonfirmasi.
             </flux:subheading>
         </div>
 

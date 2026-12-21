@@ -218,4 +218,10 @@ class ReviewFixCheckTest extends TestCase
         $page->set('confirmAllCount', '2')->call('confirmAllAccounts', [$one->id, $three->id])->assertHasNoErrors();
         $this->assertEqualsCanonicalizing([$one->id, $three->id], $rule->emails()->whereNotNull('confirmed_user_id')->pluck('confirmed_user_id')->all());
     }
+
+    public function test_delete_the_web_dialog_says_what_is_deleted_and_what_is_kept(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'sponsor']))->get('/settings/profile')->assertOk()
+            ->assertSee('Data pribadi akun dihapus')->assertSee('tetap disimpan')->assertDontSee('semua data Anda akan dihapus secara permanen');
+    }
 }

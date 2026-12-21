@@ -11,7 +11,7 @@ new #[Layout('layouts.admin')] class extends Component {}; ?>
         <!-- Card Header -->
         <div class="px-6 py-5 border-b border-red-100 dark:border-red-900/40 bg-red-50/30 dark:bg-red-950/20">
             <h3 class="text-lg font-semibold text-red-700 dark:text-red-400">Hapus akun</h3>
-            <p class="text-sm text-red-600 dark:text-red-300 mt-1">Akun dan semua data Anda akan dihapus secara permanen dan tidak dapat dipulihkan</p>
+            <p class="text-sm text-red-600 dark:text-red-300 mt-1">Data pribadi akun dihapus dan tidak dapat dipulihkan. Catatan transaksi, sertifikat, KTA, dan daftar alumni milik admin tetap disimpan.</p>
         </div>
 
         <!-- Card Content -->
