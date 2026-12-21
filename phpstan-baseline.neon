@@ -955,18 +955,6 @@ parameters:
 			path: app/Livewire/Admin/UserManager.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$password\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/Admin/UserManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$phone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/Admin/UserManager.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$role\.$#'
 			identifier: property.notFound
 			count: 1
@@ -974,12 +962,6 @@ parameters:
 
 		-
 			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:delete\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Livewire/Admin/UserManager.php
-
-		-
-			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:save\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Livewire/Admin/UserManager.php
@@ -1256,60 +1238,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$weight\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:\$enabled\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:\$feed_type\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:\$probability\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$enabled\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$max_daily_impressions\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$probability\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$type\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Livewire/FeedManager.php
@@ -1657,12 +1585,6 @@ parameters:
 			path: app/Livewire/FeedManager.php
 
 		-
-			message: '#^Property App\\Livewire\\FeedManager\:\:\$feedProbability has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
 			message: '#^Property App\\Livewire\\FeedManager\:\:\$feedType has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -1676,12 +1598,6 @@ parameters:
 
 		-
 			message: '#^Property App\\Livewire\\FeedManager\:\:\$placementFilter has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Livewire/FeedManager.php
-
-		-
-			message: '#^Property App\\Livewire\\FeedManager\:\:\$placementMaxDaily has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
 			path: app/Livewire/FeedManager.php
