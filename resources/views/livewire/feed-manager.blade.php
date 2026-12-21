@@ -167,7 +167,7 @@
                                 <div class="flex-1">
                                     <h3 class="font-medium">{{ $campaign->title }}</h3>
                                     <p class="text-xs text-gray-600">{{ $campaign->sponsor->name }} • {{ ucfirst($campaign->placement_type) }}</p>
-                                    <p class="text-xs text-gray-600">{{ $campaign->start_date?->format('M d') }} - {{ $campaign->end_date?->format('M d') }}</p>
+                                    <p class="text-xs text-gray-600">{{ $campaign->start_date?->translatedFormat('d M') }} - {{ $campaign->end_date?->translatedFormat('d M') }}</p>
                                     <span class="inline-block px-2 py-1 text-xs rounded mt-1
                                         @if($campaign->status === 'active') bg-green-200 text-green-800
                                         @elseif($campaign->status === 'draft') bg-gray-200 text-gray-800
@@ -255,7 +255,7 @@
                             <div class="flex justify-between items-start">
                                 <div class="flex-1">
                                     <h3 class="font-medium">{{ $deal->title }}</h3>
-                                    <p class="text-xs text-gray-600">{{ $deal->start_at?->format('M d H:i') }} - {{ $deal->end_at?->format('M d H:i') }}</p>
+                                    <p class="text-xs text-gray-600">{{ $deal->start_at?->translatedFormat('d M H:i') }} - {{ $deal->end_at?->translatedFormat('d M H:i') }}</p>
                                     <p class="text-xs text-gray-600">{{ $deal->products_count ?? 0 }} product(s)</p>
                                     @if(!$deal->is_active)
                                         <span class="inline-block px-2 py-1 text-xs bg-gray-200 text-gray-700 rounded mt-1">Inactive</span>

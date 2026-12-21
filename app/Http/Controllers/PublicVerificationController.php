@@ -42,7 +42,7 @@ class PublicVerificationController extends Controller
                     'Nomor Sertifikat' => $cert->certificate_number,
                     'Pemegang' => $cert->identity_snapshot['name'] ?? $cert->user?->name ?? '-',
                     'Kelas' => $cert->identity_snapshot['course_title'] ?? $cert->course?->title ?? '-',
-                    'Tanggal Terbit' => $cert->issued_at?->format('d M Y') ?? '-',
+                    'Tanggal Terbit' => $cert->issued_at?->translatedFormat('d M Y') ?? '-',
                 ]
             ),
             200
@@ -92,7 +92,7 @@ class PublicVerificationController extends Controller
                     'Nomor KTA' => $membership->membership_number,
                     'Nama Anggota' => $this->maskName($name),
                     'Status' => $isActive ? 'Aktif' : ucfirst((string) $membership->status),
-                    'Berlaku Hingga' => $membership->expires_at?->format('d M Y') ?? 'Seumur Hidup',
+                    'Berlaku Hingga' => $membership->expires_at?->translatedFormat('d M Y') ?? 'Seumur Hidup',
                 ]
             ),
             200

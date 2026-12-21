@@ -80,7 +80,8 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Fixed: the product is Indonesian only, and existing .env files still say APP_LOCALE=en.
+    'locale' => 'id',
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

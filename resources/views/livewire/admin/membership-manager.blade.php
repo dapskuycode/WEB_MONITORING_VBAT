@@ -24,7 +24,7 @@
                                     -
                                 @endif
                             </td>
-                            <td class="py-3 pr-4 whitespace-nowrap">{{ $user->membership?->issued_at?->format('d M Y') ?? '-' }}</td>
+                            <td class="py-3 pr-4 whitespace-nowrap">{{ $user->membership?->issued_at?->translatedFormat('d M Y') ?? '-' }}</td>
                             <td class="py-3 text-right whitespace-nowrap">
                                 @if(! $user->membership)
                                     <button type="button" wire:click="openIssueModal({{ $user->id }})" class="text-[#1a68f0] font-semibold hover:underline">Terbitkan KTA</button>

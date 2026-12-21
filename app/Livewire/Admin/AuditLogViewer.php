@@ -64,7 +64,7 @@ class AuditLogViewer extends Component
             'logs' => $logs,
             'rows' => $rows->map(fn (\stdClass $row) => [
                 'key' => "{$row->source}-{$row->id}",
-                'time' => Carbon::parse($row->created_at, config('app.timezone'))->timezone('Asia/Jakarta')->format('d M Y H:i:s'),
+                'time' => Carbon::parse($row->created_at, config('app.timezone'))->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i:s'),
                 'source' => $row->source === 'admin' ? 'Panel admin' : 'Sistem',
                 'actor' => $row->actor_type === 'sponsor'
                     ? "Sponsor #{$row->actor_id}"

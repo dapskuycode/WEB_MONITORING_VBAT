@@ -57,7 +57,7 @@
                         <tr wire:key="version-{{ $version->id }}" class="border-b border-slate-100 dark:border-zinc-800">
                             <td class="py-3 pr-4">{{ $types[$version->type] ?? $version->type }}</td>
                             <td class="py-3 pr-4">{{ $version->version }}</td>
-                            <td class="py-3">{{ $version->published_at?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-' }}</td>
+                            <td class="py-3">{{ $version->published_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i') ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="3" class="py-10 text-center text-slate-500">Belum ada teks.</td></tr>

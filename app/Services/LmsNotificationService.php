@@ -353,7 +353,7 @@ class LmsNotificationService
                     continue;
                 }
 
-                $dueWib = $assignment->due_at->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i').' WIB';
+                $dueWib = $assignment->due_at->copy()->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i').' WIB';
                 $dueKey = $assignment->due_at->format('YmdHi');
                 $eventKey = "assignment_reminder:{$assignment->id}:user:{$student->id}:due:{$dueKey}";
 

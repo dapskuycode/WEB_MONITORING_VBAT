@@ -379,8 +379,8 @@ new class extends Component
                             <div class="flex items-start gap-2">
                                 <i class="fas fa-calendar-alt text-slate-400 dark:text-zinc-500 text-sm mt-0.5"></i>
                                 <div class="text-sm">
-                                    <div class="text-[#212121] dark:text-zinc-200 font-medium">{{ $e->start_at->format('d M Y H:i') }}</div>
-                                    <div class="text-[#828282] dark:text-zinc-400">{{ $e->end_at->format('d M Y H:i') }}</div>
+                                    <div class="text-[#212121] dark:text-zinc-200 font-medium">{{ $e->start_at->translatedFormat('d M Y H:i') }}</div>
+                                    <div class="text-[#828282] dark:text-zinc-400">{{ $e->end_at->translatedFormat('d M Y H:i') }}</div>
                                 </div>
                             </div>
                         </td>

@@ -85,7 +85,7 @@
                             <td class="py-3 pr-4"><p class="font-semibold">{{ $item->title }}</p><p class="{{ $muted }}">{{ $item->slug }}</p></td>
                             <td class="py-3 pr-4">{{ $item->category }}</td>
                             <td class="py-3 pr-4">{{ $item->is_premium ? 'Premium' : 'Umum' }}</td>
-                            <td class="py-3 pr-4">{{ $item->published_at ? 'Terbit '.$item->published_at->timezone('Asia/Jakarta')->format('d M Y H:i') : 'Draf' }}</td>
+                            <td class="py-3 pr-4">{{ $item->published_at ? 'Terbit '.$item->published_at->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i') : 'Draf' }}</td>
                             <td class="py-3 text-right whitespace-nowrap">
                                 <button type="button" wire:click="editInfo({{ $item->id }})" class="{{ $link }}">Ubah</button>
                                 <span class="text-slate-300 mx-1">·</span>

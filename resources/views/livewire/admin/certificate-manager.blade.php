@@ -23,7 +23,7 @@
                             <td class="py-3 pr-4 font-mono">{{ $cert->certificate_number }}</td>
                             <td class="py-3 pr-4">{{ $cert->user?->name ?? '-' }}</td>
                             <td class="py-3 pr-4"><span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-bold {{ $cert->status === 'revoked' ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700' }}">{{ $cert->status === 'revoked' ? 'Dicabut' : 'Berlaku' }}</span></td>
-                            <td class="py-3 pr-4 whitespace-nowrap">{{ $cert->issued_at?->format('d M Y') ?? '-' }}</td>
+                            <td class="py-3 pr-4 whitespace-nowrap">{{ $cert->issued_at?->translatedFormat('d M Y') ?? '-' }}</td>
                             <td class="py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('public.verify.certificate', $cert->certificate_number) }}" target="_blank" rel="noopener" class="text-[#1a68f0] font-semibold hover:underline">Verifikasi</a>
                                 @if($cert->status !== 'revoked')

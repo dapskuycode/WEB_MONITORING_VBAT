@@ -28,8 +28,8 @@ class AnalyticsDashboard extends Component
         $this->dateEnd = request('end_date', today()->toDateString());
 
         try {
-            $formattedStart = Carbon::parse($this->dateStart)->format('d M Y');
-            $formattedEnd = Carbon::parse($this->dateEnd)->format('d M Y');
+            $formattedStart = Carbon::parse($this->dateStart)->translatedFormat('d M Y');
+            $formattedEnd = Carbon::parse($this->dateEnd)->translatedFormat('d M Y');
             $this->dateRange = "{$formattedStart} - {$formattedEnd}";
         } catch (\Exception $e) {
             $this->dateRange = '';
@@ -64,7 +64,7 @@ class AnalyticsDashboard extends Component
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::now()->subMonths($i);
             $last7Months->push([
-                'month' => $date->format('M'),
+                'month' => $date->translatedFormat('M'),
                 'year' => $date->format('Y'),
                 'start' => $date->copy()->startOfMonth()->toDateTimeString(),
                 'end' => $date->copy()->endOfMonth()->toDateTimeString(),

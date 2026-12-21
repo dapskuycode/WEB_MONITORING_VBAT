@@ -22,7 +22,7 @@
                 <div><dt class="{{ $muted }}">Pembeli</dt><dd>{{ $detail->user?->name ?? '-' }} ({{ $detail->user?->email ?? '-' }})</dd></div>
                 <div><dt class="{{ $muted }}">Paket</dt><dd>{{ $detail->package?->name ?? '-' }}</dd></div>
                 <div><dt class="{{ $muted }}">Metode</dt><dd>{{ $detail->payment_method ?? '-' }}</dd></div>
-                <div><dt class="{{ $muted }}">Lunas pada</dt><dd>{{ $detail->settled_at?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-' }}</dd></div>
+                <div><dt class="{{ $muted }}">Lunas pada</dt><dd>{{ $detail->settled_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i') ?? '-' }}</dd></div>
             </dl>
             <p class="{{ $muted }}">Hak akses manual diberikan dari halaman kelas, lengkap dengan alasannya.</p>
             @if($detail->status === 'refund')
@@ -31,7 +31,7 @@
             <h3 class="text-sm font-bold">Log webhook</h3>
             @forelse($logs as $log)
                 <div wire:key="log-{{ $log->id }}" class="border-t border-slate-100 dark:border-zinc-800 pt-3 text-sm space-y-1">
-                    <p class="font-semibold">{{ $log->created_at?->timezone('Asia/Jakarta')->format('d M Y H:i:s') }} · {{ $log->status }} · tanda tangan {{ $log->signature_valid ? 'sah' : 'tidak sah' }}</p>
+                    <p class="font-semibold">{{ $log->created_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i:s') }} · {{ $log->status }} · tanda tangan {{ $log->signature_valid ? 'sah' : 'tidak sah' }}</p>
                     @if($log->error_message)<p class="text-red-600">{{ $log->error_message }}</p>@endif
                     <pre class="overflow-x-auto rounded-lg bg-slate-50 dark:bg-zinc-800 p-3 text-xs">{{ json_encode(\Illuminate\Support\Arr::except($log->payload ?? [], 'signature_key'), JSON_PRETTY_PRINT) }}</pre>
                 </div>
@@ -55,7 +55,7 @@
                 <tbody>
                     @forelse($transactions as $transaction)
                         <tr wire:key="transaction-{{ $transaction->id }}" class="border-b border-slate-100 dark:border-zinc-800">
-                            <td class="py-3 pr-4"><p class="font-semibold">{{ $transaction->external_reference }}</p><p class="{{ $muted }}">{{ $transaction->created_at?->timezone('Asia/Jakarta')->format('d M Y H:i') }}</p></td>
+                            <td class="py-3 pr-4"><p class="font-semibold">{{ $transaction->external_reference }}</p><p class="{{ $muted }}">{{ $transaction->created_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y H:i') }}</p></td>
                             <td class="py-3 pr-4"><p>{{ $transaction->user?->name ?? '-' }}</p><p class="{{ $muted }}">{{ $transaction->user?->email }}</p></td>
                             <td class="py-3 pr-4">{{ $transaction->package?->name ?? '-' }}</td>
                             <td class="py-3 pr-4 whitespace-nowrap">Rp{{ number_format((float) $transaction->amount, 0, ',', '.') }}</td>

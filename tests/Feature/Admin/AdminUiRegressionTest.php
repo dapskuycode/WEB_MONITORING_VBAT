@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,5 +36,18 @@ class AdminUiRegressionTest extends TestCase
             ->assertOk()
             ->assertSee('Rina Pengajar')
             ->assertDontSee('rina@example.com');
+    }
+
+
+    public function test_the_panel_speaks_indonesian(): void
+    {
+        $this->travelTo('2026-12-05 10:00:00');
+        Certificate::create(['user_id' => $this->admin()->id, 'title' => 'Sertifikat', 'certificate_number' => 'CERT-1', 'type' => 'completion', 'issued_at' => now(), 'status' => 'active']);
+
+        $this->actingAs($this->admin())->get(route('admin.certificates'))->assertOk()->assertSee('05 Des 2026');
+
+        $this->assertSame('nama wajib diisi.', validator([], ['name' => 'required'])->errors()->first());
+        $this->assertSame('Menampilkan', __('Showing'));
+        $this->assertSame('Berikutnya &raquo;', __('pagination.next'));
     }
 }

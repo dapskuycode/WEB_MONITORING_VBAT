@@ -347,7 +347,7 @@ new class extends Component
 
                         <!-- Tanggal Daftar -->
                         <td class="px-3 py-4 whitespace-nowrap text-xs text-zinc-500 dark:text-zinc-400">
-                            {{ $user->created_at ? $user->created_at->format('d M Y') : '-' }}
+                            {{ $user->created_at ? $user->created_at->translatedFormat('d M Y') : '-' }}
                         </td>
 
                         <!-- Action Button -->
@@ -484,7 +484,7 @@ new class extends Component
                         <div class="rounded-xl border border-zinc-200 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-zinc-800/50">
                             <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Tanggal Lahir & Usia</p>
                             <p class="text-sm font-semibold text-zinc-900 dark:text-white">
-                                {{ $selectedUser->birth_date ? $selectedUser->birth_date->format('d F Y') . ' (' . $selectedUser->age . ' Thn)' : '-' }}
+                                {{ $selectedUser->birth_date ? $selectedUser->birth_date->translatedFormat('d F Y') . ' (' . $selectedUser->age . ' Thn)' : '-' }}
                             </p>
                         </div>
                         <div class="rounded-xl border border-zinc-200 bg-zinc-50/50 p-3 dark:border-zinc-800 dark:bg-zinc-800/50">
@@ -535,7 +535,7 @@ new class extends Component
                                         {{ $selectedUser->membership->membership_number }}
                                     </h5>
                                     <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                                        Tipe: {{ ucfirst($selectedUser->membership->purchase_type ?? 'Permanent VIP') }} • Diterbitkan: {{ $selectedUser->membership->issued_at ? Carbon::parse($selectedUser->membership->issued_at)->format('d M Y') : '-' }}
+                                        Tipe: {{ ucfirst($selectedUser->membership->purchase_type ?? 'Permanent VIP') }} • Diterbitkan: {{ $selectedUser->membership->issued_at ? Carbon::parse($selectedUser->membership->issued_at)->translatedFormat('d M Y') : '-' }}
                                     </p>
                                 </div>
                                 <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -561,10 +561,10 @@ new class extends Component
                 <!-- Timestamps -->
                 <div class="flex flex-wrap items-center justify-between border-t border-zinc-200 pt-4 text-xs text-zinc-400 dark:border-zinc-800 dark:text-zinc-500">
                     <div>
-                        Terdaftar: {{ $selectedUser->created_at ? $selectedUser->created_at->format('d M Y, H:i') : '-' }} WIB
+                        Terdaftar: {{ $selectedUser->created_at ? $selectedUser->created_at->translatedFormat('d M Y, H:i') : '-' }} WIB
                     </div>
                     <div>
-                        Pembaruan Terakhir: {{ $selectedUser->updated_at ? $selectedUser->updated_at->format('d M Y, H:i') : '-' }} WIB
+                        Pembaruan Terakhir: {{ $selectedUser->updated_at ? $selectedUser->updated_at->translatedFormat('d M Y, H:i') : '-' }} WIB
                     </div>
                 </div>
             </div>
