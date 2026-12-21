@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             LegacyDataSeeder::class,
+            RegionSeeder::class,
             SponsorTierSeeder::class,
             SponsorTierAccountsSeeder::class,
             BestDealAndCampaignSeeder::class,

@@ -29,7 +29,9 @@ class DemographicApiController extends Controller
 
         // Normalize province if province_name is provided
         if ($request->filled('province_name') && ! $request->filled('province_id')) {
-            $province = Province::where('name', 'LIKE', '%'.$request->input('province_name').'%')->first();
+            // Exact first: "Kota Padang" is also the start of "Kota Padangsidimpuan".
+            $province = Province::where('name', $request->input('province_name'))->first()
+                ?? Province::where('name', 'LIKE', '%'.$request->input('province_name').'%')->first();
             if ($province) {
                 $request->merge(['province_id' => $province->id]);
             }
@@ -37,7 +39,9 @@ class DemographicApiController extends Controller
 
         // If city_name is provided but city_id is missing, look up city
         if ($request->filled('city_name') && ! $request->filled('city_id')) {
-            $city = City::where('name', 'LIKE', '%'.$request->input('city_name').'%')->first();
+            // Exact first: "Kota Padang" is also the start of "Kota Padangsidimpuan".
+            $city = City::where('name', $request->input('city_name'))->first()
+                ?? City::where('name', 'LIKE', '%'.$request->input('city_name').'%')->first();
             if ($city) {
                 $request->merge([
                     'city_id' => $city->id,
