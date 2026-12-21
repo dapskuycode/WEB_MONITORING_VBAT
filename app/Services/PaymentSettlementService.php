@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Log;
  */
 class PaymentSettlementService
 {
+    public function __construct(private AccessRuleService $rules) {}
+
     /**
      * The caller must have authenticated the payload (webhook signature or Midtrans status API).
      *
@@ -145,10 +147,13 @@ class PaymentSettlementService
     private function expiry(User $user, array $terms, array $types): ?CarbonInterface
     {
         if ($terms['access_days']) {
-            // Perpanjangan menambah sisa masa aktif, bukan memotongnya.
-            $current = $user->entitlements()->whereIn('package_type', $types)->active()->max('expires_at');
+            // Perpanjangan menambah sisa masa aktif, dari pembelian maupun akses gratis, bukan memotongnya.
+            $ends = [now(), Date::parse($user->entitlements()->whereIn('package_type', $types)->active()->max('expires_at') ?? 'now')];
+            foreach ($types as $type) {
+                $ends[] = $this->rules->freeAccess($user, $type)['expires_at'] ?? now();
+            }
 
-            return ($current ? Date::parse($current) : now())->addDays($terms['access_days']);
+            return max($ends)->addDays($terms['access_days']);
         }
 
         return $terms['type'] === 'subscription' && $terms['subscription_months']

@@ -51,14 +51,23 @@ class AccessRuleService
     /** Pernah atau sedang mendapat akses gratis untuk tipe ini. */
     public function hasStarted(User $user, string $type): bool
     {
-        foreach ($this->rulesFor($user, $type, ['free']) as $rule) {
-            [$start] = $this->window($rule, $user);
-            if ($start === null || $start->lessThanOrEqualTo(now())) {
-                return true;
-            }
-        }
+        return $this->anyStarted($user, $this->rulesFor($user, $type, ['free']));
+    }
 
-        return false;
+    /** Akses gratisnya, sedang berjalan atau sudah habis, boleh dilanjutkan dengan paket perpanjangan. */
+    public function renewalEligible(User $user, string $type): bool
+    {
+        return $this->anyStarted($user, $this->rulesFor($user, $type, ['free'])->where('offer_renewal', true));
+    }
+
+    /** @param Collection<int, AccessRule> $rules */
+    private function anyStarted(User $user, Collection $rules): bool
+    {
+        return $rules->contains(function (AccessRule $rule) use ($user) {
+            [$start] = $this->window($rule, $user);
+
+            return $start === null || $start->lessThanOrEqualTo(now());
+        });
     }
 
     /**

@@ -28,6 +28,8 @@ class PaymentApiController extends Controller
         $packages = PaymentPackage::where('is_active', true)
             ->orderBy('sort_order')
             ->get()
+            ->filter(fn (PaymentPackage $package) => ! $package->isRenewalOnly() || ($user && $this->hadAccess($user, $package)))
+            ->values()
             ->map(function (PaymentPackage $package) use ($user, $rules) {
                 $data = $package->only(['id', 'code', 'name', 'description', 'price', 'type', 'subscription_months', 'original_price', 'access_days']);
                 $data['course_types'] = $package->courseTypes();
@@ -130,12 +132,13 @@ class PaymentApiController extends Controller
         ]);
     }
 
+    /** Pernah membeli atau diberi akses, atau mendapat akses gratis yang menawarkan perpanjangan. */
     private function hadAccess(User $user, PaymentPackage $package): bool
     {
         $types = $package->courseTypes();
         $rules = app(AccessRuleService::class);
 
         return $user->entitlements()->whereIn('package_type', [...$types, Entitlement::PACKAGE_BUNDLING])->exists()
-            || array_filter($types, fn (string $type) => $rules->hasStarted($user, $type)) !== [];
+            || array_filter($types, fn (string $type) => $rules->renewalEligible($user, $type)) !== [];
     }
 }

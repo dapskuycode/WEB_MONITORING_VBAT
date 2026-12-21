@@ -18,7 +18,7 @@ class AccessRuleSeeder extends Seeder
         ]);
         AccessRule::firstOrCreate(['name' => 'Gratis 1 Bulan Pengguna Baru'], [
             'audience' => 'new_users', 'benefit' => 'free', 'period_mode' => 'duration',
-            'duration_days' => 30, 'duration_from' => 'registration', 'is_active' => false,
+            'duration_days' => 30, 'duration_from' => 'registration', 'offer_renewal' => false, 'is_active' => false,
         ]);
     }
 }

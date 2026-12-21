@@ -15,6 +15,9 @@ use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Services\AccessRuleService;
 use App\Services\EntitlementService;
+use App\Services\LmsHardwareGate;
+use App\Services\MembershipService;
+use Database\Seeders\AccessRuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -238,6 +241,153 @@ class ClassSalesTest extends TestCase
 
         $this->actingAs($this->student(), 'sanctum')->postJson('/api/v1/payment/transactions', ['package_id' => $package->id])
             ->assertStatus(422)->assertJsonPath('error.code', 'RENEWAL_NOT_ELIGIBLE');
+    }
+
+    private function renewalPackage(): PaymentPackage
+    {
+        return $this->package([
+            'code' => 'perpanjangan-tahunan', 'name' => 'Perpanjangan Tahunan', 'price' => 100000, 'type' => 'subscription', 'access_days' => 365,
+            'entitlements' => ['course_type' => ['android', 'iphone', 'premium']], 'metadata' => ['renewal_only' => true],
+        ]);
+    }
+
+    private function alumni(): User
+    {
+        $user = $this->student(['email' => 'alumni@example.com']);
+        $this->rule(['name' => 'Alumni Free Premium', 'audience' => 'emails'])->emails()->create(['email' => $user->email, 'created_at' => now()]);
+
+        return $user;
+    }
+
+    /** Buat transaksi lewat API lalu kirim webhook lunas yang bertanda tangan sah. */
+    private function buy(User $user, PaymentPackage $package): PaymentTransaction
+    {
+        config(['services.midtrans.server_key' => 'test-key']);
+        Http::fake(['*' => Http::response(['token' => 't', 'redirect_url' => 'https://example.test'], 201)]);
+        $id = $this->actingAs($user, 'sanctum')->postJson('/api/v1/payment/transactions', ['package_id' => $package->id])->assertCreated()->json('data.transaction_id');
+        $transaction = PaymentTransaction::findOrFail($id);
+        $this->postJson('/api/v1/webhooks/midtrans', [
+            'order_id' => $transaction->external_reference, 'status_code' => '200', 'gross_amount' => $transaction->amount, 'transaction_status' => 'settlement',
+            'signature_key' => hash('sha512', $transaction->external_reference.'200'.$transaction->amount.'test-key'),
+        ])->assertOk();
+
+        return $transaction->fresh();
+    }
+
+    /** @return list<string> */
+    private function visiblePackages(): array
+    {
+        return $this->getJson('/api/v1/payment/packages')->assertOk()->json('data.*.code');
+    }
+
+    public function test_pengguna_promo_gratis_tidak_bisa_membeli_perpanjangan(): void
+    {
+        $package = $this->renewalPackage();
+        $this->package();
+        $this->rule(['offer_renewal' => false]);
+        $user = $this->student();
+        $this->assertTrue($this->access($user)['has_access']);
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/v1/payment/transactions', ['package_id' => $package->id])
+            ->assertStatus(422)->assertJsonPath('error.code', 'RENEWAL_NOT_ELIGIBLE');
+        $this->assertSame(['android'], $this->visiblePackages());
+        $this->assertDatabaseCount('payment_transactions', 0);
+    }
+
+    public function test_kelas_promo_gratis_tetap_tampil_di_daftar_kelas(): void
+    {
+        $course = Course::factory()->create();
+        $this->rule(['offer_renewal' => false]);
+
+        $this->actingAs($this->student(), 'sanctum')->getJson('/api/v1/lms/courses')->assertOk()->assertJsonPath('data.0.id', $course->id);
+    }
+
+    public function test_paket_perpanjangan_hanya_tampil_untuk_yang_berhak(): void
+    {
+        $this->renewalPackage();
+        $this->package();
+        $alumni = $this->alumni();
+        $this->assertSame(['android'], $this->visiblePackages());
+
+        $this->travelTo('2027-01-02 00:00:00');
+        $this->actingAs($alumni, 'sanctum');
+        $access = $this->access($alumni);
+        $this->assertSame(['expired', true], [$access['state'], $access['offer_renewal']]);
+        $this->assertEqualsCanonicalizing(['android', 'perpanjangan-tahunan'], $this->visiblePackages());
+    }
+
+    public function test_perpanjangan_saat_masa_gratis_aktif_tidak_menghapus_sisa_hari(): void
+    {
+        $alumni = $this->alumni();
+        $this->travelTo('2026-12-20 09:00:00');
+        $this->buy($alumni, $this->renewalPackage());
+
+        $ends = $alumni->entitlements()->get()->mapWithKeys(fn ($e) => [$e->package_type => $e->expires_at->format('Y-m-d H:i:s')])->all();
+        $this->assertEquals(['android' => '2028-01-01 23:59:59', 'iphone' => '2028-01-01 23:59:59', 'premium' => '2028-01-01 23:59:59'], $ends);
+    }
+
+    public function test_perpanjangan_kedua_dihitung_dari_akhir_perpanjangan_pertama(): void
+    {
+        $alumni = $this->alumni();
+        $package = $this->renewalPackage();
+        $this->buy($alumni, $package);
+        $this->travelTo('2027-06-01 09:00:00');
+        $this->buy($alumni, $package);
+
+        $this->assertStringStartsWith('2028-12-31T23:59:59', $this->access($alumni, 'iphone')['expires_at']);
+        $this->assertSame(1, $alumni->membership()->count());
+    }
+
+    /** Kelas 100% selesai: gratis sekarang, terkunci 2 Januari 2027, bayar Rp100.000, terbuka 365 hari, KTA tetap berlaku. */
+    public function test_perjalanan_alumni_dari_gratis_sampai_perpanjangan_habis(): void
+    {
+        $course = Course::factory()->create();
+        $lesson = Lesson::factory()->create(['course_id' => $course->id, 'status' => 'published', 'sort_order' => 1]);
+        $material = LearningMaterial::factory()->create([
+            'lesson_id' => $lesson->id, 'status' => 'published', 'sort_order' => 1, 'material_type' => 'text_content',
+            'content_text' => 'Materi', 'is_required' => true, 'quiz_required' => false,
+        ]);
+        $alumni = $this->alumni();
+        $package = $this->renewalPackage();
+        MembershipService::createFromPurchase($alumni, ['purchase_type' => 'manual_alumni']);
+        $card = $alumni->membership()->sole()->membership_number;
+        $assertState = function (bool $open) use ($alumni, $course, $card) {
+            $this->assertSame([$open, $open], [$this->access($alumni)['has_access'], $this->access($alumni, 'iphone')['has_access']]);
+            $this->assertSame($open, app(LmsHardwareGate::class)->forBase($alumni, $course)['has_access']);
+            $this->assertSame($open, $this->actingAs($alumni, 'sanctum')->getJson('/api/v1/app-config')->json('data.vip_whatsapp') !== null);
+            $this->assertTrue($alumni->membership()->sole()->isActive());
+            $this->get("/membership/verify/{$card}")->assertOk()->assertSee('Seumur Hidup');
+        };
+
+        $url = "/api/v1/lms/materials/{$material->id}";
+        $hash = $this->actingAs($alumni, 'sanctum')->getJson("{$url}/content")->assertOk()->json('data.source_hash');
+        foreach (['reached_end', 'confirm'] as $step) {
+            $this->postJson("{$url}/complete", ['step' => $step, 'source_hash' => $hash])->assertOk();
+        }
+        $assertState(true);
+
+        $this->travelTo('2027-01-02 08:00:00');
+        $assertState(false);
+        $this->assertTrue($this->access($alumni)['offer_renewal']);
+        $this->getJson("{$url}/content")->assertForbidden();
+
+        $this->assertSame('100000.00', $this->buy($alumni, $package)->amount);
+        $assertState(true);
+        $this->getJson("{$url}/content")->assertOk();
+
+        $this->travelTo('2028-01-02 07:59:59');
+        $assertState(true);
+
+        $this->travelTo('2028-01-02 08:00:00');
+        $assertState(false);
+        $this->assertContains('perpanjangan-tahunan', $this->visiblePackages());
+    }
+
+    public function test_seeder_hanya_menawarkan_perpanjangan_untuk_alumni(): void
+    {
+        $this->seed(AccessRuleSeeder::class);
+
+        $this->assertSame(['Alumni Free Premium'], AccessRule::where('offer_renewal', true)->pluck('name')->all());
     }
 
     public function test_admin_memberi_memperpanjang_dan_mencabut_akses_dengan_catatan_audit(): void
