@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Campaign;
+use App\Models\Course;
 use App\Models\FeedConfig;
 use App\Models\LearningMaterial;
 use App\Models\SponsorProduct;
@@ -99,8 +100,10 @@ class FeedService
                 'model' => $p,
             ]);
 
-        // Fetch published learning materials
-        $materials = LearningMaterial::where('status', 'published')
+        // Fetch published learning materials in a published module of a published course
+        $materials = LearningMaterial::published()
+            ->whereHas('lesson', fn ($q) => $q->where('status', 'published')->whereHas('course', fn ($q) => $q->published()))
+            ->with('lesson.course.instructor:id,name')
             ->when($cut, fn ($q) => $this->applyHomeCursor($q, $cut, 'material'))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -300,9 +303,12 @@ class FeedService
     {
         // Same pricing as /shop/products: an active event overrides the product discount (BUG-036).
         $event = ProductPricingService::activeEventFor($p, $activeEvents);
-        $discountPrice = $event
-            ? ProductPricingService::eventPrice((float) $p->price, $event)['discount_price']
-            : (float) ($p->discount_price ?: $p->price);
+        $price = (float) $p->price;
+        $discountPrice = (float) ($p->discount_price ?: $p->price);
+        $pricing = $event ? ProductPricingService::eventPrice($price, $event) : [
+            'discount_price' => $discountPrice,
+            'discount_percentage' => $discountPrice < $price ? (int) round(($price - $discountPrice) / $price * 100) : 0,
+        ];
 
         $image = $this->resolvePublicUrl($p->image_path);
         $sponsorLogo = $this->resolvePublicUrl($p->sponsor?->logo_path);
@@ -312,8 +318,9 @@ class FeedService
             'id' => $p->id,
             'name' => $p->name,
             'description' => $p->description,
-            'price' => (float) $p->price,
-            'discount_price' => (float) $discountPrice,
+            'price' => $price,
+            'discount_price' => (float) $pricing['discount_price'],
+            'discount_percentage' => $pricing['discount_percentage'],
             'image' => $image ?? '',
             'shopee_url' => $p->shopee_url,
             'tokopedia_url' => $p->tokopedia_url,
@@ -337,7 +344,14 @@ class FeedService
      */
     private function formatMaterialItem(LearningMaterial $m): array
     {
+        $course = $m->lesson->course;
+        $isFree = $course->type === Course::TYPE_FREE_CLASS;
+        $isOpen = $isFree || $m->is_preview;
+
         $thumbnail = $m->thumbnail_path;
+        if (! $isOpen && preg_match('~(youtube|ytimg)\.com/~i', (string) $thumbnail)) {
+            $thumbnail = null; // a YouTube thumbnail URL contains the video ID
+        }
         if ($thumbnail && ! str_starts_with($thumbnail, 'http') && ! str_starts_with($thumbnail, 'assets/')) {
             $thumbnail = url('storage/'.$thumbnail);
         }
@@ -345,15 +359,17 @@ class FeedService
         return [
             'content_type' => 'material',
             'id' => $m->id,
+            'course_id' => $course->id,
             'title' => $m->title,
             'description' => $m->description,
             'material_type' => $m->material_type,
             'thumbnail' => $thumbnail ?: 'assets/images/default_thumbnail.png',
-            'youtube_url' => $m->youtube_url,
-            'pdf_path' => $m->pdf_path,
-            'external_url' => $m->external_url,
             'duration_seconds' => $m->duration_seconds,
+            'is_free' => $isFree,
+            'is_preview' => $m->is_preview,
+            'instructor_name' => $course->instructor?->name,
             'created_at' => $m->created_at?->toIso8601String(),
+            ...($isOpen ? ['youtube_url' => $m->youtube_url] : []),
         ];
     }
 
