@@ -16,6 +16,8 @@ class SponsorTierAccountsSeeder extends Seeder
      */
     public function run(): void
     {
+        throw_if(app()->isProduction(), \RuntimeException::class, 'Seeder ini hanya untuk data uji dan tidak boleh dijalankan di produksi.');
+
         $tiersConfig = [
             [
                 'tier_id' => 6,

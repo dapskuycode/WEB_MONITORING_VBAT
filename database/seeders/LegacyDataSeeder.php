@@ -14,6 +14,8 @@ class LegacyDataSeeder extends Seeder
 {
     public function run(): void
     {
+        throw_if(app()->isProduction(), \RuntimeException::class, 'Seeder ini hanya untuk data uji dan tidak boleh dijalankan di produksi.');
+
         $sqlPath = base_path('../hasil_backup.sql');
         if (file_exists($sqlPath)) {
             $this->command->info('Parsing and importing data from backup SQL...');

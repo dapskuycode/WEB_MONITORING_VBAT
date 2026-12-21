@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        throw_if(app()->isProduction(), \RuntimeException::class, 'Seeder ini hanya untuk data uji dan tidak boleh dijalankan di produksi.');
+
         $this->call([
             LegacyDataSeeder::class,
             RegionSeeder::class,

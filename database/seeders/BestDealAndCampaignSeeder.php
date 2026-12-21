@@ -13,6 +13,8 @@ class BestDealAndCampaignSeeder extends Seeder
 {
     public function run(): void
     {
+        throw_if(app()->isProduction(), \RuntimeException::class, 'Seeder ini hanya untuk data uji dan tidak boleh dijalankan di produksi.');
+
         // 1. Pastikan ada discount event aktif dan attach beberapa produk
         $event = DiscountEvent::firstOrCreate(
             ['name' => 'FLASH SALE SPESIAL VBAT'],
