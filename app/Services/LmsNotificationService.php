@@ -104,7 +104,8 @@ class LmsNotificationService
     public static function queueFor(string $eventType): string
     {
         return match (true) {
-            str_starts_with($eventType, 'payment_'), str_starts_with($eventType, 'access_') => 'priority',
+            // Only payments: access notices go out in batches of thousands on the day a rule ends, which is when alumni pay.
+            str_starts_with($eventType, 'payment_') => 'priority',
             str_starts_with($eventType, 'broadcast_'), $eventType === 'info_published' => 'bulk',
             default => 'default',
         };

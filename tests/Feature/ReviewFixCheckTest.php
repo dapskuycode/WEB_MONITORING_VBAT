@@ -8,6 +8,7 @@ use App\Models\FeedConfig;
 use App\Models\PlacementConfig;
 use App\Models\SponsorTier;
 use App\Models\User;
+use App\Services\LmsNotificationService;
 use Database\Seeders\FeedConfigSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -175,5 +176,11 @@ class ReviewFixCheckTest extends TestCase
         $this->assertNull($student->fresh()->two_factor_secret);
         $this->assertNull($student->fresh()->two_factor_confirmed_at);
         $this->assertNotNull($admin->fresh()->two_factor_confirmed_at);
+    }
+
+    public function test_queue_access_notices_wait_behind_payments(): void
+    {
+        $this->assertSame('default', LmsNotificationService::queueFor('access_expiring'));
+        $this->assertSame('priority', LmsNotificationService::queueFor('payment_settled'));
     }
 }

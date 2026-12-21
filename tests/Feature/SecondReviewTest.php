@@ -331,7 +331,8 @@ class SecondReviewTest extends TestCase
         app(BroadcastService::class)->dispatch(PushNotification::create(['title' => 'Siaran', 'message' => 'Isi', 'target_audience' => 'all', 'status' => 'pending', 'kind' => 'announcement']));
 
         Queue::assertPushedOn('priority', DispatchLmsNotificationJob::class, fn ($job) => true);
-        $this->assertSame(2, Queue::pushed(DispatchLmsNotificationJob::class, fn ($job) => $job->queue === 'priority')->count());
+        // Only the payment: access notices come in batches and wait on the default queue (review-2 fix check).
+        $this->assertSame(1, Queue::pushed(DispatchLmsNotificationJob::class, fn ($job) => $job->queue === 'priority')->count());
         Queue::assertPushedOn('default', DispatchLmsNotificationJob::class);
         Queue::assertPushedOn('bulk', NotifyUsersJob::class);
         Queue::assertPushedOn('bulk', SendBroadcastJob::class);
