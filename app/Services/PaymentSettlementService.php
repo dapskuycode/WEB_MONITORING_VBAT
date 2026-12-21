@@ -29,6 +29,13 @@ class PaymentSettlementService
      */
     public function apply(PaymentTransaction $transaction, array $payload): bool
     {
+        // The signature does not cover transaction_status, so a "paid" that contradicts its own status code is not trusted.
+        if (in_array($payload['transaction_status'] ?? '', ['settlement', 'capture'], true) && (string) ($payload['status_code'] ?? '') !== '200') {
+            Log::warning('Midtrans payment status without status code 200 ignored', ['order_id' => $transaction->external_reference]);
+
+            return false;
+        }
+
         return DB::transaction(function () use ($transaction, $payload) {
             // Serialize concurrent notifications for one order and decide on the locked row only:
             // a notification committed meanwhile (e.g. a refund) must not be overwritten.

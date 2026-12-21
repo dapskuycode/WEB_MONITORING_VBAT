@@ -10,6 +10,7 @@ use App\Services\MidtransService;
 use App\Services\PaymentSettlementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 
 class WebhookController extends Controller
@@ -48,7 +49,7 @@ class WebhookController extends Controller
             'webhook_type' => 'midtrans',
             'external_id' => $orderId,
             'status' => 'received',
-            'payload' => $payload,
+            'payload' => Arr::except($payload, 'signature_key'),
             'signature_data' => compact('orderId', 'statusCode', 'grossAmount'),
             'signature_valid' => true,
         ]);

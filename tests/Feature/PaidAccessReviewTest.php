@@ -8,6 +8,7 @@ use App\Models\AdminAuditLog;
 use App\Models\PaymentPackage;
 use App\Models\PaymentTransaction;
 use App\Models\User;
+use App\Models\WebhookLog;
 use App\Services\EntitlementService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -195,5 +196,48 @@ class PaidAccessReviewTest extends TestCase
         $logs = AdminAuditLog::where('action', 'user.email_confirmed')->orderBy('id')->get();
         $this->assertSame([$one->id, $two->id, $three->id], $logs->pluck('target_id')->all());
         $this->assertSame([$admin->id], $logs->pluck('actor_id')->unique()->all());
+    }
+
+    public function test_i1_the_migration_removes_stored_signatures_and_can_run_twice(): void
+    {
+        $order = $this->order(User::factory()->create(), $this->android());
+        $order->update(['midtrans_response' => ['redirect_url' => 'https://example.test/1', 'signature_key' => 'secret']]);
+        $log = WebhookLog::create(['webhook_type' => 'midtrans', 'status' => 'processed', 'payload' => ['order_id' => 'A', 'signature_key' => 'secret'], 'signature_valid' => true]);
+        $before = $order->fresh()->updated_at;
+        $this->travel(1)->hours();
+
+        $migration = require database_path('migrations/2026_12_22_100000_remove_stored_midtrans_signatures.php');
+        $migration->up();
+        $migration->up();
+
+        $this->assertSame(['redirect_url' => 'https://example.test/1'], $order->fresh()->midtrans_response);
+        $this->assertSame(['order_id' => 'A'], $log->fresh()->payload);
+        $this->assertEquals($before, $order->fresh()->updated_at);
+    }
+
+    public function test_i1_a_new_webhook_log_never_holds_the_signature(): void
+    {
+        $this->hook($this->order(User::factory()->create(), $this->android()), 'pending', '201')->assertOk();
+
+        $this->assertSame('pending', WebhookLog::sole()->payload['transaction_status']);
+        $this->assertStringNotContainsString('signature_key', (string) WebhookLog::sole()->getRawOriginal('payload'));
+    }
+
+    public function test_i1_settlement_and_capture_need_status_code_200(): void
+    {
+        $user = User::factory()->create();
+        $order = $this->order($user, $this->android());
+        foreach (['settlement', 'capture'] as $status) {
+            $this->hook($order, $status, '201')->assertOk();
+            $this->answers['status'] = [['status_code' => '201', 'transaction_status' => $status, 'gross_amount' => '800000.00'], 200];
+            $this->travel(5)->minutes();
+            $this->artisan('payments:sync-pending');
+            $this->assertSame('pending', $order->fresh()->status);
+        }
+        $this->assertDatabaseCount('entitlements', 0);
+        $this->assertArrayNotHasKey('transaction_status', $order->fresh()->midtrans_response);
+
+        $this->hook($order, 'capture')->assertOk();
+        $this->assertTrue($this->access($user)['has_access']);
     }
 }
