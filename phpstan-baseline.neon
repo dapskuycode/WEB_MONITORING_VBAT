@@ -1,0 +1,3955 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$num of function number_format expects float, int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AnalyticsExportController.php
+
+		-
+			message: '#^Parameter \#1 \$num of function number_format expects float, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/AnalyticsExportController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/AnalyticsExportController.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AdminApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\AdminNotification\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/AdminApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,App\\Models\\AdminNotification\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/AdminApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/AdminApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 5
+			path: app/Http/Controllers/Api/AdminApiController.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AdminInfoApiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AdminInfoApiController\:\:serialize\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/AdminInfoApiController.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AdminUserApiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\AdminUserApiController\:\:serializeUser\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/AdminUserApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>issued_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/AdminUserApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>membership_number" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/AdminUserApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/AdminUserApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/AlumniShopApiController.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AlumniShopApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\AlumniShop\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/AlumniShopApiController.php
+
+		-
+			message: '#^Property App\\Models\\AlumniShop\:\:\$verified_by \(int\<0, max\>\|null\) does not accept int\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/Api/AlumniShopApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\AlumniShop\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/AlumniShopApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/AlumniShopApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/AlumniShopApiController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/AuthApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>fallback_behavior" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/CampaignApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>insertion_interval" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/CampaignApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>max_slots" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/CampaignApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>share_of_voice" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/CampaignApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>target_probability" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/CampaignApiController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/DemographicApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int, series\: string, name\: string, has_course\: bool, has_sparepart\: bool, is_latest\: bool\}, Closure\(App\\Models\\DeviceModel\)\: array\{id\: int, series\: string, name\: string, has_course\: bool, has_sparepart\: bool, is_latest\: bool\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/DeviceCatalogApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\DiscountEvent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/EventApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\DiscountEvent\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/EventApiController.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/GamificationController.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/GamificationController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Achievement\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/GamificationController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Streak\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/GamificationController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Achievement\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/GamificationController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Streak\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/GamificationController.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 12
+			path: app/Http/Controllers/Api/HelpConfigApiController.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/Api/InfoContentController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\InfoContentController\:\:serialize\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/InfoContentController.php
+
+		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, float\|int\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/LearningMaterialApiController.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Controllers/Api/LegalController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/LmsAssignmentController.php
+
+		-
+			message: '#^Cannot call method toISOString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 4
+			path: app/Http/Controllers/Api/MembershipController.php
+
+		-
+			message: '#^Parameter \#1 \$value of function count expects array\|Countable, list\<string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/MembershipController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\OAuthController\:\:getMissingFields\(\) has parameter \$user with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\OAuthController\:\:getMissingFields\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/OAuthController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SponsorProduct\:\:\$marketplace_url\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/PlacementApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SponsorProduct\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SponsorProduct\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/PlacementApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\SponsorProduct\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/PlacementApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\BestDeal\>\:\:flatMap\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/PlacementApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\BestDeal\>\:\:flatMap\(\) expects callable\(App\\Models\\BestDeal, int\)\: \(array\<int, array\{id\: mixed, name\: mixed, slug\: mixed, price\: mixed, image_path\: mixed, marketplace_url\: mixed, sponsor\: array\{id\: mixed, name\: mixed, slug\: mixed\}, deal_title\: string, deal_description\: string\|null, deal_banner\: string\|null, selection_type\: string\}\>\|Illuminate\\Support\\Collection\<int, array\{id\: mixed, name\: mixed, slug\: mixed, price\: mixed, image_path\: mixed, marketplace_url\: mixed, sponsor\: array\{id\: mixed, name\: mixed, slug\: mixed\}, deal_title\: string, deal_description\: string\|null, deal_banner\: string\|null, selection_type\: string\}\>\), Closure\(mixed\)\: \(array\{array\{id\: int, name\: string, slug\: string\|null, price\: numeric\-string, image_path\: string\|null, marketplace_url\: mixed, sponsor\: array\{id\: int, name\: string, slug\: string\}, deal_title\: string, deal_description\: string\|null, deal_banner\: string\|null, selection_type\: string\}\}\|Illuminate\\Support\\Collection\<int, array\{id\: mixed, name\: mixed, slug\: mixed, price\: mixed, image_path\: mixed, marketplace_url\: mixed, sponsor\: array\{id\: mixed, name\: mixed, slug\: mixed\}, deal_title\: string, deal_description\: string\|null, deal_banner\: string\|null, selection_type\: string\}\>\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/PlacementApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\SponsorProduct\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/PlacementApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,App\\Models\\BestDeal\>\:\:flatMap\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/PlacementApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/PlacementApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/SearchApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>tier" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/SearchApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BenefitCategory\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Api/SponsorApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sponsor\:\:\$logo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SponsorApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sponsor\:\:\$tier_badge\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SponsorApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\SponsorTier\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/SponsorApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\SponsorTier\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/SponsorApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>badge_color" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/Api/SponsorApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>badge_label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/Api/SponsorApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sponsor\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Sponsor\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SponsorProductApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Sponsor\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Sponsor\>\:\:\$tier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SponsorProductApiController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Sponsor\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Sponsor\>\:\:getMonthlyProductQuota\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SponsorProductApiController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Sponsor\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Sponsor\>\:\:hasReachedProductQuota\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Api/SponsorProductApiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\SponsorProductApiController\:\:validateMarketplaceUrls\(\) has parameter \$validated with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/SponsorProductApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SponsorProduct\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SponsorProduct\>\:\:\$click_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SponsorProduct\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SponsorProduct\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 8
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\SponsorProduct\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SponsorProduct\>\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$image_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$shopee_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sponsor\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$tokopedia_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\SponsorProduct\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\SponsorProduct\>\:\:increment\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\UserWishlist\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\UserWishlist\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>price" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>shopee_url" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>tier" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>tokopedia_url" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Api/TrackerApiController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Api\\WebhookController\:\:handleSettlement\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/Api/WebhookController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/PublicVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\PublicVerificationController\:\:renderHtml\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/PublicVerificationController.php
+
+		-
+			message: '#^Relation ''course'' is not found in App\\Models\\Certificate model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/PublicVerificationController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/PublicVerificationController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/PublicVerificationController.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Admin\\GrantMembershipRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Admin/GrantMembershipRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Admin\\StoreAdminUserRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Admin/StoreAdminUserRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Admin\\StoreInfoContentRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Admin/StoreInfoContentRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Admin\\UpdateAdminUserRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Admin/UpdateAdminUserRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Payment\\CreateTransactionRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Payment/CreateTransactionRequest.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\CertificateManager\:\:issueCertificate\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\CertificateManager\:\:openIssueModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\CertificateManager\:\:openRevokeModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\CertificateManager\:\:openRevokeModal\(\) has parameter \$certificateId with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\CertificateManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\CertificateManager\:\:revokeCertificate\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\CertificateManager\:\:searchCertificates\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\CertificateManager\:\:\$courseId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\CertificateManager\:\:\$revokeReason has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\CertificateManager\:\:\$search has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\CertificateManager\:\:\$selectedCertificate has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\CertificateManager\:\:\$showIssueModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\CertificateManager\:\:\$showRevokeModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\CertificateManager\:\:\$status has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/CertificateManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InfoContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\InfoContent\>\:\:\$content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InfoContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\InfoContent\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InfoContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\InfoContent\>\:\:\$is_premium_only\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InfoContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\InfoContent\>\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InfoContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\InfoContent\>\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\InfoContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\InfoContent\>\:\:\$whatsapp_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LegalContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LegalContent\>\:\:\$content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LegalContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LegalContent\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LegalContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LegalContent\>\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LegalContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LegalContent\>\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\InfoContent\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\InfoContent\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:deleteInfo\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:deleteInfo\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:openInfoModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:openInfoModal\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:openLegalModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:openLegalModal\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:resetInfoForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:resetLegalForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:saveInfo\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ContentManager\:\:saveLegal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$activeTab has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$infoContent has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$infoId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$infoPremiumOnly has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$infoSlug has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$infoTitle has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$infoWhatsappNumber has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$legalContent has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$legalId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$legalType has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$legalVersion has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$showInfoModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ContentManager\:\:\$showLegalModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ContentManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Badge\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Badge\>\:\:\$code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Badge\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Badge\>\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Badge\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Badge\>\:\:\$icon_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Badge\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Badge\>\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Badge\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Badge\>\:\:\$xp_reward\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Badge\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Badge\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\GamificationManager\:\:deleteBadge\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\GamificationManager\:\:deleteBadge\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\GamificationManager\:\:mount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\GamificationManager\:\:openBadgeModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\GamificationManager\:\:openBadgeModal\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\GamificationManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\GamificationManager\:\:resetBadgeForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\GamificationManager\:\:saveBadge\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$badgeCode has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$badgeDescription has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$badgeIconUrl has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$badgeName has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$badgeXpReward has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$graceDays has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$search has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$showAchievementModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$showBadgeModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$showStreakConfigModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$timezone has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\GamificationManager\:\:\$userId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/GamificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\MembershipManager\:\:issueMembership\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\MembershipManager\:\:mount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\MembershipManager\:\:openIssueModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\MembershipManager\:\:openIssueModal\(\) has parameter \$userId with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\MembershipManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\MembershipManager\:\:searchUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\MembershipManager\:\:\$search has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\MembershipManager\:\:\$selectedUser has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\MembershipManager\:\:\$showIssueModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\MembershipManager\:\:\$tier has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/MembershipManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:deleteField\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:deleteField\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:mount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:openFieldModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:openFieldModal\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:previewCert\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:previewKta\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:resetFieldForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\ProfileFieldManager\:\:saveField\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$fieldId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$fieldLabel has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$fieldName has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$fieldOrder has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$fieldRequired has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$fieldType has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$previewUser has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$showCertPreview has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$showFieldModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\ProfileFieldManager\:\:\$showKtaPreview has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/ProfileFieldManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PushNotification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PushNotification\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PushNotification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PushNotification\>\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\PushNotification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PushNotification\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\PushNotification\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PushNotification\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:approve\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:approve\(\) has parameter \$notificationId with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:closeModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:delete\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:delete\(\) has parameter \$notificationId with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:openCreateModal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:reject\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:reject\(\) has parameter \$notificationId with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\PushNotificationManager\:\:send\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$activeTab has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$deep_link has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$message has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$scheduled_at has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$sendType has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$showModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$sponsor_id has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$target_audience has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\PushNotificationManager\:\:\$title has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/PushNotificationManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$password\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:save\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\User\>\:\:tokens\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\UserManager\:\:delete\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\UserManager\:\:openEditModal\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Method App\\Livewire\\Admin\\UserManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$email has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$name has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$password has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$password_confirmation has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$phone has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$queryString has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$role has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$roleFilter has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$search has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$selectedUserId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Property App\\Livewire\\Admin\\UserManager\:\:\$showModal has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/Admin/UserManager.php
+
+		-
+			message: '#^Method App\\Livewire\\AnalyticsDashboard\:\:exportReport\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/AnalyticsDashboard.php
+
+		-
+			message: '#^Method App\\Livewire\\AnalyticsDashboard\:\:mount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/AnalyticsDashboard.php
+
+		-
+			message: '#^Method App\\Livewire\\AnalyticsDashboard\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/AnalyticsDashboard.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arg1 of function max expects non\-empty\-array, list\<int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/AnalyticsDashboard.php
+
+		-
+			message: '#^Property App\\Livewire\\AnalyticsDashboard\:\:\$dateEnd has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/AnalyticsDashboard.php
+
+		-
+			message: '#^Property App\\Livewire\\AnalyticsDashboard\:\:\$dateRange has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/AnalyticsDashboard.php
+
+		-
+			message: '#^Property App\\Livewire\\AnalyticsDashboard\:\:\$dateStart has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/AnalyticsDashboard.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Livewire/AnalyticsDashboard.php
+
+		-
+			message: '#^Method App\\Livewire\\BulkUpload\:\:downloadErrors\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/BulkUpload.php
+
+		-
+			message: '#^Method App\\Livewire\\BulkUpload\:\:downloadTemplate\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/BulkUpload.php
+
+		-
+			message: '#^Method App\\Livewire\\BulkUpload\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/BulkUpload.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/BulkUpload.php
+
+		-
+			message: '#^Property App\\Livewire\\BulkUpload\:\:\$file has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/BulkUpload.php
+
+		-
+			message: '#^Property App\\Livewire\\BulkUpload\:\:\$importResult type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Livewire/BulkUpload.php
+
+		-
+			message: '#^Property App\\Livewire\\BulkUpload\:\:\$pdf has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/BulkUpload.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:\$products\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:\$sponsor_product_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$daily_limit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$media_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$placement_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$sponsor_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$target_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:\$weight\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:\$enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:\$feed_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:\$probability\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$max_daily_impressions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$probability\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:products\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\BestDeal\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\BestDeal\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Campaign\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Campaign\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\FeedConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\FeedConfig\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\PlacementConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\PlacementConfig\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:deleteBestDeal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:deleteBestDeal\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:deleteCampaign\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:deleteCampaign\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:deleteFeedConfig\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:deleteFeedConfig\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:deletePlacementConfig\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:deletePlacementConfig\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:editBestDeal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:editBestDeal\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:editCampaign\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:editCampaign\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:editFeedConfig\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:editFeedConfig\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:editPlacementConfig\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:editPlacementConfig\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:getCampaigns\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:mount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:resetBestDealForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:resetCampaignForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:resetFeedForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:resetPlacementForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:saveBestDeal\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:saveCampaign\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:saveFeedConfig\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\FeedManager\:\:savePlacementConfig\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$activeTab has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$bestDealBannerFile has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$bestDealDescription has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$bestDealEndAt has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$bestDealIsActive has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$bestDealProducts has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$bestDealSponsorProductId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$bestDealStartAt has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$bestDealTitle has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignDailyLimit has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignDescription has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignEndDate has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignMediaFile has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignMediaType has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignPlacementType has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignSearch has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignSponsorId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignStartDate has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignStatus has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignTargetUrl has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignTitle has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$campaignWeight has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$feedEnabled has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$feedProbability has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$feedType has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$placementEnabled has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$placementFilter has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$placementMaxDaily has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$placementProbability has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$placementType has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$selectedBestDealId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$selectedCampaignId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$selectedFeedId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$selectedPlacementId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$sponsorFilter has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Property App\\Livewire\\FeedManager\:\:\$statusFilter has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/FeedManager.php
+
+		-
+			message: '#^Method App\\Livewire\\GradeReview\:\:adopt\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Livewire/GradeReview.php
+
+		-
+			message: '#^Method App\\Livewire\\GradeReview\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/GradeReview.php
+
+		-
+			message: '#^Property App\\Livewire\\GradeReview\:\:\$grades type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Livewire/GradeReview.php
+
+		-
+			message: '#^Property App\\Livewire\\GradeReview\:\:\$review type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Livewire/GradeReview.php
+
+		-
+			message: '#^Property App\\Livewire\\GradeReview\:\:\$submissionReview type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Livewire/GradeReview.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Livewire/GradeReview.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 3
+			path: app/Livewire/GradeReview.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 3
+			path: app/Livewire/GradeReview.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\QuizManager\:\:\$materials\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\QuizManager\:\:\$questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Livewire\\QuizManager\:\:\$quizzes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuizQuestion\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\QuizQuestion\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuizQuestion\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\QuizQuestion\>\:\:\$points\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuizQuestion\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\QuizQuestion\>\:\:\$question_text\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuizQuestion\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\QuizQuestion\>\:\:\$quiz\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\QuizQuestion\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\QuizQuestion\>\:\:\$sort_order\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$grading_mode\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$grading_policy\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$is_required\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$learning_material_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$max_attempts\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$passing_score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$shuffle_options\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$shuffle_questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$sort_order\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$time_limit_minutes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\QuizQuestion\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\QuizQuestion\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\QuizQuestion\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\QuizQuestion\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:attempts\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:questions\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:addOption\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:backToQuizzes\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:deleteQuestion\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:deleteQuestion\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:deleteQuiz\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:deleteQuiz\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:editQuestion\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:editQuestion\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:editQuiz\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:editQuiz\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:getMaterialsProperty\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:getQuestionsProperty\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:getQuizzesProperty\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:manageQuestions\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:manageQuestions\(\) has parameter \$quizId with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:removeOption\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:removeOption\(\) has parameter \$index with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:resetQuestionForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:resetQuizForm\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:saveQuestion\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Method App\\Livewire\\QuizManager\:\:saveQuiz\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Parameter \#1 \$input of method App\\Services\\QuizDefinitionService\:\:question\(\) expects array\<string, mixed\>, array\<string, null\>\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\QuizQuestion\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Parameter \#1 \$quiz of method App\\Services\\LmsGradingService\:\:courseIdForQuiz\(\) expects App\\Models\\Quiz, App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\> given\.$#'
+			identifier: argument.type
+			count: 5
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Parameter \#1 \$quiz of method App\\Services\\LmsQuizPlacementService\:\:configure\(\) expects App\\Models\\Quiz, App\\Models\\Quiz\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Quiz\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$activeTab has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$managingQuizId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$materialFilter has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$questionAliasGroups type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$questionCorrectAnswer has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$questionOptions has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$questionPoints has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$questionRubric type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$questionSortOrder has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$questionText has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$quizDescription has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$quizIsActive has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$quizMaterialId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$quizMaxAttempts has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$quizPassingScore has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$quizSortOrder has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$quizTimeLimit has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$quizTitle has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$searchTerm has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$selectedQuestionId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Property App\\Livewire\\QuizManager\:\:\$selectedQuizId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Livewire/QuizManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\RuleConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RuleConfig\>\:\:\$data_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\RuleConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RuleConfig\>\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\RuleConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RuleConfig\>\:\:\$key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\RuleConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RuleConfig\>\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\RuleConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RuleConfig\>\:\:delete\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\RuleConfig\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\RuleConfig\>\:\:update\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:cancel\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:delete\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:delete\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:edit\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:edit\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:mount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:save\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\RuleConfigManager\:\:seedDefaults\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Property App\\Livewire\\RuleConfigManager\:\:\$data_type has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Property App\\Livewire\\RuleConfigManager\:\:\$description has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Property App\\Livewire\\RuleConfigManager\:\:\$editingId has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Property App\\Livewire\\RuleConfigManager\:\:\$key has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Property App\\Livewire\\RuleConfigManager\:\:\$rules has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Property App\\Livewire\\RuleConfigManager\:\:\$search has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Property App\\Livewire\\RuleConfigManager\:\:\$value has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/RuleConfigManager.php
+
+		-
+			message: '#^Method App\\Livewire\\ToastContainer\:\:dismissToast\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/ToastContainer.php
+
+		-
+			message: '#^Method App\\Livewire\\ToastContainer\:\:dismissToast\(\) has parameter \$id with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Livewire/ToastContainer.php
+
+		-
+			message: '#^Method App\\Livewire\\ToastContainer\:\:mount\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/ToastContainer.php
+
+		-
+			message: '#^Method App\\Livewire\\ToastContainer\:\:render\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Livewire/ToastContainer.php
+
+		-
+			message: '#^Property App\\Livewire\\ToastContainer\:\:\$toasts has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Livewire/ToastContainer.php
+
+		-
+			message: '#^Class App\\Models\\Achievement uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Achievement.php
+
+		-
+			message: '#^Class App\\Models\\AdminAuditLog uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/AdminAuditLog.php
+
+		-
+			message: '#^Class App\\Models\\AdminNotification uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/AdminNotification.php
+
+		-
+			message: '#^Class App\\Models\\AlumniShop uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/AlumniShop.php
+
+		-
+			message: '#^Method App\\Models\\AlumniShop\:\:scopePublicDirectory\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/AlumniShop.php
+
+		-
+			message: '#^Method App\\Models\\AlumniShop\:\:scopePublicDirectory\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/AlumniShop.php
+
+		-
+			message: '#^Method App\\Models\\AlumniShop\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/AlumniShop.php
+
+		-
+			message: '#^Class App\\Models\\AnalyticsEvent uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/AnalyticsEvent.php
+
+		-
+			message: '#^Method App\\Models\\AnalyticsEvent\:\:actor\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/AnalyticsEvent.php
+
+		-
+			message: '#^Method App\\Models\\AnalyticsEvent\:\:scopeBetweenDates\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/AnalyticsEvent.php
+
+		-
+			message: '#^Method App\\Models\\AnalyticsEvent\:\:scopeBetweenDates\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/AnalyticsEvent.php
+
+		-
+			message: '#^Method App\\Models\\AnalyticsEvent\:\:scopeForEventType\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/AnalyticsEvent.php
+
+		-
+			message: '#^Method App\\Models\\AnalyticsEvent\:\:scopeForEventType\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/AnalyticsEvent.php
+
+		-
+			message: '#^Method App\\Models\\AnalyticsEvent\:\:scopeForTarget\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/AnalyticsEvent.php
+
+		-
+			message: '#^Method App\\Models\\AnalyticsEvent\:\:scopeForTarget\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/AnalyticsEvent.php
+
+		-
+			message: '#^Method App\\Models\\AuditLog\:\:auditable\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: '#^Class App\\Models\\Badge uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Badge.php
+
+		-
+			message: '#^Class App\\Models\\BenefitCategory uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/BenefitCategory.php
+
+		-
+			message: '#^Class App\\Models\\BestDeal uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/BestDeal.php
+
+		-
+			message: '#^Class App\\Models\\Campaign uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Campaign.php
+
+		-
+			message: '#^Class App\\Models\\CampaignLog uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CampaignLog.php
+
+		-
+			message: '#^Class App\\Models\\Certificate uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Certificate.php
+
+		-
+			message: '#^Method App\\Models\\Certificate\:\:generateQrData\(\) should return string but returns string\|false\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/Certificate.php
+
+		-
+			message: '#^Class App\\Models\\DeviceBrand uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/DeviceBrand.php
+
+		-
+			message: '#^Method App\\Models\\DeviceBrand\:\:models\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/DeviceBrand.php
+
+		-
+			message: '#^Class App\\Models\\DeviceModel uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/DeviceModel.php
+
+		-
+			message: '#^Method App\\Models\\DeviceModel\:\:brand\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/DeviceModel.php
+
+		-
+			message: '#^Class App\\Models\\Entitlement uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Entitlement.php
+
+		-
+			message: '#^Method App\\Models\\Entitlement\:\:hasAnyAccess\(\) has parameter \$packageTypes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Entitlement.php
+
+		-
+			message: '#^Class App\\Models\\FeedConfig uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/FeedConfig.php
+
+		-
+			message: '#^Method App\\Models\\FeedConfig\:\:scopeActive\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/FeedConfig.php
+
+		-
+			message: '#^Method App\\Models\\FeedConfig\:\:scopeActive\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/FeedConfig.php
+
+		-
+			message: '#^Method App\\Models\\FeedConfig\:\:scopeForFeed\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/FeedConfig.php
+
+		-
+			message: '#^Method App\\Models\\FeedConfig\:\:scopeForFeed\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/FeedConfig.php
+
+		-
+			message: '#^Method App\\Models\\FeedConfig\:\:tier\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/FeedConfig.php
+
+		-
+			message: '#^Class App\\Models\\HelpFaq uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/HelpFaq.php
+
+		-
+			message: '#^Class App\\Models\\InfoContent uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/InfoContent.php
+
+		-
+			message: '#^Method App\\Models\\InfoContent\:\:scopePublished\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/InfoContent.php
+
+		-
+			message: '#^Method App\\Models\\InfoContent\:\:scopePublished\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/InfoContent.php
+
+		-
+			message: '#^Class App\\Models\\LearningBookmark uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LearningBookmark.php
+
+		-
+			message: '#^Method App\\Models\\LearningBookmark\:\:bookmarkable\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\MorphTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LearningBookmark.php
+
+		-
+			message: '#^Class App\\Models\\LearningMaterial uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LearningMaterial.php
+
+		-
+			message: '#^Method App\\Models\\LearningMaterial\:\:checkYouTubeUnlisted\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/LearningMaterial.php
+
+		-
+			message: '#^Class App\\Models\\LearningMaterialView uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LearningMaterialView.php
+
+		-
+			message: '#^Class App\\Models\\LegalContent uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LegalContent.php
+
+		-
+			message: '#^Method App\\Models\\LegalContent\:\:scopePublished\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/LegalContent.php
+
+		-
+			message: '#^Method App\\Models\\LegalContent\:\:scopePublished\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/LegalContent.php
+
+		-
+			message: '#^Class App\\Models\\Lesson uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Lesson.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Membership.php
+
+		-
+			message: '#^Class App\\Models\\Membership uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Membership.php
+
+		-
+			message: '#^Class App\\Models\\Notification uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Notification.php
+
+		-
+			message: '#^Method App\\Models\\Notification\:\:recipient\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Notification.php
+
+		-
+			message: '#^Method App\\Models\\Notification\:\:scopeForRecipient\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Notification.php
+
+		-
+			message: '#^Method App\\Models\\Notification\:\:scopeForRecipient\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/Notification.php
+
+		-
+			message: '#^Method App\\Models\\Notification\:\:scopeUnread\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Notification.php
+
+		-
+			message: '#^Method App\\Models\\Notification\:\:scopeUnread\(\) has parameter \$query with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/Notification.php
+
+		-
+			message: '#^Class App\\Models\\OAuthProvider uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/OAuthProvider.php
+
+		-
+			message: '#^Class App\\Models\\OfficialStoreProduct uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/OfficialStoreProduct.php
+
+		-
+			message: '#^Class App\\Models\\PaymentPackage uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PaymentPackage.php
+
+		-
+			message: '#^Class App\\Models\\PaymentTransaction uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PaymentTransaction.php
+
+		-
+			message: '#^Class App\\Models\\PlacementConfig uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/PlacementConfig.php
+
+		-
+			message: '#^Class App\\Models\\Quiz uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Quiz.php
+
+		-
+			message: '#^Class App\\Models\\QuizQuestion uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/QuizQuestion.php
+
+		-
+			message: '#^Class App\\Models\\RuleConfig uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/RuleConfig.php
+
+		-
+			message: '#^Method App\\Models\\RuleConfig\:\:getTypedValue\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/RuleConfig.php
+
+		-
+			message: '#^Class App\\Models\\Sponsor uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Sponsor.php
+
+		-
+			message: '#^Property App\\Models\\Sponsor\:\:\$tier_id \(int\<0, max\>\|null\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Models/Sponsor.php
+
+		-
+			message: '#^Class App\\Models\\SponsorProduct uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/SponsorProduct.php
+
+		-
+			message: '#^Class App\\Models\\SponsorTier uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/SponsorTier.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Streak.php
+
+		-
+			message: '#^Class App\\Models\\Streak uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Streak.php
+
+		-
+			message: '#^Method App\\Models\\User\:\:managedCourseIds\(\) should return list\<int\> but returns array\<int\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Method App\\Models\\UserWishlist\:\:sponsorProduct\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/UserWishlist.php
+
+		-
+			message: '#^Class App\\Models\\WebhookLog uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/WebhookLog.php
+
+		-
+			message: '#^Method App\\Notifications\\PasswordResetCode\:\:via\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Notifications/PasswordResetCode.php
+
+		-
+			message: '#^Method App\\Services\\AdminNotificationService\:\:audit\(\) has parameter \$afterState with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AdminNotificationService.php
+
+		-
+			message: '#^Method App\\Services\\AdminNotificationService\:\:audit\(\) has parameter \$beforeState with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AdminNotificationService.php
+
+		-
+			message: '#^Method App\\Services\\AdminNotificationService\:\:notify\(\) has parameter \$metadata with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AdminNotificationService.php
+
+		-
+			message: '#^Method App\\Services\\AnalyticsEventService\:\:getCampaignAnalytics\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Method App\\Services\\AnalyticsEventService\:\:getDashboardStats\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Method App\\Services\\AnalyticsEventService\:\:getLearningAnalytics\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Method App\\Services\\AnalyticsEventService\:\:getProductAnalytics\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Method App\\Services\\AnalyticsEventService\:\:logBatch\(\) has parameter \$events with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Method App\\Services\\AnalyticsEventService\:\:logEvent\(\) has parameter \$context with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fputcsv expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function rewind expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Parameter \#2 \$contents of method Illuminate\\Filesystem\\FilesystemAdapter\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/AnalyticsEventService.php
+
+		-
+			message: '#^Method App\\Services\\AuditLogService\:\:log\(\) has parameter \$newValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AuditLogService.php
+
+		-
+			message: '#^Method App\\Services\\AuditLogService\:\:log\(\) has parameter \$oldValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AuditLogService.php
+
+		-
+			message: '#^Method App\\Services\\AuditLogService\:\:logModelChange\(\) has parameter \$oldValues with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AuditLogService.php
+
+		-
+			message: '#^Method App\\Services\\CertificateService\:\:issueCertificate\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/CertificateService.php
+
+		-
+			message: '#^Parameter \#2 \$course of method App\\Services\\LmsCredentialService\:\:issue\(\) expects App\\Models\\Course, App\\Models\\Course\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\Course\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/CertificateService.php
+
+		-
+			message: '#^Static method App\\Services\\CertificateService\:\:generateCertificateNumber\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Services/CertificateService.php
+
+		-
+			message: '#^Method App\\Services\\EntitlementService\:\:courseAccess\(\) should return array\{has_access\: bool, reason\: string, expires_at\: string\|null, state\: string\} but returns array\<string, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/EntitlementService.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Method App\\Services\\FeedService\:\:applyHomeCursor\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Method App\\Services\\FeedService\:\:cursorPaginate\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Method App\\Services\\FeedService\:\:formatProductItem\(\) has parameter \$activeEvents with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Parameter \#1 \$string of function base64_encode expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>banner_type" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>insertion_interval" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>max_banners" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>tier" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/FeedService.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Services/GamificationService.php
+
+		-
+			message: '#^Parameter \#3 \$allowedMimes of method App\\Services\\LmsUploadService\:\:readyForSubmission\(\) expects list\<string\>, non\-empty\-array given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Property App\\Models\\LmsAssignmentDraft\:\:\$resubmit_deadline_at \(Carbon\\CarbonImmutable\|null\) does not accept Illuminate\\Support\\Carbon\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Property App\\Models\\LmsAssignmentSubmission\:\:\$resubmit_deadline_at \(Carbon\\CarbonImmutable\|null\) does not accept Illuminate\\Support\\Carbon\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>max_score" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>passing_score" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>text_body" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>upload_ids" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/LmsAssignmentService.php
+
+		-
+			message: '#^Property App\\Models\\Course\:\:\$instructor_id \(int\<0, max\>\|null\) does not accept int\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/LmsAuthoringService.php
+
+		-
+			message: '#^Method App\\Services\\LmsGradebookService\:\:buildStudentRow\(\) has parameter \$draftAttemptMap with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/LmsGradebookService.php
+
+		-
+			message: '#^Method App\\Services\\LmsGradebookService\:\:buildStudentRow\(\) has parameter \$draftSubMap with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/LmsGradebookService.php
+
+		-
+			message: '#^Method App\\Services\\LmsGradebookService\:\:buildStudentRow\(\) has parameter \$quizAttempts with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/LmsGradebookService.php
+
+		-
+			message: '#^Method App\\Services\\LmsGradebookService\:\:buildStudentRow\(\) has parameter \$submissions with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/LmsGradebookService.php
+
+		-
+			message: '#^Method App\\Services\\LmsGradebookService\:\:enrolledStudentsQuery\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Services/LmsGradebookService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/LmsGradebookService.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Services/LmsGradebookService.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Services/LmsGradebookService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LearningMaterial\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LearningMaterial\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LmsOfflineService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LearningMaterial\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LearningMaterial\>\:\:\$pdf_upload_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LmsOfflineService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LearningMaterial\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LearningMaterial\>\:\:\$revision\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LmsOfflineService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LmsUpload\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LmsUpload\>\:\:\$original_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LmsOfflineService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LmsUpload\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LmsUpload\>\:\:\$path\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/LmsOfflineService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LmsUpload\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LmsUpload\>\:\:\$sha256\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LmsOfflineService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\LmsUpload\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LmsUpload\>\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LmsOfflineService.php
+
+		-
+			message: '#^Parameter \#2 \$material of method App\\Services\\EntitlementService\:\:canAccessMaterial\(\) expects App\\Models\\LearningMaterial, App\\Models\\LearningMaterial\|Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), App\\Models\\LearningMaterial\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/LmsOfflineService.php
+
+		-
+			message: '#^Offset ''completed_units'' might not exist on array\{required_units\: int\<1, max\>, completed_units\?\: int\<0, max\>\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Services/LmsProgressService.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/MembershipService.php
+
+		-
+			message: '#^Method App\\Services\\MembershipService\:\:createFromPurchase\(\) has parameter \$purchaseData with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/MembershipService.php
+
+		-
+			message: '#^Static method App\\Services\\MembershipService\:\:generateKTANumber\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Services/MembershipService.php
+
+		-
+			message: '#^Method App\\Services\\MidtransService\:\:createTransaction\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/MidtransService.php
+
+		-
+			message: '#^Method App\\Services\\MidtransService\:\:getTransactionStatus\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/MidtransService.php
+
+		-
+			message: '#^Property App\\Services\\MidtransService\:\:\$clientKey is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/MidtransService.php
+
+		-
+			message: '#^Method App\\Services\\NotificationService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/NotificationService.php
+
+		-
+			message: '#^Method App\\Services\\NotificationService\:\:createIdempotent\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/NotificationService.php
+
+		-
+			message: '#^Method App\\Services\\NotificationService\:\:listForRecipient\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/NotificationService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:applyShareOfVoiceWeighting\(\) has parameter \$candidates with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:applyShareOfVoiceWeighting\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:getConfigs\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:getConfigs\(\) should return Illuminate\\Support\\Collection&iterable\<App\\Models\\PlacementConfig\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\PlacementConfig\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:getDefaultCampaigns\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:getEligibleCampaigns\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:logSelections\(\) has parameter \$selected with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:select\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:weightedRandomSelect\(\) has parameter \$candidates with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\PlacementSelectionService\:\:weightedRandomSelect\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Property App\\Models\\Campaign\:\:\$weight \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/PlacementSelectionService.php
+
+		-
+			message: '#^Method App\\Services\\ProfileCompletenessService\:\:getMissingFields\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ProfileCompletenessService.php
+
+		-
+			message: '#^Method App\\Services\\SocialLoginService\:\:handleCallback\(\) has parameter \$providerUser with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SocialLoginService.php
+
+		-
+			message: '#^Method App\\Services\\SocialLoginService\:\:handleCallback\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SocialLoginService.php
+
+		-
+			message: '#^Method App\\Support\\CampaignMediaRules\:\:media\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/CampaignMediaRules.php
+
+		-
+			message: '#^Method App\\Support\\CampaignMediaRules\:\:thumbnail\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/CampaignMediaRules.php
+
+		-
+			message: '#^Method App\\Support\\ProductLinkRules\:\:image\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/ProductLinkRules.php
+
+		-
+			message: '#^Method App\\Support\\ProductLinkRules\:\:marketplace\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/ProductLinkRules.php
+
+		-
+			message: '#^Parameter \#1 \$string of function strtolower expects string, string\|false\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/ProductLinkRules.php
+
+		-
+			message: '#^Parameter \#2 \$string of function explode expects string, bool\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: config/cors.php
+
+		-
+			message: '#^Parameter \#2 \$string of function explode expects string, bool\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: config/sanctum.php
+
+		-
+			message: '#^Class Database\\Factories\\AdminAuditLogFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/AdminAuditLogFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\AdminNotificationFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/AdminNotificationFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\BenefitCategoryFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/BenefitCategoryFactory.php
+
+		-
+			message: '#^Parameter \#1 \$title of static method Illuminate\\Support\\Str\:\:slug\(\) expects string, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: database/factories/BenefitCategoryFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\CampaignFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/CampaignFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\CampaignLogFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/CampaignLogFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\CourseFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/CourseFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\FeedConfigFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/FeedConfigFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\LearningMaterialFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/LearningMaterialFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\LessonFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/LessonFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\PaymentPackageFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/PaymentPackageFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\PlacementConfigFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/PlacementConfigFactory.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: database/factories/SponsorFactory.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: database/factories/SponsorFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\SponsorFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/SponsorFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\SponsorProductFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/SponsorProductFactory.php
+
+		-
+			message: '#^Class Database\\Factories\\SponsorTierFactory extends generic class Illuminate\\Database\\Eloquent\\Factories\\Factory but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: database/factories/SponsorTierFactory.php
+
+		-
+			message: '#^Method Illuminate\\Database\\Schema\\Blueprint\:\:double\(\) invoked with 3 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: database/migrations/2026_09_24_170000_create_placement_configs_and_update_best_deals.php
+
+		-
+			message: '#^Method Illuminate\\Database\\Schema\\Blueprint\:\:double\(\) invoked with 3 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: database/migrations/2026_09_24_171036_add_share_of_voice_to_placement_configs_table.php
+
+		-
+			message: '#^Property Illuminate\\Database\\Migrations\\Migration@anonymous/database/migrations/2026_10_12_000001_cleanup_benefit_categories_and_add_free_tier\.php\:26\:\:\$duplicatePairs type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: database/migrations/2026_10_12_000001_cleanup_benefit_categories_and_add_free_tier.php
+
+		-
+			message: '#^Property Illuminate\\Database\\Migrations\\Migration@anonymous/database/migrations/2026_10_12_000001_cleanup_benefit_categories_and_add_free_tier\.php\:26\:\:\$removedOnly type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: database/migrations/2026_10_12_000001_cleanup_benefit_categories_and_add_free_tier.php
+
+		-
+			message: '#^Binary operation "\-" between float\|int\|string and int results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#2 \$contents of method Illuminate\\Filesystem\\FilesystemAdapter\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: routes/console.php
+
+		-
+			message: '#^Parameter \#2 \$view of static method Illuminate\\Routing\\Router\:\:view\(\) expects view\-string, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: routes/web.php
