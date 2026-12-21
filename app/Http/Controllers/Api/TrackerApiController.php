@@ -108,7 +108,7 @@ class TrackerApiController extends Controller
         // Old apps send only the name; a partial match would wishlist some other product.
         $product = null;
         if (! empty($validated['product_id'])) {
-            $product = SponsorProduct::withTrashed()->find($validated['product_id']);
+            $product = SponsorProduct::withTrashed()->whereKey($validated['product_id'])->first();
         } elseif ($request->filled('product_name')) {
             $product = SponsorProduct::where('name', trim($request->input('product_name')))->orderByDesc('is_active')->first();
         }

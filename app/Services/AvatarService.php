@@ -64,7 +64,7 @@ class AvatarService
 
         $path = self::FOLDER.Str::random(40).'.jpg';
         $stored = Storage::disk('public')->put($path, $this->jpeg($source, $width, $height, $this->orientation($bytes)));
-        abort_unless($stored, 503, 'Foto belum dapat disimpan. Coba lagi.');
+        abort_if($stored === false, 503, 'Foto belum dapat disimpan. Coba lagi.');
 
         return $path;
     }
