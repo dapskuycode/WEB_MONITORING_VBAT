@@ -116,4 +116,16 @@ class SecondReviewTest extends TestCase
 
         $this->assertSignedOutEverywhere($user, session()->getId());
     }
+
+    public function test_i2_deleting_an_account_keeps_the_address_on_the_alumni_list(): void
+    {
+        $rule = $this->alumniRule();
+        $this->postJson('/api/v1/auth/register', ['name' => 'Squat', 'email' => 'alumni@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123'])->assertCreated();
+        $squatter = User::where('name', 'Squat')->sole();
+
+        $this->actingAs($squatter, 'sanctum')->deleteJson('/api/v1/auth/account', ['current_password' => 'secret123'])->assertOk();
+
+        $this->assertSame(['alumni@example.com'], $rule->emails()->pluck('email')->all());
+        $this->assertTrue($this->hasAlumniAccess(User::factory()->create(['email' => 'alumni@example.com'])));
+    }
 }

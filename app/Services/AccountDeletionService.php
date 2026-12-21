@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\AccessRuleEmail;
 use App\Models\AdminAuditLog;
 use App\Models\AlumniShop;
 use App\Models\Sponsor;
@@ -66,8 +65,7 @@ class AccountDeletionService
         $user->passkeys()->delete();
         $user->oauthProviders()->delete();
         AlumniShop::where('user_id', $user->id)->delete();
-        // The free access list is keyed by address, so a returning alumnus must be added again by an admin.
-        AccessRuleEmail::where('email', mb_strtolower($user->email))->delete();
+        // The alumni list is the admin's data and stays: whoever deletes an account need not own its address. The admin removes an address on request.
         DB::table('sessions')->where('user_id', $user->id)->delete();
         DB::table('password_reset_tokens')->where('email', $user->email)->delete();
         DB::table('password_reset_codes')->where('email', $user->email)->delete();

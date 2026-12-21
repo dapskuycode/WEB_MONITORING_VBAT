@@ -166,7 +166,8 @@ class PrivacyBoundaryTest extends TestCase
     /** Every row of every table as text, so a new table with a copy of the data fails the test too. */
     private function assertNoPersonalDataLeft(): void
     {
-        foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+        // The alumni list is the admin's data: an address on it stays until the admin removes it.
+        foreach (array_diff(Schema::getTableListing(schemaQualified: false), ['access_rule_emails']) as $table) {
             $this->assertStringNotContainsStringIgnoringCase('rahasia', (string) json_encode(DB::table($table)->get()), "Personal data left in {$table}.");
         }
     }
@@ -193,7 +194,7 @@ class PrivacyBoundaryTest extends TestCase
         }
         $this->assertFalse(Hash::check('MySecret123', $gone->password));
         $this->assertDatabaseHas('payment_transactions', ['external_reference' => 'TRX-1', 'user_id' => $user->id, 'status' => 'settlement']);
-        $this->assertDatabaseHas('access_rule_emails', ['email' => 'lain@contoh.test']);
+        $this->assertSame(['rahasia@contoh.test', 'lain@contoh.test'], DB::table('access_rule_emails')->orderBy('id')->pluck('email')->all());
         $this->assertDatabaseHas('sponsors', ['user_id' => $user->id, 'whatsapp' => '021-kantor', 'address' => 'Jl. Kantor']);
         $this->assertSame(['role' => 'student'], AdminAuditLog::where('action', 'user.updated')->sole()->before_state);
 
