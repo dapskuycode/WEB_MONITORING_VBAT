@@ -85,6 +85,31 @@ class WishlistTrackerIdentityTest extends TestCase
         $this->assertDatabaseMissing('campaign_logs', ['sponsor_product_id' => 999999]);
     }
 
+    public function test_track_wishlist_takes_the_given_product_or_the_exact_name_only(): void
+    {
+        $this->product->update(['name' => 'Baterai Infinix Hot 9 Play']);
+        Sanctum::actingAs($this->attacker);
+
+        foreach (['Baterai', 'Infinix', 'Baterai Infinix Hot 9'] as $partial) {
+            $this->postJson('/api/v1/track', ['event_type' => 'wishlist', 'product_name' => $partial])->assertOk();
+        }
+        $this->postJson('/api/v1/track', ['event_type' => 'wishlist', 'product_id' => 999999, 'product_name' => $this->product->name])->assertOk();
+        $this->assertDatabaseCount('user_wishlists', 0);
+
+        $this->postJson('/api/v1/track', ['event_type' => 'wishlist', 'product_name' => ' Baterai Infinix Hot 9 Play '])->assertOk();
+        $this->assertDatabaseHas('user_wishlists', ['user_id' => $this->attacker->id, 'sponsor_product_id' => $this->product->id]);
+    }
+
+    public function test_track_wishlist_refuses_an_inactive_product_like_the_toggle(): void
+    {
+        $this->product->update(['is_active' => false]);
+        Sanctum::actingAs($this->attacker);
+
+        $this->postJson('/api/v1/track', ['event_type' => 'wishlist', 'product_id' => $this->product->id])->assertOk();
+
+        $this->assertDatabaseCount('user_wishlists', 0);
+    }
+
     public function test_track_keeps_references_that_exist(): void
     {
         $campaign = Campaign::factory()->create();

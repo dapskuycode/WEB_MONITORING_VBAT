@@ -35,10 +35,17 @@ class TrackerApiController extends Controller
 
         // Resolve product
         $product = null;
-        if (! empty($validated['product_id'])) {
+        if ($validated['event_type'] === 'wishlist') {
+            // Same match as toggleWishlist: a guess would wishlist some other product.
+            if (! empty($validated['product_id'])) {
+                $product = SponsorProduct::where('is_active', true)->find($validated['product_id']);
+            } elseif ($request->filled('product_name')) {
+                $product = SponsorProduct::where('name', trim($request->input('product_name')))->first();
+            }
+        } elseif (! empty($validated['product_id'])) {
             $product = SponsorProduct::find($validated['product_id']);
         }
-        if (! $product && $request->filled('product_name')) {
+        if (! $product && $validated['event_type'] !== 'wishlist' && $request->filled('product_name')) {
             $pName = trim($request->input('product_name'));
             $product = SponsorProduct::where('name', $pName)
                 ->orWhere('name', 'LIKE', '%'.$pName.'%')
