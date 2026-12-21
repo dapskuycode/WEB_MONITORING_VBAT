@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Certificate;
 use App\Models\Course;
+use App\Models\Membership;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -49,5 +50,13 @@ class AdminUiRegressionTest extends TestCase
         $this->assertSame('nama wajib diisi.', validator([], ['name' => 'required'])->errors()->first());
         $this->assertSame('Menampilkan', __('Showing'));
         $this->assertSame('Berikutnya &raquo;', __('pagination.next'));
+    }
+
+
+    public function test_public_membership_page_words_an_expired_card_in_indonesian(): void
+    {
+        Membership::create(['user_id' => $this->admin()->id, 'membership_number' => 'VBAT-EXP-1', 'status' => 'expired', 'purchase_type' => 'android', 'issued_at' => now()->subYear(), 'expires_at' => now()->subDay()]);
+
+        $this->get('/membership/verify/VBAT-EXP-1')->assertOk()->assertSee('Kedaluwarsa')->assertDontSee('Expired');
     }
 }

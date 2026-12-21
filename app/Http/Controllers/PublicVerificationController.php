@@ -91,7 +91,7 @@ class PublicVerificationController extends Controller
                 [
                     'Nomor KTA' => $membership->membership_number,
                     'Nama Anggota' => $this->maskName($name),
-                    'Status' => $isActive ? 'Aktif' : ucfirst((string) $membership->status),
+                    'Status' => $isActive ? 'Aktif' : ($membership->expires_at?->isPast() ? 'Kedaluwarsa' : 'Nonaktif'),
                     'Berlaku Hingga' => $membership->expires_at?->translatedFormat('d M Y') ?? 'Seumur Hidup',
                 ]
             ),
