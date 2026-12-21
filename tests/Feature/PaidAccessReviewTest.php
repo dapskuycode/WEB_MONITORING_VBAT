@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Admin\TransactionManager;
 use App\Livewire\ClassDetail;
 use App\Livewire\SalesManager;
 use App\Models\AccessRule;
@@ -633,5 +634,15 @@ class PaidAccessReviewTest extends TestCase
         $this->assertSame([true, false], $read(''));
         $this->assertSame([false, false], $read('false'));
         $this->assertSame([true, true], $read('true'));
+    }
+
+    public function test_m1_a_refunded_order_explains_the_manual_step(): void
+    {
+        $order = $this->order(User::factory()->create(), $this->android());
+        $page = Livewire::actingAs($this->admin())->test(TransactionManager::class);
+
+        $page->call('show', $order->id)->assertDontSee('perpanjangan yang dikembalikan');
+        $order->update(['status' => 'refund']);
+        $page->call('show', $order->id)->assertSee('perpanjangan yang dikembalikan');
     }
 }

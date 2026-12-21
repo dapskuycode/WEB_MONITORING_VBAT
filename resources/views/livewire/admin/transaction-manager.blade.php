@@ -25,6 +25,9 @@
                 <div><dt class="{{ $muted }}">Lunas pada</dt><dd>{{ $detail->settled_at?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-' }}</dd></div>
             </dl>
             <p class="{{ $muted }}">Hak akses manual diberikan dari halaman kelas, lengkap dengan alasannya.</p>
+            @if($detail->status === 'refund')
+                <p class="{{ $muted }}">Bila pembeli punya perpanjangan lain setelah transaksi ini, masa aksesnya masih memuat hari dari perpanjangan yang dikembalikan. Kurangi tanggal berakhirnya secara manual di halaman kelas.</p>
+            @endif
             <h3 class="text-sm font-bold">Log webhook</h3>
             @forelse($logs as $log)
                 <div wire:key="log-{{ $log->id }}" class="border-t border-slate-100 dark:border-zinc-800 pt-3 text-sm space-y-1">
