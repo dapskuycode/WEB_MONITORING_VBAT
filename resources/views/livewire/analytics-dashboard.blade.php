@@ -269,7 +269,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50 dark:divide-zinc-800/60">
-                        @foreach ($topCourses as $idx => $course)
+                        @forelse ($topCourses as $idx => $course)
                             <tr class="hover:bg-slate-50/60 dark:hover:bg-zinc-800/40 transition-colors">
                                 <td class="py-3.5 px-2">
                                     <div class="flex items-center gap-2.5">
@@ -282,7 +282,6 @@
                                             </p>
                                             <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-[#828282]">
                                                 <span class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-zinc-800 font-medium">{{ $course['type'] }}</span>
-                                                <span>★ {{ $course['rating'] }}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -300,7 +299,9 @@
                                     <p class="text-[10px] text-[#828282]">Siswa</p>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr><td colspan="3" class="py-6 px-2 text-center text-[#828282]">Belum ada peserta yang memulai kelas.</td></tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

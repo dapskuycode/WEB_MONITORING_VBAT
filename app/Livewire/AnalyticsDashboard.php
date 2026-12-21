@@ -9,6 +9,7 @@ use App\Models\PaymentTransaction;
 use App\Models\SponsorProduct;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -175,19 +176,25 @@ class AnalyticsDashboard extends Component
             ],
         ];
 
-        // 4. Top 5 Kelas (LMS - Data Aktual)
-        $topCourses = Course::with('instructor')->withCount('lessons')->take(5)
-            ->get()
-            ->map(function ($course) {
-                return [
-                    'name' => $course->title,
-                    'type' => ucfirst(str_replace('_', ' ', $course->type ?? 'Hardware')),
-                    'instructor' => $course->instructor->name ?? 'Tim VBAT Official',
-                    'students' => $course->lessons_count ?? 0,
-                    'rating' => 5.0,
-                ];
-            })
-            ->toArray();
+        // 4. Top 5 Kelas: peserta = orang berbeda yang sudah memulai satu materi (video atau PDF) di kelas itu.
+        $started = fn (string $progress) => DB::table("{$progress} as p")
+            ->join('learning_materials as m', 'm.id', '=', 'p.material_id')
+            ->join('lessons as l', 'l.id', '=', 'm.lesson_id')
+            ->select('l.course_id', 'p.user_id');
+        $learners = DB::query()
+            ->fromSub($started('lms_playback_progress')->union($started('lms_reading_progress')), 'started')
+            ->select('course_id', DB::raw('count(*) as learners'))
+            ->groupBy('course_id')->orderByDesc('learners')->limit(5)
+            ->pluck('learners', 'course_id');
+        $topCourses = Course::with('instructor')->whereIn('id', $learners->keys())->get()
+            ->sortByDesc(fn ($course) => $learners[$course->id])
+            ->map(fn ($course) => [
+                'name' => $course->title,
+                'type' => ucfirst(str_replace('_', ' ', $course->type ?? 'Hardware')),
+                'instructor' => $course->instructor->name ?? 'Tim VBAT Official',
+                'students' => (int) $learners[$course->id],
+            ])
+            ->values()->toArray();
 
         // 5. Top 5 Produk (Marketplace - Data Aktual)
         $topProducts = SponsorProduct::with('sponsor')
