@@ -32,6 +32,7 @@ class SearchApiController extends Controller
 
         $products = SponsorProduct::with('sponsor:id,name,tier,logo_path')
             ->where('is_active', true)
+            ->whereHas('sponsor', fn ($s) => $s->where('is_active', true))
             ->where(function ($sub) use ($q) {
                 $sub->where('name', 'like', "%{$q}%")
                     ->orWhere('description', 'like', "%{$q}%");

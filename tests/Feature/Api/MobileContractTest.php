@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\LearningMaterial;
 use App\Models\Lesson;
 use App\Models\PushNotification;
+use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -108,5 +109,14 @@ class MobileContractTest extends TestCase
             ->assertJsonPath('data.1.duration_seconds', 0)
             ->assertJsonPath('data.1.first_material_id', null);
         $this->assertStringNotContainsString('dQw4w9WgXcQ', $response->getContent());
+    }
+
+    public function test_search_lists_products_of_active_sponsors_only(): void
+    {
+        $shown = SponsorProduct::factory()->create(['name' => 'Baterai tampil']);
+        SponsorProduct::factory()->create(['name' => 'Baterai sponsor mati', 'sponsor_id' => Sponsor::factory()->create(['is_active' => false])]);
+
+        $this->getJson('/api/v1/search?q=Baterai')->assertOk()
+            ->assertJsonCount(1, 'data.products')->assertJsonPath('data.products.0.id', $shown->id);
     }
 }
