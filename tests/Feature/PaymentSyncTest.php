@@ -95,11 +95,11 @@ class PaymentSyncTest extends TestCase
         $this->assertSame('pending', $recent->fresh()->status);
     }
 
-    public function test_command_only_checks_pending_transactions_between_2_minutes_and_48_hours_old(): void
+    public function test_command_only_checks_open_transactions_between_2_minutes_and_48_hours_old(): void
     {
         $this->pending(1, 'TOO-NEW');
         $this->pending(48 * 60 + 1, 'TOO-OLD');
-        $this->pending(10, 'CLOSED')->update(['status' => 'cancelled']);
+        $this->pending(10, 'CLOSED')->update(['status' => 'expired']);
         $this->pending(10, 'DUE');
         $this->fakeStatus($this->statusPayload('pending'));
 

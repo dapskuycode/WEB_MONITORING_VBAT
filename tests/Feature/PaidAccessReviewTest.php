@@ -546,4 +546,34 @@ class PaidAccessReviewTest extends TestCase
 
         $this->assertStringStartsWith('2026-12-10', $this->access($user)['expires_at']);
     }
+
+    public function test_m6_a_payment_after_a_denied_attempt_is_reconciled(): void
+    {
+        $user = User::factory()->create();
+        $order = $this->order($user, $this->android());
+        $this->hook($order, 'deny', '202');
+        $this->hook($order, 'pending', '201');
+        $cancelledAt = $order->fresh()->cancelled_at;
+        $this->travel(10)->minutes();
+        $this->answers['status'] = [['status_code' => '202', 'transaction_status' => 'deny', 'gross_amount' => '800000.00'], 200];
+        $this->artisan('payments:sync-pending')->assertSuccessful();
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertEquals($cancelledAt, $order->fresh()->cancelled_at);
+
+        $this->answers['status'] = [['status_code' => '200', 'transaction_status' => 'settlement', 'gross_amount' => '800000.00'], 200];
+        $this->artisan('payments:sync-pending')->assertSuccessful();
+        $this->assertSame('settlement', $order->fresh()->status);
+        $this->assertTrue($this->access($user)['has_access']);
+    }
+
+    public function test_m6_cancelled_orders_older_than_48_hours_are_left_alone(): void
+    {
+        $order = $this->order(User::factory()->create(), $this->android());
+        $order->update(['status' => 'cancelled']);
+        $this->travel(49)->hours();
+        $this->answers['status'] = [['status_code' => '200', 'transaction_status' => 'settlement', 'gross_amount' => '800000.00'], 200];
+        $this->artisan('payments:sync-pending')->assertSuccessful();
+
+        $this->assertSame('cancelled', $order->fresh()->status);
+    }
 }

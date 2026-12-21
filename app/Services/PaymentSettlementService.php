@@ -117,7 +117,8 @@ class PaymentSettlementService
     {
         return $current === 'refund'
             || ($current === 'settlement' && ! in_array($incoming, ['refund', 'chargeback', 'partial_refund'], true))
-            || ($incoming === 'pending' && in_array($current, ['expired', 'cancelled'], true));
+            || ($incoming === 'pending' && in_array($current, ['expired', 'cancelled'], true))
+            || ($current === 'cancelled' && in_array($incoming, ['cancel', 'deny'], true)); // keeps the first cancelled_at
     }
 
     /** @param array<string, mixed> $payload */

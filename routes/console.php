@@ -129,7 +129,8 @@ Artisan::command('payments:backfill-grants {--apply : Write the missing premium 
 Artisan::command('payments:sync-pending', function () {
     $checked = 0;
     $failures = 0;
-    PaymentTransaction::where('status', 'pending')
+    // A denied attempt closes the order here, but the buyer can still pay on the same Midtrans page.
+    PaymentTransaction::whereIn('status', ['pending', 'cancelled'])
         ->whereBetween('created_at', [now()->subHours(48), now()->subMinutes(2)])
         ->chunkById(100, function ($transactions) use (&$checked, &$failures) {
             foreach ($transactions as $transaction) {
