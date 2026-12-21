@@ -154,10 +154,19 @@ Hasil yang diharapkan: tiap `migrate` selesai tanpa galat. Variabel lingkungan n
 | Kondisi sebelum deploy | `art lms:ops-status` | Simpan keluarannya sebagai pembanding |
 | Aplikasi mobile | Bagian 1 | Commit aplikasi sesuai tabel |
 
-## A2. Backup
+## A2. Pelihara, lalu backup
+
+Urutan wajib: `down`, backup, kode, migrasi, seeder, `up`. Backup diambil **setelah** `down`, supaya tidak ada pesanan yang dibuat di antara backup dan rilis: bila rollback memulihkan backup, pesanan itu hilang, sementara VA-nya tetap bisa dibayar (uang masuk, akses tidak terbuka). Selama `down`, API dan webhook menjawab 503 (Midtrans mencoba lagi; `payments:sync-pending` menyusul), dan penjadwal tidak menjalankan perintah apa pun, jadi kode baru tidak berjalan di atas skema lama.
 
 ```bash
 cd "$APP"
+# 1. Folder cadangan, milik www (sekali; backup.sh berjalan sebagai www dan berhenti bila tidak bisa menulis di sini)
+sudo mkdir -p "$BACKUP_DIR" && sudo chown www:www "$BACKUP_DIR" && sudo chmod 700 "$BACKUP_DIR"
+
+# 2. Pelihara
+art down --retry=60
+
+# 3. Backup
 sudo -u www env BACKUP_DIR="$BACKUP_DIR" scripts/backup.sh
 ls -lh "$BACKUP_DIR"            # harus ada vbat-db-<hari ini>.sql.gz dan vbat-storage-<hari ini>.tar.gz
 # Nama berkas per hari: menjalankan backup.sh lagi hari ini MENIMPA berkas ini. Simpan salinan pra-deploy:
@@ -175,33 +184,32 @@ Uji pulih sekali (bagian 6, langkah 1) sebelum mempercayai cadangan ini.
 
 ```bash
 cd "$APP"
+# Aplikasi sudah dalam pemeliharaan sejak A2. Bila A2 gagal, jalankan `art up` dan berhenti.
+
 # 1. Kode
 sudo -u www git fetch --tags origin
 sudo -u www git checkout <TAG_RILIS>                    # tag dari main yang disetujui pemilik
 sudo -u www composer install --no-dev --optimize-autoloader --no-interaction    # [BELUM DIVERIFIKASI: composer di server]
 
-# 2. Pelihara: API dan webhook menjawab 503 selama ini (Midtrans mencoba lagi; payments:sync-pending menyusul)
-art down --retry=60
-
-# 3. Database
+# 2. Database
 art migrate:status --pending         # harus persis migrasi di bagian 3 (atau lebih bila server tertinggal)
 art migrate --force                  # lima migrasi bagian 3, tiap baris "DONE"
 
-# 4. Seeder (kolom Staging di bagian 4)
+# 3. Seeder (kolom Staging di bagian 4)
 for s in GamificationSeeder PaymentPackageSeeder AccessRuleSeeder RegionSeeder LegalContentSeeder DeviceBrandSeeder FeedConfigSeeder; do
   art db:seed --class="$s" --force
 done
 
-# 5. Penyimpanan publik dan izin
+# 4. Penyimpanan publik dan izin
 art storage:link                     # hanya bila public/storage belum ada
 sudo chown -R www:www storage bootstrap/cache && sudo chmod -R ug+rwX storage bootstrap/cache
 
-# 6. Cache dan worker
+# 5. Cache dan worker
 art optimize:clear
 art optimize                         # menyimpan cache konfigurasi, rute, tampilan, event
 art queue:restart
 
-# 7. Buka
+# 6. Buka
 art up                               # "Application is now live."
 ```
 
@@ -222,10 +230,10 @@ Masuk di `/login` sebagai super admin.
 
 1. **2FA:** `/settings/security` aktifkan autentikasi dua langkah dan simpan kode pemulihan di luar server.
 2. **Alumni** (`/admin/sales`, tab "Aturan Akses & Promo"):
-   1. **Sebelum impor, pasang email (SMTP) di staging** (variabel MAIL_* seperti bagian B2), lalu coba "Lupa sandi" dengan email nyata. Ini jalan yang disarankan: alumni membuktikan alamatnya sendiri dengan kode "Lupa sandi" di aplikasi, dan akses terbuka tanpa keputusan admin.
+   1. **Sebelum impor, pasang email (SMTP) di staging** (variabel `MAIL_*` seperti bagian B2), lalu coba "Lupa sandi" dengan email nyata. Ini jalan yang disarankan: alumni membuktikan alamatnya sendiri dengan kode "Lupa sandi" di aplikasi, dan akses terbuka tanpa keputusan admin.
    2. Pada aturan alumni, tekan "Tandai alumni", tempel daftar email atau unggah CSV/TXT (daftar dari pemilik, K1), tekan "Pratinjau", lalu "Terapkan ke aturan ini".
    3. Konfirmasi admin hanya cadangan bila email belum bisa dikirim. Baris "Alamat belum terbukti" menampilkan nama, nomor HP, dan tanggal daftar. **Nama saja bukan bukti**: siapa pun dapat mendaftar dengan nama dan email orang lain. Cocokkan nomor HP atau data lain dengan data alumni, lalu tekan "Konfirmasi" di baris itu. Konfirmasi berlaku untuk akun itu saja, bukan bukti kepemilikan email, dan gugur bila alamat akun diganti. "Konfirmasi semua" meminta Anda mengetik jumlah akun yang sudah diperiksa. Alamat yang bukan alumni: "Keluarkan".
-   4. Baris dengan peringatan **"mencoba masuk dengan Google"**: pemilik alamat masuk dengan Google dan ditolak, karena alamatnya dipakai akun yang belum terbukti. Akun tidak pernah digabung. Hubungi pemilik alamat; bila akun yang ada bukan miliknya, jangan konfirmasi akun itu, minta pemilik memakai "Lupa sandi" (mengambil alih akun dan mengeluarkan pemakai lama dari semua perangkat), atau ganti alamat akun lama lewat /admin/users.
+   4. Baris dengan peringatan **"mencoba masuk dengan Google"**: pemilik alamat masuk dengan Google dan ditolak, karena alamatnya dipakai akun yang belum terbukti. Akun tidak pernah digabung. Hubungi pemilik alamat; bila akun yang ada bukan miliknya, jangan konfirmasi akun itu, minta pemilik memakai "Lupa sandi" (mengambil alih akun dan mengeluarkan pemakai lama dari semua perangkat), atau ganti alamat akun lama lewat `/admin/users`.
    5. Alumni "Belum punya akun": minta mendaftar dengan email itu di aplikasi, lalu memakai "Lupa sandi" untuk membuktikan alamat. **Cek daftar ini berkala**.
    6. "Setelah habis, tawarkan paket perpanjangan": **nyala** untuk aturan alumni, **mati** untuk aturan lain, termasuk 'Gratis 1 Bulan Pengguna Baru' yang sudah ada di database.
    7. Aktifkan aturan alumni ("Aktifkan"), lalu di tab "Paket & Harga" aktifkan "Perpanjangan Tahunan". Setelah 1 Januari aturan boleh dimatikan, tetapi **jangan dihapus**: menghapusnya menghilangkan tawaran perpanjangan.
