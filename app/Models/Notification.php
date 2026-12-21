@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\LmsNotificationService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,6 +24,9 @@ class Notification extends Model
         'read_at',
     ];
 
+    /** The app sorts its inbox by category. */
+    protected $appends = ['category'];
+
     protected $casts = [
         'data' => 'array',
         'is_read' => 'boolean',
@@ -39,6 +43,17 @@ class Notification extends Model
                 $notification->created_at = now();
             }
         });
+    }
+
+    public function getCategoryAttribute(): string
+    {
+        return match (LmsNotificationService::preferenceFor($this->type)) {
+            'transaction' => 'transaksi',
+            'reminder' => 'pengingat_belajar',
+            'forum' => 'forum',
+            'promo' => 'promo',
+            default => 'sistem',
+        };
     }
 
     public function recipient()

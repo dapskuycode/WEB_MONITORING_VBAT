@@ -3,14 +3,18 @@
 namespace App\Services;
 
 use App\Jobs\DispatchLmsNotificationJob;
+use App\Jobs\NotifyUsersJob;
 use App\Models\AuditLog;
 use App\Models\Course;
+use App\Models\InfoContent;
 use App\Models\LmsAssignment;
 use App\Models\LmsAssignmentSubmission;
 use App\Models\Notification;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -81,6 +85,31 @@ class LmsNotificationService
     }
 
     /**
+     * The switch in the app's settings that turns the push for this kind of event off; the inbox entry is always created.
+     */
+    public static function preferenceFor(string $eventType): ?string
+    {
+        return match (true) {
+            in_array($eventType, ['payment_settled', 'access_expiring'], true) => 'transaction',
+            $eventType === 'info_published' => 'forum',
+            $eventType === 'streak_reminder', str_starts_with($eventType, 'assignment_'), str_starts_with($eventType, 'quiz_') => 'reminder',
+            default => null,
+        };
+    }
+
+    /**
+     * Notify many users in the background, each at most once per key.
+     *
+     * @param  Builder<User>  $users
+     */
+    public function notifyUsers(Builder $users, string $key, string $eventType, string $title, string $body, string $deepLink): void
+    {
+        $users->select('id')->chunkById(200, function ($chunk) use ($key, $eventType, $title, $body, $deepLink) {
+            NotifyUsersJob::dispatch(array_values($chunk->map(fn (User $user) => $user->id)->all()), $key, $eventType, $title, $body, $deepLink);
+        });
+    }
+
+    /**
      * Enqueue an LMS notification idempotently by event_key and dispatch job.
      *
      * @param  array<string, mixed>  $meta
@@ -108,25 +137,30 @@ class LmsNotificationService
             ->all();
 
         $now = now();
-        $dispatchId = DB::table('lms_notification_dispatches')->insertGetId([
-            'user_id' => $userId,
-            'notification_id' => null,
-            'event_key' => $eventKey,
-            'event_type' => $eventType,
-            'channel' => 'in_app_push',
-            'device_tokens' => null,
-            'title' => $title,
-            'body' => $body,
-            'deep_link' => $deepLink,
-            'meta' => json_encode($safeMeta, JSON_THROW_ON_ERROR),
-            'status' => 'queued',
-            'attempts' => 0,
-            'provider_receipt' => null,
-            'last_error' => null,
-            'dispatched_at' => null,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        try {
+            $dispatchId = DB::table('lms_notification_dispatches')->insertGetId([
+                'user_id' => $userId,
+                'notification_id' => null,
+                'event_key' => $eventKey,
+                'event_type' => $eventType,
+                'channel' => 'in_app_push',
+                'device_tokens' => null,
+                'title' => $title,
+                'body' => $body,
+                'deep_link' => $deepLink,
+                'meta' => json_encode($safeMeta, JSON_THROW_ON_ERROR),
+                'status' => 'queued',
+                'attempts' => 0,
+                'provider_receipt' => null,
+                'last_error' => null,
+                'dispatched_at' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Another process announced the same event first. A locking read also sees it inside an older transaction snapshot.
+            return $this->formatDispatch(DB::table('lms_notification_dispatches')->where('event_key', $eventKey)->sharedLock()->sole(), true);
+        }
 
         DispatchLmsNotificationJob::dispatch($dispatchId)->afterCommit();
 
@@ -169,7 +203,11 @@ class LmsNotificationService
             return $this->formatDispatch($dispatch, true);
         }
 
-        $tokens = DB::table('lms_device_push_tokens')->where('user_id', $dispatch->user_id)->where('status', 'active')->pluck('push_token')->all();
+        $preference = self::preferenceFor($dispatch->event_type);
+        $wantsPush = $preference === null || (User::whereKey($dispatch->user_id)->first()?->notificationPreferences()[$preference] ?? false);
+        $tokens = $wantsPush
+            ? DB::table('lms_device_push_tokens')->where('user_id', $dispatch->user_id)->where('status', 'active')->pluck('push_token')->all()
+            : [];
         $receipts = [];
         $failed = false;
         foreach ($tokens as $token) {
@@ -338,7 +376,7 @@ class LmsNotificationService
                 continue;
             }
 
-            $students = User::whereIn('role', ['student', 'teknisi'])->get();
+            $students = User::whereIn('role', ['student', 'technician'])->get();
             foreach ($students as $student) {
                 if (! $this->access->canAccessCourse($student, $course)) {
                     continue;
@@ -378,6 +416,57 @@ class LmsNotificationService
         }
 
         return $sentCount;
+    }
+
+    /** Remind everyone whose streak ends tonight. */
+    public function sendStreakReminders(): int
+    {
+        $today = now('Asia/Jakarta')->format('Ymd');
+        $sent = 0;
+        GamificationService::endingTonight()->chunkById(200, function ($streaks) use ($today, &$sent) {
+            foreach ($streaks as $streak) {
+                $result = $this->enqueueEvent($streak->user_id, "streak:{$streak->user_id}:{$today}", 'streak_reminder', 'Jaga streak belajar Anda',
+                    'Selesaikan satu materi, kuis, atau tugas hari ini agar streak tidak terputus.', '/main');
+                $sent += $result['idempotent_replay'] ? 0 : 1;
+            }
+        });
+
+        return $sent;
+    }
+
+    /**
+     * Warn seven days and one day before the last class access ends (calendar days in Jakarta), and once after it ended.
+     * shortcut: reads every account on each run, select candidates in SQL once there are tens of thousands of users.
+     */
+    public function sendAccessExpiryNotices(): int
+    {
+        $today = now('Asia/Jakarta')->startOfDay();
+        $sent = 0;
+        User::chunkById(200, function ($users) use ($today, &$sent) {
+            foreach ($users as $user) {
+                $end = $this->access->lastAccessEnd($user);
+                if ($end === null) {
+                    continue;
+                }
+                $endDay = $end->copy()->setTimezone('Asia/Jakarta')->startOfDay();
+                $days = (int) $today->diffInDays($endDay);
+                [$notice, $title] = match (true) {
+                    // Two days back, so that a full day without a server does not lose the message.
+                    $end->isPast() && $days >= -2 => [0, 'Masa akses telah berakhir'],
+                    $days === 1 => [1, 'Masa akses berakhir besok'],
+                    $days === 7 => [7, 'Masa akses berakhir 7 hari lagi'],
+                    default => [null, ''],
+                };
+                if ($notice === null) {
+                    continue;
+                }
+                $result = $this->enqueueEvent($user->id, "access:{$user->id}:{$endDay->format('Ymd')}:{$notice}", 'access_expiring', $title,
+                    'Buka halaman langganan untuk melihat masa akses dan pilihan paket.', '/subscription');
+                $sent += $result['idempotent_replay'] ? 0 : 1;
+            }
+        });
+
+        return $sent;
     }
 
     /**
@@ -449,7 +538,11 @@ class LmsNotificationService
             ];
         }
 
-        abort(422, 'Tautan tujuan tidak dikenali oleh LMS.');
+        $isInfo = preg_match('#^/info/([^/]+)$#', $path, $info) === 1;
+        abort_unless($isInfo || in_array($path, ['/subscription', '/main'], true), 422, 'Tautan tujuan tidak dikenali oleh LMS.');
+        abort_if($isInfo && ! InfoContent::published()->where('slug', $info[1])->exists(), 404, 'Informasi tidak tersedia.');
+
+        return ['allowed' => true, 'route' => $path, 'target_id' => null, 'course_id' => null, 'deep_link' => $path];
     }
 
     /**

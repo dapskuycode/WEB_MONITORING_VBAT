@@ -94,6 +94,23 @@ class User extends Authenticatable implements PasskeyUser
             : $initials;
     }
 
+    /**
+     * The notification switches of the app. Promotions are opt-in.
+     *
+     * @return array{reminder: bool, transaction: bool, forum: bool, promo: bool}
+     */
+    public function notificationPreferences(): array
+    {
+        $saved = $this->notification_preferences ?? [];
+
+        return [
+            'reminder' => (bool) ($saved['reminder'] ?? true),
+            'transaction' => (bool) ($saved['transaction'] ?? true),
+            'forum' => (bool) ($saved['forum'] ?? true),
+            'promo' => (bool) ($saved['promo'] ?? false),
+        ];
+    }
+
     /** Public address of the profile photo; the column holds a path on the public disk or a full address. */
     public function avatarUrl(): ?string
     {

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Log;
  */
 class PaymentSettlementService
 {
-    public function __construct(private AccessRuleService $rules) {}
+    public function __construct(private AccessRuleService $rules, private LmsNotificationService $notifications) {}
 
     /**
      * The caller must have authenticated the payload (webhook signature or Midtrans status API).
@@ -147,6 +147,9 @@ class PaymentSettlementService
         }
 
         $this->issueCard($user, $transaction);
+
+        $this->notifications->enqueueEvent($user->id, "payment:{$transaction->id}:settled", 'payment_settled', 'Pembayaran berhasil',
+            'Akses Anda sudah aktif. Buka aplikasi VBAT untuk melihat detailnya.', '/subscription');
     }
 
     /**

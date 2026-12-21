@@ -64,6 +64,7 @@
                 <label class="flex items-center gap-2"><input type="checkbox" wire:model="is_premium"> Khusus premium</label>
                 <label class="flex items-center gap-2"><input type="checkbox" wire:model="is_featured_popup"> Tampilkan sebagai popup</label>
                 <label class="flex items-center gap-2"><input type="checkbox" wire:model="publish_now"> Terbitkan (kosongkan untuk draf)</label>
+                <label class="flex items-center gap-2"><input type="checkbox" wire:model="send_notification"> Kirim notifikasi (sekali per pengguna, hanya bila terbit)</label>
             </div>
             <div class="flex gap-2">
                 <button type="submit" wire:loading.attr="disabled" class="{{ $primary }}">Simpan</button>

@@ -114,6 +114,16 @@ Artisan::command('lms:send-assignment-reminders', function () {
 })->purpose('Enqueue H-1 (24h) deadline reminders for published LMS assignments');
 Schedule::command('lms:send-assignment-reminders')->hourly()->withoutOverlapping();
 
+Artisan::command('notifications:access-expiry', function () {
+    $this->info('Access notices enqueued: '.app(LmsNotificationService::class)->sendAccessExpiryNotices());
+})->purpose('Tell people that their last class access ends in 7 days, tomorrow, or has ended');
+Artisan::command('notifications:streak-reminder', function () {
+    $this->info('Streak reminders enqueued: '.app(LmsNotificationService::class)->sendStreakReminders());
+})->purpose('Remind people whose learning streak ends tonight');
+// Both send one message per person and day, so the later runs only catch up after an outage. The short lock lets them do so after a crash.
+Schedule::command('notifications:access-expiry')->cron('0 9-23 * * *')->timezone('Asia/Jakarta')->withoutOverlapping(30);
+Schedule::command('notifications:streak-reminder')->cron('0 19-23 * * *')->timezone('Asia/Jakarta')->withoutOverlapping(30);
+
 Artisan::command('lms:cleanup-offline-licenses', function () {
     $expired = app(LmsOfflineService::class)->cleanupExpiredLicenses();
     $this->info("Offline licenses marked expired: {$expired}");

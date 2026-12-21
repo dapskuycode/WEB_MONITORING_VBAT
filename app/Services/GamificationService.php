@@ -11,6 +11,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -70,6 +71,17 @@ class GamificationService
             'last_activity_date' => $last,
             'active_today' => $last === $today->toDateString(),
         ];
+    }
+
+    /**
+     * Streaks that end tonight unless their owner still learns something today.
+     *
+     * @return Builder<Streak>
+     */
+    public static function endingTonight(): Builder
+    {
+        return Streak::where('type', self::STREAK_TYPE)->where('current_streak', '>', 0)
+            ->whereDate('last_activity_date', self::day(now())->subDay()->toDateString())->whereHas('user');
     }
 
     public static function evaluateBadges(User $user): void

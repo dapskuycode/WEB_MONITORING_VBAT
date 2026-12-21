@@ -180,17 +180,7 @@ class DemographicApiController extends Controller
 
     public function getNotificationPreferences(Request $request): JsonResponse
     {
-        $prefs = $request->user()->notification_preferences ?? [];
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'reminder' => (bool) ($prefs['reminder'] ?? true),
-                'transaction' => (bool) ($prefs['transaction'] ?? true),
-                'forum' => (bool) ($prefs['forum'] ?? true),
-                'promo' => (bool) ($prefs['promo'] ?? false),
-            ],
-        ]);
+        return response()->json(['success' => true, 'data' => $request->user()->notificationPreferences()]);
     }
 
     public function updateNotificationPreferences(Request $request): JsonResponse
@@ -203,19 +193,7 @@ class DemographicApiController extends Controller
         ]);
 
         $user = $request->user();
-        $current = $user->notification_preferences ?? [
-            'reminder' => true,
-            'transaction' => true,
-            'forum' => true,
-            'promo' => false,
-        ];
-
-        $merged = [
-            'reminder' => (bool) ($validated['reminder'] ?? $current['reminder'] ?? true),
-            'transaction' => (bool) ($validated['transaction'] ?? $current['transaction'] ?? true),
-            'forum' => (bool) ($validated['forum'] ?? $current['forum'] ?? true),
-            'promo' => (bool) ($validated['promo'] ?? $current['promo'] ?? false),
-        ];
+        $merged = [...$user->notificationPreferences(), ...array_map(boolval(...), $validated)];
 
         $user->notification_preferences = $merged;
         $user->save();

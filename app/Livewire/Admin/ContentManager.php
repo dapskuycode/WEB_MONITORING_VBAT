@@ -7,6 +7,7 @@ use App\Models\AdminAuditLog;
 use App\Models\InfoContent;
 use App\Models\LegalContent;
 use App\Models\User;
+use App\Services\LmsNotificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -57,6 +58,8 @@ class ContentManager extends Component
     public bool $is_featured_popup = false;
 
     public bool $publish_now = true;
+
+    public bool $send_notification = false;
 
     /** @var TemporaryUploadedFile|null */
     public $image = null;
@@ -129,7 +132,7 @@ class ContentManager extends Component
 
     public function closeForm(): void
     {
-        $this->reset(['editing', 'infoId', 'title', 'category', 'body', 'is_premium', 'whatsapp_number', 'cta_label', 'external_url', 'is_featured_popup', 'publish_now', 'image', 'image_url', 'remove_image']);
+        $this->reset(['editing', 'infoId', 'title', 'category', 'body', 'is_premium', 'whatsapp_number', 'cta_label', 'external_url', 'is_featured_popup', 'publish_now', 'send_notification', 'image', 'image_url', 'remove_image']);
         $this->resetValidation();
     }
 
@@ -172,6 +175,11 @@ class ContentManager extends Component
 
         $this->audit($before ? 'info_content.updated' : 'info_content.created', $item, $before, $this->snapshot($item));
         $this->flash = $this->publish_now ? 'Informasi terbit di aplikasi.' : 'Informasi disimpan sebagai draf.';
+        if ($this->publish_now && $this->send_notification) {
+            app(LmsNotificationService::class)->notifyUsers(User::query(), "info:{$item->id}", 'info_published', $item->title,
+                "Ada informasi baru di kategori {$item->category}. Buka aplikasi VBAT untuk membacanya.", "/info/{$item->slug}");
+            $this->flash .= ' Notifikasi sedang dikirim.';
+        }
         $this->closeForm();
     }
 

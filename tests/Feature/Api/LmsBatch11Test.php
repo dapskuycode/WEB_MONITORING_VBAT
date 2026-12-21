@@ -367,8 +367,8 @@ class LmsBatch11Test extends TestCase
     public function test_t11_04_and_t11_05_notifications_dedup_privacy_deeplink_and_ops_scheduler(): void
     {
         $admin = User::factory()->create(['role' => 'super_admin']);
-        $studentA = User::factory()->create(['role' => 'teknisi', 'name' => 'Student A']);
-        $studentB = User::factory()->create(['role' => 'teknisi', 'name' => 'Student B']);
+        $studentA = User::factory()->create(['role' => 'technician', 'name' => 'Student A']);
+        $studentB = User::factory()->create(['role' => 'technician', 'name' => 'Student B']);
 
         [$course, $lesson] = $this->createPublishedPdfCourse($admin);
 

@@ -37,7 +37,7 @@ class AccessRuleService
     /** Akses gratis dari aturan sudah habis dan admin meminta paket perpanjangan ditawarkan. */
     public function renewalDue(User $user, string $type): ?CarbonInterface
     {
-        return collect($this->renewableEnds($user, $type))->filter(fn (?CarbonInterface $end) => $end !== null && $end->lessThanOrEqualTo(now()))->max();
+        return collect($this->freeEnds($user, $type, renewable: true))->filter(fn (?CarbonInterface $end) => $end !== null && $end->lessThanOrEqualTo(now()))->max();
     }
 
     /** Alamatnya cocok dengan aturan, tetapi belum terverifikasi: hanya itu yang menahan aksesnya. */
@@ -64,19 +64,20 @@ class AccessRuleService
     /** Akses gratisnya, sedang berjalan atau sudah habis, boleh dilanjutkan dengan paket perpanjangan. */
     public function renewalEligible(User $user, string $type): bool
     {
-        return $this->renewableEnds($user, $type) !== [];
+        return $this->freeEnds($user, $type, renewable: true) !== [];
     }
 
     /**
-     * Akhir masa gratis dari setiap aturan yang menawarkan perpanjangan dan pernah dinikmati pengguna ini.
+     * Akhir masa gratis dari setiap aturan yang pernah dinikmati pengguna ini, atau hanya dari aturan yang menawarkan perpanjangan.
      * Aturan yang pernah aktif tetap dihitung setelah dimatikan; masa gratisnya berakhir paling lambat saat itu.
      *
      * @return list<?CarbonInterface> null berarti tanpa batas akhir
      */
-    private function renewableEnds(User $user, string $type): array
+    public function freeEnds(User $user, string $type, bool $renewable = false): array
     {
         $ends = [];
-        foreach ($this->rulesFor($user, $type, ['free'], includeSwitchedOff: true)->where('offer_renewal', true) as $rule) {
+        $rules = $this->rulesFor($user, $type, ['free'], includeSwitchedOff: true);
+        foreach ($renewable ? $rules->where('offer_renewal', true) : $rules as $rule) {
             [$start, $end] = $this->window($rule, $user);
             // shortcut: updated_at stands for the switch-off moment, add a deactivated_at column if switched-off rules get edited.
             if (! $rule->is_active && ($end === null || $end->greaterThan($rule->updated_at))) {

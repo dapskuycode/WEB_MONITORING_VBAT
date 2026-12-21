@@ -7,6 +7,7 @@ use App\Models\Entitlement;
 use App\Models\LearningMaterial;
 use App\Models\LmsUpload;
 use App\Models\User;
+use Carbon\CarbonInterface;
 
 class EntitlementService
 {
@@ -71,6 +72,19 @@ class EntitlementService
             },
             'expires_at' => $grants->isNotEmpty() ? ($expiry ? $expiry->toIso8601String() : null) : $lastEnd?->toIso8601String(),
         ];
+    }
+
+    /** When this person's last access to any class ends or ended. Null: some access is permanent, or there never was one. */
+    public function lastAccessEnd(User $user): ?CarbonInterface
+    {
+        $types = [Course::TYPE_ANDROID, Course::TYPE_IPHONE];
+        $ends = $user->entitlements()->whereIn('package_type', [...$types, Entitlement::PACKAGE_BUNDLING])
+            ->where('status', '!=', Entitlement::STATUS_REVOKED)->pluck('expires_at');
+        foreach ($types as $type) {
+            $ends->push(...app(AccessRuleService::class)->freeEnds($user, $type));
+        }
+
+        return $ends->contains(null) ? null : $ends->max();
     }
 
     /** @return array{has_access: bool, reason: string, expires_at: ?string, state: string} */
