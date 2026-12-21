@@ -172,6 +172,10 @@
                     <ul class="text-sm divide-y divide-slate-100 dark:divide-zinc-800">
                         @foreach($emails as $item)
                             @php
+                                // The database join may match a look-alike address; only the exact address counts as this row's account.
+                                if ($item->user_id && \App\Services\AccessRuleService::normalisedEmail($item->user_email) !== $item->email) {
+                                    $item->user_id = null;
+                                }
                                 $proven = $item->user_id && $item->email_verified_at;
                                 $recognised = $item->user_id && ! $proven && (int) $item->confirmed_user_id === (int) $item->user_id;
                             @endphp

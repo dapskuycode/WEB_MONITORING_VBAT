@@ -139,6 +139,12 @@ class AccessRuleService
             ->values();
     }
 
+    /** The form an alumni list stores: trimmed and lowercase. */
+    public static function normalisedEmail(?string $email): string
+    {
+        return mb_strtolower(trim((string) $email));
+    }
+
     private function matchesAudience(AccessRule $rule, User $user): bool
     {
         return match ($rule->audience) {
@@ -148,8 +154,10 @@ class AccessRuleService
             'registered_before' => $user->created_at !== null && $rule->audience_date !== null
                 && $user->created_at->lessThan($rule->audience_date->copy()->startOfDay()),
             // Anyone can register someone else's address: it counts once the mailbox is proven, or an admin recognised exactly this account.
-            'emails' => $rule->emails()->where('email', mb_strtolower($user->email))
-                ->when($user->email_verified_at === null, fn ($query) => $query->where('confirmed_user_id', $user->id))->exists(),
+            // Compared again in PHP: a database collation that ignores accents would match a look-alike address.
+            'emails' => $rule->emails()->where('email', $address = self::normalisedEmail($user->email))
+                ->when($user->email_verified_at === null, fn ($query) => $query->where('confirmed_user_id', $user->id))
+                ->pluck('email')->contains(fn (string $listed) => $listed === $address),
             default => false,
         };
     }

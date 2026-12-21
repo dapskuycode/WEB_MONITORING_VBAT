@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Livewire\FeedManager;
+use App\Models\AccessRule;
 use App\Models\Campaign;
 use App\Models\FeedConfig;
 use App\Models\PlacementConfig;
 use App\Models\SponsorTier;
 use App\Models\User;
+use App\Services\EntitlementService;
 use App\Services\LmsNotificationService;
 use Database\Seeders\FeedConfigSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -182,5 +184,16 @@ class ReviewFixCheckTest extends TestCase
     {
         $this->assertSame('default', LmsNotificationService::queueFor('access_expiring'));
         $this->assertSame('priority', LmsNotificationService::queueFor('payment_settled'));
+    }
+
+    /** SQLite compares bytes, so this cannot fail there; on MySQL the unicode collation treats both addresses as equal. */
+    public function test_alumni_a_look_alike_address_never_matches_the_list(): void
+    {
+        $rule = AccessRule::create(['name' => 'Alumni', 'audience' => 'emails', 'benefit' => 'free', 'period_mode' => 'fixed', 'is_active' => true]);
+        $rule->emails()->create(['email' => 'budi@gmail.com', 'created_at' => now()]);
+        $access = fn (string $email) => app(EntitlementService::class)->accessForType(User::factory()->create(['email' => $email]), 'android')['has_access'];
+
+        $this->assertFalse($access('budi@gmäil.com'));
+        $this->assertTrue($access(' Budi@Gmail.com'));
     }
 }

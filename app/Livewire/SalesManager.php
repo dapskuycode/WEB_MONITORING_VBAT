@@ -7,11 +7,11 @@ use App\Models\AccessRuleEmail;
 use App\Models\AdminAuditLog;
 use App\Models\PaymentPackage;
 use App\Models\User;
+use App\Services\AccessRuleService;
 use App\Services\AuditLogService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -369,14 +369,14 @@ class SalesManager extends Component
 
     public function confirmAccount(int $userId): void
     {
-        $this->confirm($this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->where('users.id', $userId)->get());
+        $this->confirm($this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->filter(fn (AccessRuleEmail $row) => (int) $row->getAttribute('user_id') === $userId));
     }
 
     /** The admin types how many accounts they reviewed, so a confirmation of everyone is a deliberate act. */
     public function confirmAllAccounts(): void
     {
         $this->resetErrorBag('confirmAllCount');
-        $rows = $this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->get();
+        $rows = $this->unconfirmed(AccessRule::findOrFail($this->emailRuleId));
         if ($this->confirmAllCount !== (string) $rows->count()) {
             $this->addError('confirmAllCount', "Ketik jumlah akun yang sudah Anda periksa: {$rows->count()}.");
 
@@ -395,22 +395,26 @@ class SalesManager extends Component
             'rules' => AccessRule::withCount('emails')->orderByDesc('is_active')->orderByDesc('id')->get(),
             'emailRule' => $emailRule,
             'emails' => $emailRule ? $this->emailList($emailRule) : null,
-            'unconfirmedCount' => $emailRule ? $this->unconfirmed($emailRule)->count('access_rule_emails.id') : 0,
+            'unconfirmedCount' => $emailRule ? $this->unconfirmed($emailRule)->count() : 0,
             'typeLabels' => self::COURSE_TYPES,
         ]);
     }
 
     /**
-     * Rows of the rule whose account has neither a proven address nor this admin's recognition.
+     * Rows of the rule whose account has neither a proven address nor this admin's recognition. The join narrows the
+     * search; the address is compared again in PHP, because a collation that ignores accents matches look-alikes.
      *
-     * @return HasMany<AccessRuleEmail, AccessRule>
+     * @return Collection<int, AccessRuleEmail> each row with the user_id of its account
      */
-    private function unconfirmed(AccessRule $rule): HasMany
+    private function unconfirmed(AccessRule $rule): Collection
     {
-        return $rule->emails()->join('users', fn ($join) => $join->on(DB::raw('lower(users.email)'), '=', 'access_rule_emails.email')->whereNull('users.deleted_at'))
+        return $rule->emails()->join('users', fn ($join) => $join->on(DB::raw('lower(trim(users.email))'), '=', 'access_rule_emails.email')->whereNull('users.deleted_at'))
             ->whereNull('users.email_verified_at')
             ->where(fn ($query) => $query->whereNull('access_rule_emails.confirmed_user_id')->orWhereColumn('access_rule_emails.confirmed_user_id', '!=', 'users.id'))
-            ->select('access_rule_emails.*', 'users.id as user_id');
+            ->select('access_rule_emails.*', 'users.id as user_id', 'users.email as user_email')
+            ->get()
+            ->filter(fn (AccessRuleEmail $row) => AccessRuleService::normalisedEmail($row->getAttribute('user_email')) === $row->email)
+            ->values();
     }
 
     /**
@@ -421,8 +425,8 @@ class SalesManager extends Component
     private function emailList(AccessRule $rule): LengthAwarePaginator
     {
         return $rule->emails()
-            ->leftJoin('users', fn ($join) => $join->on(DB::raw('lower(users.email)'), '=', 'access_rule_emails.email')->whereNull('users.deleted_at'))
-            ->select('access_rule_emails.*', 'users.id as user_id', 'users.name as user_name', 'users.phone as user_phone', 'users.created_at as registered_at', 'users.email_verified_at')
+            ->leftJoin('users', fn ($join) => $join->on(DB::raw('lower(trim(users.email))'), '=', 'access_rule_emails.email')->whereNull('users.deleted_at'))
+            ->select('access_rule_emails.*', 'users.id as user_id', 'users.email as user_email', 'users.name as user_name', 'users.phone as user_phone', 'users.created_at as registered_at', 'users.email_verified_at')
             ->orderByRaw('case when access_rule_emails.google_conflict_at is not null then 0 when users.id is not null and users.email_verified_at is null and (access_rule_emails.confirmed_user_id is null or access_rule_emails.confirmed_user_id <> users.id) then 1 else 2 end')
             ->orderByDesc('access_rule_emails.id')
             ->paginate(50, pageName: 'emailPage');
