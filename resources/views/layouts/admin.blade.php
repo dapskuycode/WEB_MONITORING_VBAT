@@ -48,7 +48,11 @@
           }"
     >
         @php
-            $homeUrl = auth()->user()?->isSponsor() ? route('sponsor.dashboard') : route('dashboard');
+            $homeUrl = match (true) {
+                (bool) auth()->user()?->isSponsor() => route('sponsor.dashboard'),
+                (bool) auth()->user()?->isInstructor() => route('admin.content'),
+                default => route('dashboard'),
+            };
         @endphp
         <div class="flex min-h-screen">
             <!-- Mobile Drawer Backdrop Overlay -->

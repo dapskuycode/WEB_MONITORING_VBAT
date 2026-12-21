@@ -17,7 +17,7 @@
                     {{ auth()->user()->name ?? 'Admin' }}
                 </p>
                 <p class="text-xs text-slate-400 dark:text-zinc-400 truncate leading-tight mt-0.5">
-                    {{ auth()->user()?->isSponsor() ? 'Mitra Sponsor' : 'Administrator' }}
+                    {{ auth()->user()?->isSponsor() ? 'Mitra Sponsor' : (auth()->user()?->isInstructor() ? 'Instruktur' : 'Administrator') }}
                 </p>
             </div>
         </div>

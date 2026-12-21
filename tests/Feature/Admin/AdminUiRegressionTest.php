@@ -59,4 +59,15 @@ class AdminUiRegressionTest extends TestCase
 
         $this->get('/membership/verify/VBAT-EXP-1')->assertOk()->assertSee('Kedaluwarsa')->assertDontSee('Expired');
     }
+
+
+    public function test_instructor_logo_link_and_menu_label_match_the_role(): void
+    {
+        $instructor = User::factory()->create(['role' => 'instructor']);
+
+        $this->actingAs($instructor)->get(route('admin.content'))->assertOk()
+            ->assertDontSee('href="'.route('dashboard').'"', false)
+            ->assertSee('Instruktur')
+            ->assertDontSee('Administrator');
+    }
 }
