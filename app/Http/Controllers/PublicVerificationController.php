@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Certificate;
+use App\Models\Course;
 use App\Models\Membership;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 
 class PublicVerificationController extends Controller
@@ -45,6 +47,17 @@ class PublicVerificationController extends Controller
             ),
             200
         );
+    }
+
+    /** Landing page for shared course links: outline only, never lesson content or media. */
+    public function course(int $course): View
+    {
+        $course = Course::published()->findOrFail($course);
+
+        return view('pages.public-course', [
+            'course' => $course,
+            'modules' => $course->lessons()->where('status', 'published')->pluck('title'),
+        ]);
     }
 
     public function verifyMembership(string $membershipNumber): Response
