@@ -3,12 +3,16 @@
 namespace Tests\Feature;
 
 use App\Livewire\Admin\UserManager;
+use App\Livewire\SalesManager;
 use App\Models\AccessRule;
+use App\Models\AdminAuditLog;
 use App\Models\User;
 use App\Services\EntitlementService;
+use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Password;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -127,5 +131,77 @@ class SecondReviewTest extends TestCase
 
         $this->assertSame(['alumni@example.com'], $rule->emails()->pluck('email')->all());
         $this->assertTrue($this->hasAlumniAccess(User::factory()->create(['email' => 'alumni@example.com'])));
+    }
+
+    private const GOOGLE_CLIENT = 'web-client.apps.googleusercontent.com';
+
+    private function googleToken(string $email): string
+    {
+        static $key;
+        $conf = dirname(PHP_BINARY).'/extras/ssl/openssl.cnf';
+        $key ??= openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA] + (is_file($conf) ? ['config' => $conf] : []));
+        $rsa = openssl_pkey_get_details($key)['rsa'];
+        $b64 = fn (string $bytes) => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+        config(['services.google.client_ids' => [self::GOOGLE_CLIENT]]);
+        Http::fake(['www.googleapis.com/*' => Http::response(['keys' => [['kty' => 'RSA', 'alg' => 'RS256', 'use' => 'sig', 'kid' => 'k', 'n' => $b64($rsa['n']), 'e' => $b64($rsa['e'])]]])]);
+
+        return JWT::encode(['iss' => 'https://accounts.google.com', 'aud' => self::GOOGLE_CLIENT, 'sub' => '9001', 'email' => $email, 'email_verified' => true,
+            'name' => 'Pemilik Asli', 'iat' => time(), 'exp' => time() + 3600], $key, 'RS256', 'k');
+    }
+
+    public function test_i3_admin_recognition_opens_access_for_that_account_only_and_is_not_mailbox_proof(): void
+    {
+        $rule = $this->alumniRule('alumni@gmail.com');
+        $squatter = User::factory()->unverified()->create(['name' => 'Budi Alumni', 'email' => 'Alumni@gmail.com', 'phone' => '0812-111']);
+        $page = Livewire::actingAs($admin = $this->admin())->test(SalesManager::class)->set('tab', 'rules')->call('manageEmails', $rule->id)
+            ->assertSee('Budi Alumni')->assertSee('0812-111')->assertSee('Alamat belum terbukti')->assertSee('Nama saja bukan bukti');
+
+        $page->call('confirmAccount', $squatter->id)->assertSee('Dikonfirmasi admin');
+
+        $this->assertTrue($this->hasAlumniAccess($squatter));
+        $this->assertNull($squatter->fresh()->email_verified_at, 'admin recognition is not mailbox proof');
+        $this->assertDatabaseHas('access_rule_emails', ['email' => 'alumni@gmail.com', 'confirmed_user_id' => $squatter->id, 'confirmed_by' => $admin->id]);
+        $this->assertSame(1, AdminAuditLog::where('action', 'alumni.account_confirmed')->where('target_id', $squatter->id)->count());
+
+        // The real owner signs in with Google: never linked into the confirmed account, and the admin is warned.
+        $this->postJson('/api/v1/auth/oauth/callback', ['provider' => 'google', 'id_token' => $this->googleToken('alumni@gmail.com')])
+            ->assertStatus(409)->assertJsonPath('error.code', 'ACCOUNT_LINK_REQUIRED');
+        $this->assertDatabaseCount('oauth_providers', 0);
+        $this->assertNotNull($rule->emails()->sole()->google_conflict_at);
+        Livewire::actingAs($admin)->test(SalesManager::class)->set('tab', 'rules')->call('manageEmails', $rule->id)->assertSee('mencoba masuk dengan Google');
+    }
+
+    public function test_i3_a_confirmation_ends_when_the_address_changes_or_another_account_takes_it(): void
+    {
+        $rule = $this->alumniRule();
+        $first = User::factory()->unverified()->create(['email' => 'alumni@example.com']);
+        Livewire::actingAs($this->admin())->test(SalesManager::class)->call('manageEmails', $rule->id)->call('confirmAccount', $first->id);
+        $this->assertTrue($this->hasAlumniAccess($first));
+
+        $first->update(['email' => 'lain@example.com']);
+        $first->update(['email' => 'alumni@example.com']);
+        $this->assertFalse($this->hasAlumniAccess($first));
+        $this->assertNull($rule->emails()->sole()->confirmed_user_id);
+    }
+
+    public function test_i3_a_proven_address_needs_no_admin(): void
+    {
+        $this->alumniRule();
+
+        $this->assertTrue($this->hasAlumniAccess(User::factory()->create(['email' => 'alumni@example.com'])));
+    }
+
+    public function test_i3_confirming_all_requires_typing_the_number_of_accounts(): void
+    {
+        $rule = $this->alumniRule('satu@example.com');
+        $rule->emails()->create(['email' => 'dua@example.com', 'created_at' => now()]);
+        $users = [User::factory()->unverified()->create(['email' => 'satu@example.com']), User::factory()->unverified()->create(['email' => 'dua@example.com'])];
+        $page = Livewire::actingAs($this->admin())->test(SalesManager::class)->set('tab', 'rules')->call('manageEmails', $rule->id);
+
+        $page->set('confirmAllCount', '1')->call('confirmAllAccounts')->assertHasErrors('confirmAllCount');
+        $this->assertFalse($this->hasAlumniAccess($users[0]));
+        $page->set('confirmAllCount', '2')->call('confirmAllAccounts')->assertHasNoErrors();
+        $this->assertTrue($this->hasAlumniAccess($users[0]));
+        $this->assertTrue($this->hasAlumniAccess($users[1]));
     }
 }

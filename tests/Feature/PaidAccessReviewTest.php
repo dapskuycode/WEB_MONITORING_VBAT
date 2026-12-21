@@ -189,7 +189,7 @@ class PaidAccessReviewTest extends TestCase
         $admin = $this->admin();
 
         $page = Livewire::actingAs($admin)->test(SalesManager::class)->set('tab', 'rules')->call('manageEmails', $rule->id)
-            ->assertSee('Belum punya akun')->assertSee('Belum dikonfirmasi')->assertSee('Terkonfirmasi')->assertSee('Nama Satu')
+            ->assertSee('Belum punya akun')->assertSee('Alamat belum terbukti')->assertSee('Alamat terbukti lewat email')->assertSee('Nama Satu')
             ->assertSeeHtml('wire:confirm');
 
         $page->call('confirmAccount', $stranger->id);
@@ -200,13 +200,15 @@ class PaidAccessReviewTest extends TestCase
         $this->assertTrue($this->access($one->fresh())['has_access']);
         $this->assertFalse($this->access($two->fresh())['has_access']);
 
-        $page->call('confirmAllAccounts', 1)->assertSee('berubah');
-        $this->assertNull($two->fresh()->email_verified_at, 'the list changed since the admin looked at it');
-        $page->call('confirmAllAccounts', 2);
-        $this->assertNotNull($two->fresh()->email_verified_at);
-        $this->assertNotNull($three->fresh()->email_verified_at);
-        $this->assertNull($stranger->fresh()->email_verified_at);
-        $logs = AdminAuditLog::where('action', 'user.email_confirmed')->orderBy('id')->get();
+        // Typing a number other than the one now on the list confirms nobody (SecondReviewTest covers the typed count).
+        $page->set('confirmAllCount', '1')->call('confirmAllAccounts')->assertHasErrors('confirmAllCount');
+        $this->assertFalse($this->access($two->fresh())['has_access']);
+        $page->set('confirmAllCount', '2')->call('confirmAllAccounts');
+        $this->assertTrue($this->access($two->fresh())['has_access']);
+        $this->assertTrue($this->access($three->fresh())['has_access']);
+        $this->assertNull($two->fresh()->email_verified_at, 'admin recognition is not mailbox proof');
+        $this->assertFalse($this->access($stranger->fresh())['has_access']);
+        $logs = AdminAuditLog::where('action', 'alumni.account_confirmed')->orderBy('id')->get();
         $this->assertSame([$one->id, $two->id, $three->id], $logs->pluck('target_id')->all());
         $this->assertSame([$admin->id], $logs->pluck('actor_id')->unique()->all());
     }

@@ -162,25 +162,36 @@
                     </div>
                 @endif
                 @if($emails->isNotEmpty())
-                    <p class="{{ $muted }}">Akses baru terbuka setelah alamat dikonfirmasi. Siapa pun bisa mendaftar memakai email orang lain, jadi konfirmasi hanya akun yang Anda kenali.</p>
+                    <p class="{{ $muted }}">Akses alumni terbuka bila alamat email terbukti milik pemilik akun (kode "Lupa sandi" yang terkirim ke email itu), atau bila Anda mengenali akun tersebut. Nama saja bukan bukti: siapa pun dapat mendaftar memakai nama dan email orang lain, jadi cocokkan nomor HP dan tanggal daftar dengan data alumni Anda.</p>
                     @if($unconfirmedCount > 0)
-                        <button type="button" wire:click="confirmAllAccounts({{ $unconfirmedCount }})" wire:confirm="Konfirmasi {{ $unconfirmedCount }} akun sekaligus? Lakukan hanya bila Anda sudah memeriksa daftarnya dan mengenali semua akun ini sebagai alumni. Semua kelas dalam aturan ini akan terbuka untuk mereka." class="{{ $secondary }}">Konfirmasi semua yang belum ({{ $unconfirmedCount }})</button>
+                        <div class="flex flex-wrap items-end gap-2">
+                            <label class="block text-sm"><span class="block font-semibold mb-1">Konfirmasi semua yang belum: ketik jumlahnya ({{ $unconfirmedCount }})</span><input type="text" inputmode="numeric" wire:model="confirmAllCount" class="{{ $input }} w-32"></label>
+                            <button type="button" wire:click="confirmAllAccounts" wire:confirm="Konfirmasi semua akun ini sekaligus? Lakukan hanya bila Anda sudah memeriksa daftarnya dan mengenali semua akun ini sebagai alumni." class="{{ $secondary }}">Konfirmasi semua</button>
+                        </div>
                     @endif
                     <ul class="text-sm divide-y divide-slate-100 dark:divide-zinc-800">
                         @foreach($emails as $item)
+                            @php
+                                $proven = $item->user_id && $item->email_verified_at;
+                                $recognised = $item->user_id && ! $proven && (int) $item->confirmed_user_id === (int) $item->user_id;
+                            @endphp
                             <li wire:key="email-{{ $item->id }}" class="flex flex-wrap justify-between gap-3 py-1.5">
                                 <span>{{ $item->email }}
                                     <span class="{{ $muted }} block">
                                         @if(! $item->user_id)
                                             Belum punya akun
                                         @else
-                                            {{ $item->email_verified_at ? 'Terkonfirmasi' : 'Belum dikonfirmasi' }} · {{ $item->user_name }}, terdaftar {{ \Illuminate\Support\Carbon::parse($item->registered_at)->format('d/m/Y') }}
+                                            {{ $proven ? 'Alamat terbukti lewat email' : ($recognised ? 'Dikonfirmasi admin '.$item->confirmed_at?->timezone('Asia/Jakarta')->format('d/m/Y') : 'Alamat belum terbukti') }}
+                                            · {{ $item->user_name }} · HP {{ $item->user_phone ?: '-' }} · terdaftar {{ \Illuminate\Support\Carbon::parse($item->registered_at)->timezone('Asia/Jakarta')->format('d/m/Y') }}
                                         @endif
                                     </span>
+                                    @if($item->google_conflict_at)
+                                        <span class="block text-xs font-semibold text-amber-700">Pemilik akun Google dengan alamat ini mencoba masuk dengan Google pada {{ $item->google_conflict_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} dan ditolak, karena alamatnya dipakai akun yang belum terbukti. Hubungi pemilik alamat sebelum mengonfirmasi; akun tidak pernah digabung.</span>
+                                    @endif
                                 </span>
                                 <span class="whitespace-nowrap">
-                                    @if($item->user_id && ! $item->email_verified_at)
-                                        <button type="button" wire:click="confirmAccount({{ $item->user_id }})" wire:confirm="Konfirmasi {{ $item->email }}? Lakukan hanya bila Anda mengenali pemilik akun ini sebagai alumni. Semua kelas dalam aturan ini akan terbuka untuknya." class="{{ $link }}">Konfirmasi</button>
+                                    @if($item->user_id && ! $proven && ! $recognised)
+                                        <button type="button" wire:click="confirmAccount({{ $item->user_id }})" wire:confirm="Konfirmasi {{ $item->email }}? Lakukan hanya bila Anda mengenali pemilik akun ini sebagai alumni dari nomor HP atau data lain, bukan dari namanya saja." class="{{ $link }}">Konfirmasi</button>
                                         <span class="text-slate-300 mx-1">·</span>
                                     @endif
                                     <button type="button" wire:click="removeEmail({{ $item->id }})" class="text-red-600 font-semibold hover:underline">Keluarkan</button>

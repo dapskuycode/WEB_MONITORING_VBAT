@@ -147,8 +147,9 @@ class AccessRuleService
                 && $user->created_at->greaterThanOrEqualTo($rule->starts_at ?? $rule->activated_at ?? $rule->created_at),
             'registered_before' => $user->created_at !== null && $rule->audience_date !== null
                 && $user->created_at->lessThan($rule->audience_date->copy()->startOfDay()),
-            // Anyone can register someone else's address, so it only counts once the mailbox or an admin confirmed it.
-            'emails' => $user->email_verified_at !== null && $rule->emails()->where('email', mb_strtolower($user->email))->exists(),
+            // Anyone can register someone else's address: it counts once the mailbox is proven, or an admin recognised exactly this account.
+            'emails' => $rule->emails()->where('email', mb_strtolower($user->email))
+                ->when($user->email_verified_at === null, fn ($query) => $query->where('confirmed_user_id', $user->id))->exists(),
             default => false,
         };
     }

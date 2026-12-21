@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\AccessRule;
 use App\Models\OAuthProvider;
 use App\Models\User;
 use App\Services\AccountDeletionService;
@@ -158,19 +159,20 @@ class GoogleLoginTest extends TestCase
         $this->assertNull($squatter->fresh()->email_verified_at);
     }
 
-    public function test_a_verified_account_is_linked_including_an_alumnus_confirmed_by_an_admin(): void
+    public function test_a_verified_account_is_linked_but_never_one_only_an_admin_recognised(): void
     {
         $verified = User::factory()->create(['email' => 'budi@gmail.com']);
         $this->signIn($this->token())->assertOk()->assertJsonPath('data.user.id', $verified->id);
         $this->assertTrue(Hash::check('password', $verified->fresh()->password), 'the password keeps working');
 
-        // An admin confirms an alumnus by setting the verified date (SalesManager::confirm).
+        // An admin recognising an alumnus is not proof of the mailbox, so Google never joins the owner into that account.
         $alumnus = User::factory()->unverified()->create(['email' => 'alumni@gmail.com']);
-        $alumnus->forceFill(['email_verified_at' => now()])->save();
-        $this->signIn($this->token(['sub' => '2002', 'email' => 'Alumni@gmail.com']))->assertOk()->assertJsonPath('data.user.id', $alumnus->id);
+        AccessRule::create(['name' => 'Alumni', 'audience' => 'emails', 'benefit' => 'free', 'period_mode' => 'fixed', 'is_active' => true])
+            ->emails()->create(['email' => 'alumni@gmail.com', 'created_at' => now(), 'confirmed_user_id' => $alumnus->id, 'confirmed_at' => now()]);
+        $this->signIn($this->token(['sub' => '2002', 'email' => 'Alumni@gmail.com']))->assertStatus(409)->assertJsonPath('error.code', 'ACCOUNT_LINK_REQUIRED');
 
         $this->assertDatabaseCount('users', 2);
-        $this->assertDatabaseCount('oauth_providers', 2);
+        $this->assertDatabaseCount('oauth_providers', 1);
     }
 
     public function test_an_address_google_is_not_authoritative_for_is_not_linked(): void

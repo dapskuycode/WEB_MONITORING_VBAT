@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AccessRuleEmail;
 use App\Models\OAuthProvider;
 use App\Models\RuleConfig;
 use App\Models\User;
@@ -68,10 +69,25 @@ class SocialLoginService
     public function googleUser(array $claims): User
     {
         try {
-            return DB::transaction(fn () => $this->findOrCreate($claims));
-        } catch (UniqueConstraintViolationException) {
-            // A parallel first sign-in created the account or link a moment ago: this attempt now finds it.
-            return DB::transaction(fn () => $this->findOrCreate($claims));
+            try {
+                return DB::transaction(fn () => $this->findOrCreate($claims));
+            } catch (UniqueConstraintViolationException) {
+                // A parallel first sign-in created the account or link a moment ago: this attempt now finds it.
+                return DB::transaction(fn () => $this->findOrCreate($claims));
+            }
+        } catch (HttpResponseException $refused) {
+            $this->flagAlumniConflict((string) $claims['email']);
+
+            throw $refused;
+        }
+    }
+
+    /** The owner of an address on an alumni list was refused because an account with an unproven address holds it: an admin must decide. */
+    private function flagAlumniConflict(string $email): void
+    {
+        $holder = User::whereRaw('lower(email) = ?', [Str::lower($email)])->whereNull('email_verified_at')->exists();
+        if ($holder) {
+            AccessRuleEmail::where('email', Str::lower($email))->update(['google_conflict_at' => now()]);
         }
     }
 

@@ -10,8 +10,8 @@ use App\Models\User;
 use App\Services\AuditLogService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -104,6 +104,8 @@ class SalesManager extends Component
     public string $emailText = '';
 
     public ?TemporaryUploadedFile $emailFile = null;
+
+    public string $confirmAllCount = '';
 
     /** @var array{matched: list<string>, unmatched: list<string>, invalid: list<string>}|null */
     #[Locked]
@@ -367,19 +369,21 @@ class SalesManager extends Component
 
     public function confirmAccount(int $userId): void
     {
-        $this->confirm($this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->whereKey($userId)->get());
+        $this->confirm($this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->where('users.id', $userId)->get());
     }
 
-    /** @param int $expected number of accounts the admin saw: one that appears afterwards must be reviewed first */
-    public function confirmAllAccounts(int $expected): void
+    /** The admin types how many accounts they reviewed, so a confirmation of everyone is a deliberate act. */
+    public function confirmAllAccounts(): void
     {
-        $users = $this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->get();
-        if ($users->count() !== $expected) {
-            $this->flash = 'Daftar akun berubah sejak halaman ini dibuka. Periksa lagi, lalu konfirmasi ulang.';
+        $this->resetErrorBag('confirmAllCount');
+        $rows = $this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->get();
+        if ($this->confirmAllCount !== (string) $rows->count()) {
+            $this->addError('confirmAllCount', "Ketik jumlah akun yang sudah Anda periksa: {$rows->count()}.");
 
             return;
         }
-        $this->confirm($users);
+        $this->confirm($rows);
+        $this->confirmAllCount = '';
     }
 
     public function render(): View
@@ -391,19 +395,22 @@ class SalesManager extends Component
             'rules' => AccessRule::withCount('emails')->orderByDesc('is_active')->orderByDesc('id')->get(),
             'emailRule' => $emailRule,
             'emails' => $emailRule ? $this->emailList($emailRule) : null,
-            'unconfirmedCount' => $emailRule ? $this->unconfirmed($emailRule)->count() : 0,
+            'unconfirmedCount' => $emailRule ? $this->unconfirmed($emailRule)->count('access_rule_emails.id') : 0,
             'typeLabels' => self::COURSE_TYPES,
         ]);
     }
 
     /**
-     * Accounts on the rule's list whose address nobody has confirmed yet.
+     * Rows of the rule whose account has neither a proven address nor this admin's recognition.
      *
-     * @return Builder<User>
+     * @return HasMany<AccessRuleEmail, AccessRule>
      */
-    private function unconfirmed(AccessRule $rule): Builder
+    private function unconfirmed(AccessRule $rule): HasMany
     {
-        return User::whereNull('email_verified_at')->whereIn(DB::raw('lower(email)'), $rule->emails()->select('email'));
+        return $rule->emails()->join('users', fn ($join) => $join->on(DB::raw('lower(users.email)'), '=', 'access_rule_emails.email')->whereNull('users.deleted_at'))
+            ->whereNull('users.email_verified_at')
+            ->where(fn ($query) => $query->whereNull('access_rule_emails.confirmed_user_id')->orWhereColumn('access_rule_emails.confirmed_user_id', '!=', 'users.id'))
+            ->select('access_rule_emails.*', 'users.id as user_id');
     }
 
     /**
@@ -415,34 +422,34 @@ class SalesManager extends Component
     {
         return $rule->emails()
             ->leftJoin('users', fn ($join) => $join->on(DB::raw('lower(users.email)'), '=', 'access_rule_emails.email')->whereNull('users.deleted_at'))
-            ->select('access_rule_emails.*', 'users.id as user_id', 'users.name as user_name', 'users.created_at as registered_at', 'users.email_verified_at')
-            ->orderByRaw('case when users.id is not null and users.email_verified_at is null then 0 else 1 end')
+            ->select('access_rule_emails.*', 'users.id as user_id', 'users.name as user_name', 'users.phone as user_phone', 'users.created_at as registered_at', 'users.email_verified_at')
+            ->orderByRaw('case when access_rule_emails.google_conflict_at is not null then 0 when users.id is not null and users.email_verified_at is null and (access_rule_emails.confirmed_user_id is null or access_rule_emails.confirmed_user_id <> users.id) then 1 else 2 end')
             ->orderByDesc('access_rule_emails.id')
             ->paginate(50, pageName: 'emailPage');
     }
 
-    /** @param Collection<int, User> $users */
-    private function confirm(Collection $users): void
+    /** @param Collection<int, AccessRuleEmail> $rows rows of unconfirmed(), each with the user_id of its account */
+    private function confirm(Collection $rows): void
     {
         $now = now();
-        DB::transaction(function () use ($users, $now) {
-            foreach ($users as $user) {
-                $user->forceFill(['email_verified_at' => $now])->save();
+        DB::transaction(function () use ($rows, $now) {
+            foreach ($rows as $row) {
+                AccessRuleEmail::whereKey($row->id)->update(['confirmed_user_id' => $row->getAttribute('user_id'), 'confirmed_by' => auth()->id(), 'confirmed_at' => $now]);
                 AdminAuditLog::create([
-                    'action' => 'user.email_confirmed',
+                    'action' => 'alumni.account_confirmed',
                     'actor_type' => User::class,
                     'actor_id' => auth()->id(),
                     'target_type' => User::class,
-                    'target_id' => $user->id,
-                    'before_state' => ['email_verified_at' => null],
-                    'after_state' => ['email_verified_at' => $now->toIso8601String(), 'access_rule_id' => $this->emailRuleId],
-                    'reason' => 'Pemilik akun dikenali oleh admin',
+                    'target_id' => $row->getAttribute('user_id'),
+                    'before_state' => null,
+                    'after_state' => ['access_rule_id' => $this->emailRuleId, 'access_rule_email_id' => $row->id, 'confirmed_at' => $now->toIso8601String()],
+                    'reason' => 'Admin mengenali pemilik akun; alamat email belum terbukti',
                     'ip_address' => request()->ip(),
                     'user_agent' => substr((string) request()->userAgent(), 0, 255),
                 ]);
             }
         });
-        $this->flash = "{$users->count()} akun dikonfirmasi.";
+        $this->flash = "{$rows->count()} akun dikonfirmasi.";
     }
 
     /**

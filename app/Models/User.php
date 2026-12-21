@@ -69,6 +69,7 @@ class User extends Authenticatable implements PasskeyUser
         static::updating(function (User $user) {
             if (mb_strtolower((string) $user->email) !== mb_strtolower((string) $user->getOriginal('email'))) {
                 $user->email_verified_at = null;
+                AccessRuleEmail::where('confirmed_user_id', $user->id)->update(['confirmed_user_id' => null, 'confirmed_by' => null, 'confirmed_at' => null]);
             }
         });
     }

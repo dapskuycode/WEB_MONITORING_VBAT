@@ -222,12 +222,14 @@ Masuk di `/login` sebagai super admin.
 
 1. **2FA:** `/settings/security` aktifkan autentikasi dua langkah dan simpan kode pemulihan di luar server.
 2. **Alumni** (`/admin/sales`, tab "Aturan Akses & Promo"):
-   1. Pada aturan alumni, tekan "Tandai alumni", tempel daftar email atau unggah CSV/TXT (daftar dari pemilik, K1), tekan "Pratinjau", lalu "Terapkan ke aturan ini".
-   2. Periksa akun bertanda **"Belum dikonfirmasi"** (nama dan tanggal daftar tampil). Siapa pun dapat mendaftar dengan email orang lain, jadi konfirmasi hanya akun yang dikenali: tombol konfirmasi di baris akun, atau "Konfirmasi semua yang belum (N)" setelah seluruh daftar ditinjau (ditolak bila jumlah akun berubah sejak halaman dibuka). Alamat yang bukan alumni: "Keluarkan".
-   3. Alumni "Belum punya akun": minta mendaftar dengan email itu di aplikasi, lalu konfirmasi. **Cek daftar ini berkala**: setiap akun alumni baru tetap terkunci sampai dikonfirmasi.
-   4. "Setelah habis, tawarkan paket perpanjangan": **nyala** untuk aturan alumni, **mati** untuk aturan lain, termasuk 'Gratis 1 Bulan Pengguna Baru' yang sudah ada di database.
-   5. Aktifkan aturan alumni ("Aktifkan"), lalu di tab "Paket & Harga" aktifkan "Perpanjangan Tahunan". Setelah 1 Januari aturan boleh dimatikan, tetapi **jangan dihapus**: menghapusnya menghilangkan tawaran perpanjangan.
-   6. Menghapus akun **tidak** mengeluarkan alamatnya dari daftar alumni: daftar itu milik admin, dan yang menghapus akun belum tentu pemilik alamat. Bila pemilik alamat meminta alamatnya dihapus, admin menekan "Keluarkan" pada alamat itu.
+   1. **Sebelum impor, pasang email (SMTP) di staging** (variabel MAIL_* seperti bagian B2), lalu coba "Lupa sandi" dengan email nyata. Ini jalan yang disarankan: alumni membuktikan alamatnya sendiri dengan kode "Lupa sandi" di aplikasi, dan akses terbuka tanpa keputusan admin.
+   2. Pada aturan alumni, tekan "Tandai alumni", tempel daftar email atau unggah CSV/TXT (daftar dari pemilik, K1), tekan "Pratinjau", lalu "Terapkan ke aturan ini".
+   3. Konfirmasi admin hanya cadangan bila email belum bisa dikirim. Baris "Alamat belum terbukti" menampilkan nama, nomor HP, dan tanggal daftar. **Nama saja bukan bukti**: siapa pun dapat mendaftar dengan nama dan email orang lain. Cocokkan nomor HP atau data lain dengan data alumni, lalu tekan "Konfirmasi" di baris itu. Konfirmasi berlaku untuk akun itu saja, bukan bukti kepemilikan email, dan gugur bila alamat akun diganti. "Konfirmasi semua" meminta Anda mengetik jumlah akun yang sudah diperiksa. Alamat yang bukan alumni: "Keluarkan".
+   4. Baris dengan peringatan **"mencoba masuk dengan Google"**: pemilik alamat masuk dengan Google dan ditolak, karena alamatnya dipakai akun yang belum terbukti. Akun tidak pernah digabung. Hubungi pemilik alamat; bila akun yang ada bukan miliknya, jangan konfirmasi akun itu, minta pemilik memakai "Lupa sandi" (mengambil alih akun dan mengeluarkan pemakai lama dari semua perangkat), atau ganti alamat akun lama lewat /admin/users.
+   5. Alumni "Belum punya akun": minta mendaftar dengan email itu di aplikasi, lalu memakai "Lupa sandi" untuk membuktikan alamat. **Cek daftar ini berkala**.
+   6. "Setelah habis, tawarkan paket perpanjangan": **nyala** untuk aturan alumni, **mati** untuk aturan lain, termasuk 'Gratis 1 Bulan Pengguna Baru' yang sudah ada di database.
+   7. Aktifkan aturan alumni ("Aktifkan"), lalu di tab "Paket & Harga" aktifkan "Perpanjangan Tahunan". Setelah 1 Januari aturan boleh dimatikan, tetapi **jangan dihapus**: menghapusnya menghilangkan tawaran perpanjangan.
+   8. Menghapus akun **tidak** mengeluarkan alamatnya dari daftar alumni: daftar itu milik admin, dan yang menghapus akun belum tentu pemilik alamat. Bila pemilik alamat meminta alamatnya dihapus, admin menekan "Keluarkan" pada alamat itu.
 3. **Pengaturan aplikasi** (`/admin/rules`): "WhatsApp VIP (hanya pemilik akses kelas)" **berbeda** dari nomor bantuan (nilai bawaan `62811268717` sama untuk ketiganya bila `.env` kosong); "Pembayaran di aplikasi" mati bila belum ada kunci Midtrans (K2); "Masuk dengan Google" nyala hanya bila `GOOGLE_CLIENT_IDS` terisi; "Versi aplikasi minimum" jangan dinaikkan (bagian 1, #10).
 4. **Konten** (T22: bersihkan data uji, isi konten): `/admin/info`, `/admin/legal` (tulis teks `consent`), `/admin/faqs` (teks awal sudah memakai syarat tonton 95%; klaim garansi menunggu persetujuan pemilik), `/admin/devices`, `/admin/feed`, `/admin/events`, `/admin/official-store`, `/admin/alumni-shops`. Hapus akun dan produk uji.
 5. **Siaran:** buka lagi `/admin/notifications` dan pastikan tidak ada siaran terjadwal yang tidak diinginkan.
@@ -382,7 +384,7 @@ Hasil: tercetak id pengguna. `password` di-hash otomatis oleh cast model. Masuk 
 
 ## B6. Langkah admin
 
-Sama dengan A4, mulai dari 2FA. Karena database baru: tidak ada akun alumni, jadi impor daftar alumni (K1) dan konfirmasi akun sesudah mereka mendaftar. Aturan alumni berakhir 1 Januari 2027 23.59 WIB; ubah `ends_at` di `/admin/sales` bila pemilik memundurkannya (tidak perlu rilis aplikasi).
+Sama dengan A4, mulai dari 2FA. Karena database baru: tidak ada akun alumni, jadi impor daftar alumni (K1); alumni membuktikan alamatnya dengan "Lupa sandi" sesudah mendaftar (email produksi wajib, B5), dan konfirmasi admin hanya cadangan. Aturan alumni berakhir 1 Januari 2027 23.59 WIB; ubah `ends_at` di `/admin/sales` bila pemilik memundurkannya (tidak perlu rilis aplikasi).
 
 ## B7. Backup dan uji pulih
 
