@@ -514,4 +514,14 @@ class PaidAccessReviewTest extends TestCase
         $this->assertSame('active', $premium()->status);
         $this->assertSame('2027-02-01', $other->fresh()->expires_at->format('Y-m-d'));
     }
+
+    public function test_m4_no_order_is_created_while_payments_are_switched_off(): void
+    {
+        config(['vbat.features.payments_enabled' => false]);
+
+        $this->checkout(User::factory()->create(), $this->android())->assertStatus(503)->assertJsonPath('error.code', 'PAYMENTS_DISABLED');
+
+        $this->assertDatabaseCount('payment_transactions', 0);
+        Http::assertNothingSent();
+    }
 }

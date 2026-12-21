@@ -53,8 +53,15 @@ class PaymentApiController extends Controller
      */
     public function createTransaction(CreateTransactionRequest $request): JsonResponse
     {
-        $validated = $request->validated();
+        if (! config('vbat.features.payments_enabled')) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'PAYMENTS_DISABLED'],
+                'message' => 'Pembayaran di aplikasi sedang dinonaktifkan. Silakan hubungi admin.',
+            ], 503);
+        }
 
+        $validated = $request->validated();
         $package = PaymentPackage::where('is_active', true)
             ->whereKey($validated['package_id'])
             ->first();
