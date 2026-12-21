@@ -176,8 +176,8 @@ class ContentManager extends Component
         $this->audit($before ? 'info_content.updated' : 'info_content.created', $item, $before, $this->snapshot($item));
         $this->flash = $this->publish_now ? 'Informasi terbit di aplikasi.' : 'Informasi disimpan sebagai draf.';
         if ($this->publish_now && $this->send_notification) {
-            app(LmsNotificationService::class)->notifyUsers(User::query(), "info:{$item->id}", 'info_published', $item->title,
-                "Ada informasi baru di kategori {$item->category}. Buka aplikasi VBAT untuk membacanya.", "/info/{$item->slug}");
+            app(LmsNotificationService::class)->notifyUsers(User::whereIn('role', ['student', 'technician']), "info:{$item->id}", 'info_published', $item->title,
+                "Ada informasi baru di kategori {$item->category}. Buka aplikasi VBAT untuk membacanya.", "/info/{$item->slug}", $item->id);
             $this->flash .= ' Notifikasi sedang dikirim.';
         }
         $this->closeForm();

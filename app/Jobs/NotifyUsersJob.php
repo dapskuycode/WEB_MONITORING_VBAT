@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\InfoContent;
 use App\Services\LmsNotificationService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -21,10 +22,14 @@ class NotifyUsersJob implements ShouldQueue
         public string $title,
         public string $body,
         public string $deepLink,
+        public ?int $infoContentId = null,
     ) {}
 
     public function handle(LmsNotificationService $service): void
     {
+        if ($this->infoContentId !== null && ! InfoContent::published()->whereKey($this->infoContentId)->exists()) {
+            return; // unpublished or deleted since it was saved
+        }
         foreach ($this->userIds as $userId) {
             $service->enqueueEvent($userId, "{$this->key}:{$userId}", $this->eventType, $this->title, $this->body, $this->deepLink);
         }

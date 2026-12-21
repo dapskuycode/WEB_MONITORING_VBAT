@@ -298,7 +298,9 @@ class NotificationEventsTest extends TestCase
         $info = InfoContent::firstWhere('slug', 'lowongan-teknisi');
         $form()->call('editInfo', $info->id)->set('send_notification', true)->call('saveInfo')->assertHasNoErrors();
 
-        $this->assertDatabaseCount('notifications', User::count());
+        // App users only: staff and sponsors are not readers of the info center (review 2, M-e).
+        $this->assertDatabaseCount('notifications', User::whereIn('role', ['student', 'technician'])->count());
+        $this->assertSame(0, Notification::where('recipient_id', $admin->id)->count());
         $message = Notification::where('recipient_id', $this->user->id)->sole();
         $this->assertSame(['info_published', 'Lowongan Teknisi', '/info/lowongan-teknisi'], [$message->type, $message->title, $message->deep_link]);
         $this->assertDatabaseHas('lms_notification_dispatches', ['event_key' => "info:{$info->id}:{$this->user->id}"]);

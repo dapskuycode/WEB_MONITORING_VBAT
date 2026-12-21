@@ -111,14 +111,15 @@ class LmsNotificationService
     }
 
     /**
-     * Notify many users in the background, each at most once per key.
+     * Notify many users in the background, each at most once per key. With an info post, a job that runs after the post was
+     * unpublished or deleted announces nothing.
      *
      * @param  Builder<User>  $users
      */
-    public function notifyUsers(Builder $users, string $key, string $eventType, string $title, string $body, string $deepLink): void
+    public function notifyUsers(Builder $users, string $key, string $eventType, string $title, string $body, string $deepLink, ?int $infoContentId = null): void
     {
-        $users->select('id')->chunkById(200, function ($chunk) use ($key, $eventType, $title, $body, $deepLink) {
-            NotifyUsersJob::dispatch(array_values($chunk->map(fn (User $user) => $user->id)->all()), $key, $eventType, $title, $body, $deepLink)->onQueue('bulk');
+        $users->select('id')->chunkById(200, function ($chunk) use ($key, $eventType, $title, $body, $deepLink, $infoContentId) {
+            NotifyUsersJob::dispatch(array_values($chunk->map(fn (User $user) => $user->id)->all()), $key, $eventType, $title, $body, $deepLink, $infoContentId)->onQueue('bulk');
         });
     }
 

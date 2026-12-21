@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Jobs\DispatchLmsNotificationJob;
 use App\Jobs\NotifyUsersJob;
 use App\Jobs\SendBroadcastJob;
+use App\Livewire\Admin\ContentManager;
 use App\Livewire\Admin\PushNotificationManager;
 use App\Livewire\Admin\UserManager;
 use App\Livewire\FeedManager;
@@ -13,6 +14,7 @@ use App\Models\AccessRule;
 use App\Models\AdminAuditLog;
 use App\Models\Campaign;
 use App\Models\FeedConfig;
+use App\Models\InfoContent;
 use App\Models\PaymentPackage;
 use App\Models\PlacementConfig;
 use App\Models\PushNotification;
@@ -355,5 +357,25 @@ class SecondReviewTest extends TestCase
 
         Livewire::actingAs($this->admin())->test(PushNotificationManager::class)->call('approve', $notif->id, $notif->fresh()->updated_at->toIso8601String());
         $this->assertNotSame('pending', $notif->fresh()->status);
+    }
+
+    public function test_me_an_info_post_is_announced_to_app_users_only_and_only_while_published(): void
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $technician = User::factory()->create(['role' => 'technician']);
+        foreach (['sponsor', 'instructor', 'super_admin'] as $role) {
+            User::factory()->create(['role' => $role]);
+        }
+        Livewire::actingAs(User::where('role', 'super_admin')->sole())->test(ContentManager::class)->call('newInfo')
+            ->set('title', 'Info Baru')->set('category', 'Lowongan')->set('body', 'Dicari teknisi.')->set('publish_now', true)->set('send_notification', true)
+            ->call('saveInfo')->assertHasNoErrors();
+
+        $this->assertEqualsCanonicalizing([$student->id, $technician->id], DB::table('lms_notification_dispatches')->pluck('user_id')->all());
+
+        $draft = InfoContent::create(['title' => 'Ditarik', 'slug' => 'ditarik', 'category' => 'Umum', 'body' => 'Isi', 'published_at' => now()]);
+        $job = new NotifyUsersJob([$student->id], "info:{$draft->id}", 'info_published', 'Ditarik', 'Isi', '/info/ditarik', $draft->id);
+        $draft->update(['published_at' => null]);
+        $job->handle(app(LmsNotificationService::class));
+        $this->assertSame(0, DB::table('lms_notification_dispatches')->where('event_key', "info:{$draft->id}:{$student->id}")->count());
     }
 }
