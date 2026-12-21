@@ -3,77 +3,71 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Certificate;
-use App\Services\CertificateService;
+use App\Services\LmsCredentialService;
 use App\Services\ToastService;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+/**
+ * Certificates are only issued by course completion; admins can look them up and revoke them.
+ */
 class CertificateManager extends Component
 {
     use WithPagination;
 
-    public $search = '';
+    public string $search = '';
 
-    public $status = 'all';
+    public string $status = 'all';
 
-    public $selectedCertificate;
+    #[Locked]
+    public ?int $revokeId = null;
 
-    public $showIssueModal = false;
+    public string $revokeReason = '';
 
-    public $showRevokeModal = false;
-
-    public $courseId;
-
-    public $revokeReason = '';
-
-    public function searchCertificates()
+    public function boot(): void
     {
-        $this->resetPage();
+        abort_unless((bool) auth()->user()?->isSuperAdmin(), 403);
     }
 
-    public function openIssueModal()
+    public function updated(string $property): void
     {
-        $this->showIssueModal = true;
-    }
-
-    public function issueCertificate()
-    {
-        // Validate course exists
-        $certificate = CertificateService::issueCertificate(
-            auth()->user(),
-            ['course_id' => $this->courseId]
-        );
-
-        $this->showIssueModal = false;
-        $this->courseId = null;
-        ToastService::success($this, 'Sertifikat Berhasil Diterbitkan', 'Nomor: '.$certificate->certificate_number);
-    }
-
-    public function openRevokeModal($certificateId)
-    {
-        $this->selectedCertificate = Certificate::find($certificateId);
-        $this->showRevokeModal = true;
-    }
-
-    public function revokeCertificate()
-    {
-        if ($this->selectedCertificate) {
-            CertificateService::revokeCertificate(
-                $this->selectedCertificate,
-                $this->revokeReason
-            );
-
-            $this->showRevokeModal = false;
-            $this->revokeReason = '';
-            ToastService::success($this, 'Sertifikat Dibatalkan', 'Sertifikat telah berhasil dibatalkan.');
+        if (in_array($property, ['search', 'status'], true)) {
+            $this->resetPage();
         }
     }
 
-    public function render()
+    public function openRevokeModal(int $certificateId): void
+    {
+        $this->reset('revokeReason');
+        $this->resetValidation();
+        $this->revokeId = Certificate::findOrFail($certificateId)->id;
+    }
+
+    public function closeRevokeModal(): void
+    {
+        $this->revokeId = null;
+    }
+
+    public function revokeCertificate(LmsCredentialService $credentials): void
+    {
+        if (! $this->revokeId) {
+            return;
+        }
+        // Same rule and same service as the API (LmsOutcomeController@revoke).
+        $this->validate(['revokeReason' => 'required|string|min:5|max:2000'], attributes: ['revokeReason' => 'alasan']);
+        $credentials->revoke(auth()->user(), $this->revokeId, $this->revokeReason);
+
+        $this->revokeId = null;
+        ToastService::success($this, 'Sertifikat Dicabut', 'Sertifikat tidak lagi berlaku.');
+    }
+
+    public function render(): View
     {
         $certificates = Certificate::query()
-            ->when($this->search, fn ($q) => $q->where('certificate_number', 'like', "%{$this->search}%")
-                ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$this->search}%")))
+            ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q->where('certificate_number', 'like', "%{$this->search}%")
+                ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$this->search}%"))))
             ->when($this->status !== 'all', fn ($q) => $q->where('status', $this->status))
             ->with('user')
             ->latest()
@@ -81,6 +75,7 @@ class CertificateManager extends Component
 
         return view('livewire.admin.certificate-manager', [
             'certificates' => $certificates,
+            'selectedCertificate' => $this->revokeId ? Certificate::find($this->revokeId) : null,
         ]);
     }
 }

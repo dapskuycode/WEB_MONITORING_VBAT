@@ -1,105 +1,61 @@
-<div class="p-6">
-    <div class="mb-6">
-        <h2 class="text-2xl font-bold mb-4">Membership & KTA Manager</h2>
-        
-        @if (session()->has('message'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                {{ session('message') }}
-            </div>
-        @endif
-
-        <div class="mb-4">
-            <input 
-                type="text" 
-                wire:model.live="search" 
-                placeholder="Cari nama atau email..."
-                class="border rounded px-4 py-2 w-full max-w-md"
-            >
+@php
+    $card = 'bg-white dark:bg-zinc-900 rounded-[12px] border border-slate-200/80 dark:border-zinc-800 shadow-sm p-6';
+    $input = 'w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm focus:outline-none focus:border-[#1a68f0]';
+    $primary = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1a68f0] hover:bg-blue-700 text-white text-sm font-semibold';
+    $secondary = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800';
+    $head = 'text-left text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-200 dark:border-zinc-800';
+@endphp
+<div class="space-y-6 text-[#212121] dark:text-zinc-100">
+    <div class="{{ $card }} space-y-4">
+        <input type="search" wire:model.live.debounce.300ms="search" aria-label="Cari pengguna" placeholder="Cari nama atau email..." class="{{ $input }} max-w-md">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead><tr class="{{ $head }}"><th class="py-3 pr-4 font-semibold">Nama</th><th class="py-3 pr-4 font-semibold">Email</th><th class="py-3 pr-4 font-semibold">Nomor KTA</th><th class="py-3 pr-4 font-semibold">Status</th><th class="py-3 pr-4 font-semibold">Terbit</th><th class="py-3 font-semibold text-right">Aksi</th></tr></thead>
+                <tbody>
+                    @forelse($users as $user)
+                        <tr wire:key="member-{{ $user->id }}" class="border-b border-slate-100 dark:border-zinc-800">
+                            <td class="py-3 pr-4 font-semibold">{{ $user->name }}</td>
+                            <td class="py-3 pr-4">{{ $user->email }}</td>
+                            <td class="py-3 pr-4 whitespace-nowrap">{{ $user->membership?->membership_number ?? '-' }}</td>
+                            <td class="py-3 pr-4">
+                                @if($user->membership)
+                                    <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-bold {{ $user->membership->status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">{{ $user->membership->status === 'active' ? 'Aktif' : 'Nonaktif' }}</span>
+                                @else
+                                    -
+                                @endif
+                            </td>
+                            <td class="py-3 pr-4 whitespace-nowrap">{{ $user->membership?->issued_at?->format('d M Y') ?? '-' }}</td>
+                            <td class="py-3 text-right whitespace-nowrap">
+                                @if(! $user->membership)
+                                    <button type="button" wire:click="openIssueModal({{ $user->id }})" class="text-[#1a68f0] font-semibold hover:underline">Terbitkan KTA</button>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="py-10 text-center text-slate-500">Tidak ada pengguna.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
-    </div>
-
-    <div class="bg-white shadow rounded-lg overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">User</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">KTA Number</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Issued</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @foreach($users as $user)
-                <tr>
-                    <td class="px-6 py-4 whitespace-nowrap">{{ $user->name }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">{{ $user->email }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        {{ $user->membership?->membership_number ?? '-' }}
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        @if($user->membership)
-                            <span class="px-2 py-1 text-xs rounded {{ $user->membership->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
-                                {{ $user->membership->status }}
-                            </span>
-                        @else
-                            <span class="text-gray-400">-</span>
-                        @endif
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {{ $user->membership?->issued_at?->format('Y-m-d') ?? '-' }}
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm">
-                        @if(!$user->membership)
-                            <button 
-                                wire:click="openIssueModal({{ $user->id }})"
-                                class="text-blue-600 hover:text-blue-900"
-                            >
-                                Issue KTA
-                            </button>
-                        @endif
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-
-    <div class="mt-4">
         {{ $users->links() }}
     </div>
 
-    @if($showIssueModal)
-    <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div class="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 class="text-lg font-bold mb-4">Issue KTA untuk {{ $selectedUser->name }}</h3>
-            
-            <div class="mb-4">
-                <label class="block text-sm font-medium mb-2">Tier</label>
-                <select wire:model="tier" class="border rounded px-4 py-2 w-full">
-                    <option value="basic">Basic</option>
-                    <option value="silver">Silver</option>
-                    <option value="gold">Gold</option>
-                    <option value="platinum">Platinum</option>
-                </select>
-            </div>
-
-            <div class="flex gap-2">
-                <button 
-                    wire:click="issueMembership"
-                    class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-                >
-                    Issue
-                </button>
-                <button 
-                    wire:click="$set('showIssueModal', false)"
-                    class="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400"
-                >
-                    Cancel
-                </button>
-            </div>
+    @if($selectedUser)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+            <form wire:submit="issueMembership" role="dialog" aria-modal="true" class="{{ $card }} w-full max-w-md space-y-4">
+                <h3 class="text-base font-bold">Terbitkan KTA untuk {{ $selectedUser->name }}</h3>
+                <label class="block text-sm"><span class="block font-semibold mb-1">Jenis keanggotaan</span>
+                    <select wire:model="purchaseType" class="{{ $input }}">
+                        @foreach(\App\Livewire\Admin\MembershipManager::PURCHASE_TYPES as $type)<option value="{{ $type }}">{{ $type }}</option>@endforeach
+                    </select>
+                </label>
+                <label class="block text-sm"><span class="block font-semibold mb-1">Alasan</span><textarea wire:model="reason" rows="3" class="{{ $input }}"></textarea></label>
+                @error('reason') <p role="alert" class="text-xs text-red-600">{{ $message }}</p> @enderror
+                <div class="flex gap-2">
+                    <button type="submit" class="{{ $primary }}">Terbitkan</button>
+                    <button type="button" wire:click="closeIssueModal" class="{{ $secondary }}">Batal</button>
+                </div>
+            </form>
         </div>
-    </div>
     @endif
 </div>

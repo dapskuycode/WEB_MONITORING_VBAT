@@ -68,6 +68,8 @@ Route::middleware(['auth'])->group(function () {
         Route::view('admin/notifications', 'pages.admin.notifications')->name('admin.notifications');
         Route::view('admin/users', 'pages.admin.users')->name('admin.users');
         Route::view('admin/transactions', 'pages.admin.transactions')->name('admin.transactions');
+        Route::view('admin/memberships', 'pages.admin.memberships')->name('admin.memberships');
+        Route::view('admin/certificates', 'pages.admin.certificates')->name('admin.certificates');
         Route::get('admin/feed', FeedManager::class)->name('admin.feed');
         Route::get('admin/rules', RuleConfigManager::class)->name('admin.rules');
         Route::get('admin/analytics', AnalyticsDashboard::class)->name('admin.analytics');
