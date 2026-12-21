@@ -60,8 +60,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/auth/verify-reset-code', [AuthApiController::class, 'verifyResetCode'])->middleware('throttle:password-reset');
     Route::post('/auth/reset-password', [AuthApiController::class, 'resetPassword'])->middleware('throttle:password-reset');
 
-    // OAuth Social Login (Phase G — AUTH-BE-01)
-    Route::post('/auth/oauth/callback', [OAuthController::class, 'callback']);
+    // Google sign-in with a server-verified ID token (T38)
+    Route::post('/auth/oauth/callback', [AuthApiController::class, 'oauthCallback'])->middleware('throttle:10,1,oauth');
 
     // Profile mutations use the authenticated account only.
     Route::post('/user/demographics', [DemographicApiController::class, 'updateDemographics'])->middleware('auth:sanctum');

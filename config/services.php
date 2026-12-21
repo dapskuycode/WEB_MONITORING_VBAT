@@ -37,6 +37,11 @@ return [
         'app_store_url' => env('VBAT_APP_STORE_URL'),
     ],
 
+    'google' => [
+        // OAuth client ids whose ID tokens may sign in, comma separated. Empty: Google sign-in is off.
+        'client_ids' => array_values(array_filter(array_map('trim', explode(',', (string) env('GOOGLE_CLIENT_IDS'))))),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

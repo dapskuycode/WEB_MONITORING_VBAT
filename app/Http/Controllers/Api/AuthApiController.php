@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Notifications\PasswordResetCode;
 use App\Services\AccountDeletionService;
+use App\Services\SocialLoginService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -78,8 +79,43 @@ class AuthApiController extends Controller
             ]);
         }
 
-        $token = $user->createToken('mobile-app')->plainTextToken;
+        return $this->tokenResponse($user);
+    }
 
+    /**
+     * Sign in or register with a Google ID token, verified here against Google's keys.
+     *
+     * POST /api/v1/auth/oauth/callback {"provider":"google","id_token":"..."}
+     */
+    public function oauthCallback(Request $request, SocialLoginService $social): JsonResponse
+    {
+        if (! $social->googleEnabled()) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'OAUTH_UNAVAILABLE'],
+                'message' => 'Masuk dengan Google belum tersedia. Gunakan email dan kata sandi.',
+            ], 503);
+        }
+
+        $request->validate([
+            'provider' => ['required', 'string', 'in:google'],
+            'id_token' => ['required', 'string', 'max:8192'],
+        ]);
+
+        $claims = $social->googleClaims($request->string('id_token')->toString());
+        if ($claims === null) {
+            return response()->json([
+                'success' => false,
+                'error' => ['code' => 'INVALID_ID_TOKEN'],
+                'message' => 'Masuk dengan Google gagal. Coba lagi.',
+            ], 401);
+        }
+
+        return $this->tokenResponse($social->googleUser($claims));
+    }
+
+    private function tokenResponse(User $user): JsonResponse
+    {
         return response()->json([
             'success' => true,
             'data' => [
@@ -89,7 +125,7 @@ class AuthApiController extends Controller
                     'email' => $user->email,
                     'role' => $user->role,
                 ],
-                'token' => $token,
+                'token' => $user->createToken('mobile-app')->plainTextToken,
                 'type' => 'Bearer',
             ],
         ]);
@@ -115,20 +151,32 @@ class AuthApiController extends Controller
 
     /**
      * Self-service account deletion (App Store & Play Store compliance).
-     * Requires current_password verification, erases personal data, revokes every session
+     * Requires current_password, or for an account without one a Google ID token of the linked Google
+     * account issued in the last 5 minutes; erases personal data, revokes every session
      * and soft-deletes the account with audit logging.
      *
      * DELETE /api/v1/auth/account
      */
-    public function deleteAccount(Request $request, AccountDeletionService $deletion): JsonResponse
+    public function deleteAccount(Request $request, AccountDeletionService $deletion, SocialLoginService $social): JsonResponse
     {
-        $request->validate([
-            'current_password' => ['required', 'string'],
-        ]);
-
         $user = $request->user();
 
-        if (! Hash::check($request->string('current_password')->toString(), $user->password)) {
+        if ($user->password === null) {
+            $request->validate(['id_token' => ['required', 'string', 'max:8192']]);
+            $claims = $social->googleClaims($request->string('id_token')->toString());
+            $confirmed = $claims !== null
+                && (int) ($claims['iat'] ?? 0) >= now()->subMinutes(5)->getTimestamp()
+                && $user->oauthProviders()->where('provider', 'google')->where('provider_id', $claims['sub'])->exists();
+            if (! $confirmed) {
+                throw ValidationException::withMessages([
+                    'id_token' => ['Konfirmasi Google gagal. Pilih akun Google yang terhubung lalu coba lagi.'],
+                ]);
+            }
+        } else {
+            $request->validate(['current_password' => ['required', 'string']]);
+        }
+
+        if ($user->password !== null && ! Hash::check($request->string('current_password')->toString(), $user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Kata sandi saat ini tidak sesuai.',
@@ -189,6 +237,7 @@ class AuthApiController extends Controller
                 'profile_completed' => (bool) $user->isProfileComplete(),
                 'membership' => $user->membership?->membership_number,
                 'is_active_member' => $user->membership?->isActive() ?? false,
+                'has_password' => $user->password !== null,
                 'created_at' => $user->created_at?->toIso8601String(),
             ],
         ]);

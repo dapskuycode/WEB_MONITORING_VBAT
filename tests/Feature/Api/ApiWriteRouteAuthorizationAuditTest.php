@@ -50,7 +50,7 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
     /** Authenticated routes that only act on the caller's own data (identity from token). */
     private const SELF_SCOPED = [
         'POST api/v1/auth/logout' => 'deletes the current access token only — AuthApiTest',
-        'DELETE api/v1/auth/account' => 'deletes request->user() only, requires current_password — Phase3FeaturesSecurityTest',
+        'DELETE api/v1/auth/account' => 'deletes request->user() only, requires current_password or, without a password, a fresh Google ID token of the linked account — Phase3FeaturesSecurityTest, GoogleLoginTest',
         'POST api/v1/user/demographics' => 'updates request->user() only — AdminHierarchyAndGenderSanitationTest, LmsBoundaryTest',
         'PUT api/v1/user/notification-preferences' => 'updates request->user() only — Phase3FeaturesSecurityTest',
         'POST api/v1/user/avatar' => 'photo of request->user() only — AvatarUploadTest',
@@ -84,7 +84,7 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
         'POST api/v1/auth/forgot-password' => 'public, throttle:password-forgot, same response for unknown email (BUG-041) — PasswordResetCodeTest',
         'POST api/v1/auth/verify-reset-code' => 'public, throttle:password-reset, shares the per-user attempt cap with reset-password, same 422 for unknown email — Phase2SecurityAndIntegrationTest',
         'POST api/v1/auth/reset-password' => 'public, throttle:password-reset, hashed single-use code with 5 attempts (BUG-041) — PasswordResetCodeTest',
-        'POST api/v1/auth/oauth/callback' => 'disabled: always 503 OAUTH_UNAVAILABLE until provider token verification exists — LmsBoundaryTest',
+        'POST api/v1/auth/oauth/callback' => 'public sign-in: identity only from a Google ID token verified against Google keys and our client ids; 503 without client ids — GoogleLoginTest, LmsBoundaryTest',
         'POST api/v1/track' => 'anonymous interaction log, identity only from token — WishlistTrackerIdentityTest',
         'POST api/v1/events' => 'anonymous analytics batch, actor only from Auth::id() — AnalyticsApiTest',
         'POST api/v1/webhooks/midtrans' => 'payment webhook, rejects invalid Midtrans signature_key; MIDTRANS_SERVER_KEY is enforced, fails closed when unset (BUG-029) — MidtransWebhookSignatureTest',

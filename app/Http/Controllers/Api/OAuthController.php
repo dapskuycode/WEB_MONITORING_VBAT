@@ -13,15 +13,6 @@ class OAuthController extends Controller
         private SocialLoginService $socialLoginService
     ) {}
 
-    public function callback(Request $request): JsonResponse
-    {
-        return response()->json([
-            'success' => false,
-            'error' => ['code' => 'OAUTH_UNAVAILABLE'],
-            'message' => 'SSO belum tersedia. Gunakan email dan kata sandi.',
-        ], 503);
-    }
-
     public function checkProfileStatus(Request $request): JsonResponse
     {
         $user = $request->user();
