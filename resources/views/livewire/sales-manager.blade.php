@@ -156,18 +156,39 @@
                     <div class="rounded-lg border border-slate-200 dark:border-zinc-700 p-4 text-sm space-y-2">
                         <p><b>{{ count($emailPreview['matched']) }}</b> cocok dengan akun, <b>{{ count($emailPreview['unmatched']) }}</b> tidak ditemukan, <b>{{ count($emailPreview['invalid']) }}</b> tidak valid.</p>
                         @if($emailPreview['unmatched'])
-                            <p class="{{ $muted }}">Belum punya akun (tetap disimpan, berlaku saat mendaftar dengan email itu): {{ implode(', ', array_slice($emailPreview['unmatched'], 0, 20)) }}{{ count($emailPreview['unmatched']) > 20 ? ', …' : '' }}</p>
+                            <p class="{{ $muted }}">Belum punya akun (tetap disimpan, berlaku setelah mendaftar dengan email itu dan alamatnya dikonfirmasi): {{ implode(', ', array_slice($emailPreview['unmatched'], 0, 20)) }}{{ count($emailPreview['unmatched']) > 20 ? ', …' : '' }}</p>
                         @endif
                         <button type="button" wire:click="applyEmails" class="{{ $primary }}">Terapkan ke aturan ini</button>
                     </div>
                 @endif
                 @if($emails->isNotEmpty())
+                    <p class="{{ $muted }}">Akses baru terbuka setelah alamat dikonfirmasi. Siapa pun bisa mendaftar memakai email orang lain, jadi konfirmasi hanya akun yang Anda kenali.</p>
+                    @if($unconfirmedCount > 0)
+                        <button type="button" wire:click="confirmAllAccounts({{ $unconfirmedCount }})" wire:confirm="Konfirmasi {{ $unconfirmedCount }} akun sekaligus? Lakukan hanya bila Anda sudah memeriksa daftarnya dan mengenali semua akun ini sebagai alumni. Semua kelas dalam aturan ini akan terbuka untuk mereka." class="{{ $secondary }}">Konfirmasi semua yang belum ({{ $unconfirmedCount }})</button>
+                    @endif
                     <ul class="text-sm divide-y divide-slate-100 dark:divide-zinc-800">
                         @foreach($emails as $item)
-                            <li wire:key="email-{{ $item->id }}" class="flex justify-between py-1.5"><span>{{ $item->email }}</span><button type="button" wire:click="removeEmail({{ $item->id }})" class="text-red-600 font-semibold hover:underline">Keluarkan</button></li>
+                            <li wire:key="email-{{ $item->id }}" class="flex flex-wrap justify-between gap-3 py-1.5">
+                                <span>{{ $item->email }}
+                                    <span class="{{ $muted }} block">
+                                        @if(! $item->user_id)
+                                            Belum punya akun
+                                        @else
+                                            {{ $item->email_verified_at ? 'Terkonfirmasi' : 'Belum dikonfirmasi' }} · {{ $item->user_name }}, terdaftar {{ \Illuminate\Support\Carbon::parse($item->registered_at)->format('d/m/Y') }}
+                                        @endif
+                                    </span>
+                                </span>
+                                <span class="whitespace-nowrap">
+                                    @if($item->user_id && ! $item->email_verified_at)
+                                        <button type="button" wire:click="confirmAccount({{ $item->user_id }})" wire:confirm="Konfirmasi {{ $item->email }}? Lakukan hanya bila Anda mengenali pemilik akun ini sebagai alumni. Semua kelas dalam aturan ini akan terbuka untuknya." class="{{ $link }}">Konfirmasi</button>
+                                        <span class="text-slate-300 mx-1">·</span>
+                                    @endif
+                                    <button type="button" wire:click="removeEmail({{ $item->id }})" class="text-red-600 font-semibold hover:underline">Keluarkan</button>
+                                </span>
+                            </li>
                         @endforeach
                     </ul>
-                    <p class="{{ $muted }}">Menampilkan maksimal 50 email terbaru.</p>
+                    {{ $emails->links() }}
                 @endif
             </div>
         @endif

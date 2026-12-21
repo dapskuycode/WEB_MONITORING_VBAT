@@ -57,7 +57,11 @@ class EntitlementService
 
         return [
             'has_access' => $grants->isNotEmpty(), 'state' => $state,
-            'reason' => $grants->isNotEmpty() ? 'active_entitlement' : $state,
+            'reason' => match (true) {
+                $grants->isNotEmpty() => 'active_entitlement',
+                $rules->awaitsVerification($user, $type) => 'email_unverified',
+                default => $state,
+            },
             'expires_at' => $grants->isNotEmpty() ? ($expiry ? $expiry->toIso8601String() : null) : $latest?->expires_at?->toIso8601String(),
         ];
     }

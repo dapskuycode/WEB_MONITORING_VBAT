@@ -34,13 +34,7 @@ new #[Layout('layouts.admin')] #[Title('Pengaturan Profil')] class extends Compo
 
         $validated = $this->validate($this->profileRules($user->id));
 
-        $user->fill($validated);
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-
-        $user->save();
+        $user->fill($validated)->save();
 
         Flux::toast(variant: 'success', text: __('Profil berhasil diperbarui.'));
     }

@@ -314,7 +314,11 @@ class AuthApiController extends Controller
             ]);
         }
 
-        $user->forceFill(['password' => $request->password])->setRememberToken(Str::random(60));
+        // The code was sent to this address, so using it proves the mailbox.
+        $user->forceFill([
+            'password' => $request->password,
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ])->setRememberToken(Str::random(60));
         $user->save();
         $user->tokens()->delete();
         if (Schema::hasTable('sessions')) {

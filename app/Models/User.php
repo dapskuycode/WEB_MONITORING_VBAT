@@ -63,6 +63,16 @@ class User extends Authenticatable implements PasskeyUser
         'remember_token',
     ];
 
+    protected static function booted(): void
+    {
+        // A verified address proves who owns the mailbox (alumni access depends on it), so a new address starts unverified.
+        static::updating(function (User $user) {
+            if (mb_strtolower((string) $user->email) !== mb_strtolower((string) $user->getOriginal('email'))) {
+                $user->email_verified_at = null;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

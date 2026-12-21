@@ -3,10 +3,16 @@
 namespace App\Livewire;
 
 use App\Models\AccessRule;
+use App\Models\AccessRuleEmail;
+use App\Models\AdminAuditLog;
 use App\Models\PaymentPackage;
 use App\Models\User;
 use App\Services\AuditLogService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -15,6 +21,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
+use Livewire\WithPagination;
 
 /**
  * Paket penjualan, aturan akses/promo, dan penandaan alumni.
@@ -22,6 +29,7 @@ use Livewire\WithFileUploads;
 class SalesManager extends Component
 {
     use WithFileUploads;
+    use WithPagination;
 
     public const COURSE_TYPES = ['android' => 'Android', 'iphone' => 'iPhone', 'premium' => 'Hardware Solution'];
 
@@ -288,6 +296,7 @@ class SalesManager extends Component
     public function manageEmails(int $id): void
     {
         $this->reset('emailText', 'emailFile', 'emailPreview', 'flash');
+        $this->resetPage('emailPage');
         $this->emailRuleId = AccessRule::where('audience', 'emails')->findOrFail($id)->id;
     }
 
@@ -356,6 +365,23 @@ class SalesManager extends Component
         $this->audit('access_rule.email_removed', $rule, null);
     }
 
+    public function confirmAccount(int $userId): void
+    {
+        $this->confirm($this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->whereKey($userId)->get());
+    }
+
+    /** @param int $expected number of accounts the admin saw: one that appears afterwards must be reviewed first */
+    public function confirmAllAccounts(int $expected): void
+    {
+        $users = $this->unconfirmed(AccessRule::findOrFail($this->emailRuleId))->get();
+        if ($users->count() !== $expected) {
+            $this->flash = 'Daftar akun berubah sejak halaman ini dibuka. Periksa lagi, lalu konfirmasi ulang.';
+
+            return;
+        }
+        $this->confirm($users);
+    }
+
     public function render(): View
     {
         $emailRule = $this->emailRuleId ? AccessRule::withCount('emails')->find($this->emailRuleId) : null;
@@ -364,9 +390,59 @@ class SalesManager extends Component
             'packages' => PaymentPackage::withCount('transactions')->orderBy('sort_order')->orderBy('id')->get(),
             'rules' => AccessRule::withCount('emails')->orderByDesc('is_active')->orderByDesc('id')->get(),
             'emailRule' => $emailRule,
-            'emails' => $emailRule ? $emailRule->emails()->latest('id')->limit(50)->get() : collect(),
+            'emails' => $emailRule ? $this->emailList($emailRule) : null,
+            'unconfirmedCount' => $emailRule ? $this->unconfirmed($emailRule)->count() : 0,
             'typeLabels' => self::COURSE_TYPES,
         ]);
+    }
+
+    /**
+     * Accounts on the rule's list whose address nobody has confirmed yet.
+     *
+     * @return Builder<User>
+     */
+    private function unconfirmed(AccessRule $rule): Builder
+    {
+        return User::whereNull('email_verified_at')->whereIn(DB::raw('lower(email)'), $rule->emails()->select('email'));
+    }
+
+    /**
+     * Addresses with their account, those that need a decision first.
+     *
+     * @return LengthAwarePaginator<int, AccessRuleEmail>
+     */
+    private function emailList(AccessRule $rule): LengthAwarePaginator
+    {
+        return $rule->emails()
+            ->leftJoin('users', fn ($join) => $join->on(DB::raw('lower(users.email)'), '=', 'access_rule_emails.email')->whereNull('users.deleted_at'))
+            ->select('access_rule_emails.*', 'users.id as user_id', 'users.name as user_name', 'users.created_at as registered_at', 'users.email_verified_at')
+            ->orderByRaw('case when users.id is not null and users.email_verified_at is null then 0 else 1 end')
+            ->orderByDesc('access_rule_emails.id')
+            ->paginate(50, pageName: 'emailPage');
+    }
+
+    /** @param Collection<int, User> $users */
+    private function confirm(Collection $users): void
+    {
+        $now = now();
+        DB::transaction(function () use ($users, $now) {
+            foreach ($users as $user) {
+                $user->forceFill(['email_verified_at' => $now])->save();
+                AdminAuditLog::create([
+                    'action' => 'user.email_confirmed',
+                    'actor_type' => User::class,
+                    'actor_id' => auth()->id(),
+                    'target_type' => User::class,
+                    'target_id' => $user->id,
+                    'before_state' => ['email_verified_at' => null],
+                    'after_state' => ['email_verified_at' => $now->toIso8601String(), 'access_rule_id' => $this->emailRuleId],
+                    'reason' => 'Pemilik akun dikenali oleh admin',
+                    'ip_address' => request()->ip(),
+                    'user_agent' => substr((string) request()->userAgent(), 0, 255),
+                ]);
+            }
+        });
+        $this->flash = "{$users->count()} akun dikonfirmasi.";
     }
 
     /**

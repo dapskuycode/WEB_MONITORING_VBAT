@@ -48,6 +48,17 @@ class AccessRuleService
         return $latest;
     }
 
+    /** Alamatnya cocok dengan aturan, tetapi belum terverifikasi: hanya itu yang menahan aksesnya. */
+    public function awaitsVerification(User $user, string $type): bool
+    {
+        if ($user->email_verified_at !== null) {
+            return false;
+        }
+        $verified = (clone $user)->forceFill(['email_verified_at' => now()]); // never saved
+
+        return $this->freeAccess($verified, $type) !== null || $this->renewalDue($verified, $type) !== null;
+    }
+
     /** Pernah atau sedang mendapat akses gratis untuk tipe ini. */
     public function hasStarted(User $user, string $type): bool
     {
@@ -120,7 +131,8 @@ class AccessRuleService
                 && $user->created_at->greaterThanOrEqualTo($rule->starts_at ?? $rule->activated_at ?? $rule->created_at),
             'registered_before' => $user->created_at !== null && $rule->audience_date !== null
                 && $user->created_at->lessThan($rule->audience_date->copy()->startOfDay()),
-            'emails' => $rule->emails()->where('email', mb_strtolower($user->email))->exists(),
+            // Anyone can register someone else's address, so it only counts once the mailbox or an admin confirmed it.
+            'emails' => $user->email_verified_at !== null && $rule->emails()->where('email', mb_strtolower($user->email))->exists(),
             default => false,
         };
     }
