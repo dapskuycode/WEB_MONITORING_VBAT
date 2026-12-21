@@ -313,8 +313,14 @@ class ClassDetail extends Component
             $entitlement->update($changes);
             $new = $entitlement->getAttributes();
             $premium = Entitlement::where('user_id', $entitlement->user_id)->where('package_type', Entitlement::PACKAGE_PREMIUM)
-                ->where('transaction_reference', $this->pairReference($entitlement))->first();
-            if ($premium) {
+                ->whereKeyNot($entitlement->id)
+                ->where('transaction_reference', $entitlement->transaction_reference ?? $this->pairReference($entitlement))->first();
+            // One purchase can hold two classes on one premium row, so it is only ever extended, never cut or revoked.
+            $purchased = $entitlement->transaction_reference !== null;
+            if ($premium && ! ($purchased && $action === 'entitlement.revoked')) {
+                if ($purchased && ($premium->expires_at === null || ($entitlement->expires_at !== null && $premium->expires_at->greaterThan($entitlement->expires_at)))) {
+                    $changes['expires_at'] = $premium->expires_at;
+                }
                 $premium->update($changes);
                 $new['premium_entitlement_id'] = $premium->id;
             }

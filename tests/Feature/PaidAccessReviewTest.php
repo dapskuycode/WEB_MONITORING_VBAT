@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\ClassDetail;
 use App\Livewire\SalesManager;
 use App\Models\AccessRule;
 use App\Models\AdminAuditLog;
@@ -485,5 +486,32 @@ class PaidAccessReviewTest extends TestCase
         $this->assertStringStartsWith('2027-01-01', $gate()['expires_at']);
         $this->travelTo('2027-01-02 08:00:00');
         $this->assertFalse($gate()['has_access']);
+    }
+
+    private function editAccess(User $user, string $type, string $until, string $action = 'extend'): void
+    {
+        $class = $user->entitlements()->where('package_type', $type)->sole();
+        Livewire::actingAs($this->admin())->test(ClassDetail::class, ['courseId' => Course::factory()->create(['type' => $type])->id])
+            ->set('tab', 'participants')->call('editAccess', $class->id)->set('editUntil', $until)->set('editReason', 'Kompensasi')->call($action)->assertHasNoErrors();
+    }
+
+    public function test_m3_extending_a_purchased_class_extends_its_premium(): void
+    {
+        $user = User::factory()->create();
+        $other = $user->entitlements()->create(['package_type' => 'premium', 'status' => 'active', 'expires_at' => '2027-02-01 23:59:59', 'source' => 'admin']);
+        $order = $this->order($user, $this->package('dua-kelas', 500000, ['android', 'iphone'], 365));
+        $this->hook($order, 'settlement');
+        $premium = fn () => $user->entitlements()->where('package_type', 'premium')->where('transaction_reference', $order->external_reference)->sole();
+        $date = fn () => $premium()->expires_at?->format('Y-m-d');
+
+        $this->editAccess($user, 'android', '2028-12-31');
+        $this->assertSame('2028-12-31', $date());
+        $this->editAccess($user, 'iphone', '2028-06-30');
+        $this->assertSame('2028-12-31', $date(), 'the other class still needs it');
+        $this->editAccess($user, 'android', '');
+        $this->assertNull($date());
+        $this->editAccess($user, 'iphone', '2028-06-30', 'revoke');
+        $this->assertSame('active', $premium()->status);
+        $this->assertSame('2027-02-01', $other->fresh()->expires_at->format('Y-m-d'));
     }
 }
