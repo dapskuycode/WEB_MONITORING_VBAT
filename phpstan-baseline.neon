@@ -3437,9 +3437,3 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: routes/console.php
-
-		-
-			message: '#^Parameter \#2 \$view of static method Illuminate\\Routing\\Router\:\:view\(\) expects view\-string, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: routes/web.php

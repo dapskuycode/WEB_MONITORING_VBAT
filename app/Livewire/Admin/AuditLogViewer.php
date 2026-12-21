@@ -62,7 +62,7 @@ class AuditLogViewer extends Component
 
         return view('livewire.admin.audit-log-viewer', [
             'logs' => $logs,
-            'rows' => $rows->map(fn (object $row) => [
+            'rows' => $rows->map(fn (\stdClass $row) => [
                 'key' => "{$row->source}-{$row->id}",
                 'time' => Carbon::parse($row->created_at, config('app.timezone'))->timezone('Asia/Jakarta')->format('d M Y H:i:s'),
                 'source' => $row->source === 'admin' ? 'Panel admin' : 'Sistem',
@@ -90,7 +90,7 @@ class AuditLogViewer extends Component
     {
         $data = $this->mask(json_decode((string) $json, true));
 
-        return $data === null || $data === [] ? null : json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return $data === null || $data === [] ? null : (json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: null);
     }
 
     private function mask(mixed $value): mixed

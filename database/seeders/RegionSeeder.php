@@ -46,13 +46,17 @@ class RegionSeeder extends Seeder
             }
         });
 
-        $expected = collect($data['provinces'])->sum(fn (array $province) => count($province['cities']));
+        $expected = array_sum(array_map(fn (array $province) => count($province['cities']), $data['provinces']));
         if (DB::table('cities')->count() > $expected) {
             $this->command?->warn('Ada baris kota lama yang namanya tidak cocok dengan data wilayah; periksa dan gabungkan secara manual.');
         }
     }
 
-    /** New rows take the official code as id, as the older data did, unless another row already has it. */
+    /**
+     * New rows take the official code as id, as the older data did, unless another row already has it.
+     *
+     * @param  array<string, int|string>  $values
+     */
     private function save(string $table, ?int $id, string $code, array $values): int
     {
         if ($id !== null) {
