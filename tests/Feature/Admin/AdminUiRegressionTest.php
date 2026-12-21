@@ -4,9 +4,12 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Certificate;
 use App\Models\Course;
+use App\Models\LearningMaterial;
+use App\Models\Lesson;
 use App\Models\Membership;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /** Defects found by looking at the panel in a real browser. */
@@ -30,7 +33,10 @@ class AdminUiRegressionTest extends TestCase
     public function test_analytics_shows_the_instructor_name_and_never_the_user_record(): void
     {
         $instructor = User::factory()->create(['role' => 'instructor', 'name' => 'Rina Pengajar', 'email' => 'rina@example.com']);
-        Course::factory()->create(['instructor_id' => $instructor->id]);
+        $course = Course::factory()->create(['instructor_id' => $instructor->id]);
+        // The top courses table lists only courses that someone has started.
+        $material = LearningMaterial::factory()->create(['lesson_id' => Lesson::factory()->create(['course_id' => $course->id])->id]);
+        DB::table('lms_playback_progress')->insert(['user_id' => User::factory()->create()->id, 'material_id' => $material->id, 'content_hash' => str_repeat('a', 64), 'ranges' => '[]', 'created_at' => now(), 'updated_at' => now()]);
 
         $this->actingAs($this->admin())->get(route('admin.analytics'))
             ->assertOk()
