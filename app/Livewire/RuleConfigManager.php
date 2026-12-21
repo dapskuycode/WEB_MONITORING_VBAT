@@ -56,7 +56,7 @@ class RuleConfigManager extends Component
 
         $stored = trim($this->value);
         if ($type === 'list' && $stored !== '') {
-            $stored = json_encode(array_values(array_filter(array_map('trim', explode("\n", $stored)), 'strlen')));
+            $stored = json_encode(array_values(array_filter(array_map('trim', explode("\n", $stored)), fn (string $line) => $line !== '')), JSON_THROW_ON_ERROR);
         }
         if ($stored !== '' && RuleConfig::parse($type, $stored) === null) {
             $this->addError('value', match ($type) {

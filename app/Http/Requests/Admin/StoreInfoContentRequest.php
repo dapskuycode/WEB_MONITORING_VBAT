@@ -26,7 +26,11 @@ class StoreInfoContentRequest extends FormRequest
         return self::baseRules();
     }
 
-    /** Shared with the web panel. */
+    /**
+     * Shared with the web panel.
+     *
+     * @return array<string, array<int, mixed>>
+     */
     public static function baseRules(): array
     {
         return [

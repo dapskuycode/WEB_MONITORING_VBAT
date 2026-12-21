@@ -99,6 +99,7 @@ class RuleConfig extends Model
         return self::parse((string) $this->data_type, $this->getAttributes()['value'] ?? null);
     }
 
+    /** @return list<string>|null */
     private static function parseList(string $raw): ?array
     {
         $list = json_decode($raw, true);

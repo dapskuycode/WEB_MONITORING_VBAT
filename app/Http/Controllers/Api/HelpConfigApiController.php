@@ -44,6 +44,11 @@ class HelpConfigApiController extends Controller
         $hasClass = $user && ($entitlements->accessForType($user, Course::TYPE_ANDROID)['has_access']
             || $entitlements->accessForType($user, Course::TYPE_IPHONE)['has_access']);
 
+        $features = [];
+        foreach (config('vbat.features') as $key => $default) {
+            $features[$key] = RuleConfig::value($key, $default);
+        }
+
         return response()->json([
             'success' => true,
             'data' => [
@@ -53,7 +58,7 @@ class HelpConfigApiController extends Controller
                 'community_whatsapp' => RuleConfig::setting('community_whatsapp'),
                 'supported_roles' => User::ROLES,
                 'min_app_version' => RuleConfig::setting('min_app_version'),
-                'features' => collect(config('vbat.features'))->map(fn (bool $default, string $key) => RuleConfig::value($key, $default))->all(),
+                'features' => $features,
             ],
         ]);
     }

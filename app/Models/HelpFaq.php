@@ -17,7 +17,11 @@ class HelpFaq extends Model
         'is_active',
     ];
 
-    /** Shared by the API and the web panel. */
+    /**
+     * Shared by the API and the web panel.
+     *
+     * @return array<string, array<int, string>>
+     */
     public static function rules(): array
     {
         return [

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
@@ -57,6 +58,7 @@ class ContentManager extends Component
 
     public bool $publish_now = true;
 
+    /** @var TemporaryUploadedFile|null */
     public $image = null;
 
     public ?string $image_url = null;
@@ -156,7 +158,13 @@ class ContentManager extends Component
             'published_at' => $this->publish_now ? ($item->published_at ?? now()) : null,
         ]);
         if ($this->image) {
-            $item->image_url = Storage::disk('public')->url($this->image->store('info', 'public'));
+            $path = $this->image->store('info', 'public');
+            if ($path === false) {
+                $this->addError('image', 'Gambar gagal disimpan. Coba lagi.');
+
+                return;
+            }
+            $item->image_url = Storage::disk('public')->url($path);
         } elseif ($this->remove_image) {
             $item->image_url = null;
         }
@@ -198,6 +206,10 @@ class ContentManager extends Component
         return $item->only(['slug', 'title', 'category', 'body', 'is_premium', 'external_url', 'is_featured_popup', 'published_at']);
     }
 
+    /**
+     * @param  array<string, mixed>|null  $before
+     * @param  array<string, mixed>|null  $after
+     */
     private function audit(string $action, InfoContent|LegalContent $item, ?array $before, ?array $after): void
     {
         AdminAuditLog::create([

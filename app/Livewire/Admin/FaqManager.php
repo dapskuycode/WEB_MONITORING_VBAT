@@ -25,7 +25,7 @@ class FaqManager extends Component
 
     public string $answer = '';
 
-    public $sort_order = 0;
+    public int|string $sort_order = 0;
 
     public ?string $flash = null;
 
@@ -86,6 +86,7 @@ class FaqManager extends Component
         ]);
     }
 
+    /** @param  array<string, mixed>|null  $before */
     private function audit(string $action, HelpFaq $faq, ?array $before): void
     {
         AdminAuditLog::create([
