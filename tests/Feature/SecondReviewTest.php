@@ -12,6 +12,7 @@ use App\Models\FeedConfig;
 use App\Models\PlacementConfig;
 use App\Models\Sponsor;
 use App\Models\User;
+use App\Services\AccessRuleService;
 use App\Services\EntitlementService;
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -262,5 +263,29 @@ class SecondReviewTest extends TestCase
         Livewire::actingAs($admin)->test(FeedManager::class)->set('statusFilter', 'pending')->assertSee('Promo Menunggu')->assertDontSee('Promo Tayang');
         Livewire::actingAs($admin)->test('admin.campaign-moderation')->call('setStatusFilter', 'approved')
             ->assertSee('Promo Tayang')->assertSee('Promo Lama Berjalan')->assertSee('Promo Dijeda')->assertDontSee('Promo Menunggu');
+    }
+
+    public function test_ma_editing_a_switched_off_rule_does_not_make_later_users_former_users(): void
+    {
+        $rule = AccessRule::create(['name' => 'Promo', 'audience' => 'all', 'benefit' => 'free', 'period_mode' => 'fixed', 'starts_at' => '2026-12-01 00:00:00',
+            'ends_at' => '2027-01-31 23:59:59', 'is_active' => true, 'activated_at' => '2026-12-01 00:00:00', 'offer_renewal' => true]);
+        $early = User::factory()->create(['created_at' => '2026-12-01 09:00:00']);
+        $this->travelTo('2026-12-10 10:00:00');
+        Livewire::actingAs($this->admin())->test(SalesManager::class)->call('toggleRule', $rule->id);
+        $this->assertSame('2026-12-10 10:00:00', $rule->fresh()->deactivated_at?->format('Y-m-d H:i:s'));
+
+        $this->travelTo('2026-12-15 10:00:00');
+        $late = User::factory()->create();
+        $this->travelTo('2026-12-20 10:00:00');
+        $rule->fresh()->update(['name' => 'Promo Desember']);
+
+        $rules = app(AccessRuleService::class);
+        $this->assertFalse($rules->renewalEligible($late->fresh(), 'android'));
+        $this->assertSame('locked_entitlement', app(EntitlementService::class)->accessForType($late->fresh(), 'android')['state']);
+        $this->assertTrue($rules->renewalEligible($early->fresh(), 'android'));
+        $this->assertStringStartsWith('2026-12-10', app(EntitlementService::class)->accessForType($early->fresh(), 'android')['expires_at']);
+
+        $rule->fresh()->update(['is_active' => true]);
+        $this->assertNull($rule->fresh()->deactivated_at);
     }
 }

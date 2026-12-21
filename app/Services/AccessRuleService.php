@@ -79,9 +79,9 @@ class AccessRuleService
         $rules = $this->rulesFor($user, $type, ['free'], includeSwitchedOff: true);
         foreach ($renewable ? $rules->where('offer_renewal', true) : $rules as $rule) {
             [$start, $end] = $this->window($rule, $user);
-            // shortcut: updated_at stands for the switch-off moment, add a deactivated_at column if switched-off rules get edited.
-            if (! $rule->is_active && ($end === null || $end->greaterThan($rule->updated_at))) {
-                $end = $rule->updated_at;
+            $off = $rule->is_active ? null : ($rule->deactivated_at ?? $rule->updated_at);
+            if ($off !== null && ($end === null || $end->greaterThan($off))) {
+                $end = $off;
             }
             // Someone who registered after the promo never used it. An address on the list stays an alumnus.
             if ($rule->audience !== 'emails' && $user->created_at !== null && ($start === null || $user->created_at->greaterThan($start))) {
