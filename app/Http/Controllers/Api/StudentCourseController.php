@@ -33,7 +33,7 @@ class StudentCourseController extends Controller
             $packages = $request->user()->entitlements()->pluck('package_type')->all();
             $rules = app(AccessRuleService::class);
             foreach (['android', 'iphone'] as $type) {
-                if ($rules->hasStarted($request->user(), $type)) {
+                if ($rules->hasStarted($request->user(), $type) || $rules->renewalEligible($request->user(), $type)) {
                     $packages[] = $type;
                 }
             }

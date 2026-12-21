@@ -37,15 +37,7 @@ class AccessRuleService
     /** Akses gratis dari aturan sudah habis dan admin meminta paket perpanjangan ditawarkan. */
     public function renewalDue(User $user, string $type): ?CarbonInterface
     {
-        $latest = null;
-        foreach ($this->rulesFor($user, $type, ['free']) as $rule) {
-            [, $end] = $this->window($rule, $user);
-            if ($rule->offer_renewal && $end !== null && $end->lessThanOrEqualTo(now()) && ($latest === null || $end->greaterThan($latest))) {
-                $latest = $end;
-            }
-        }
-
-        return $latest;
+        return collect($this->renewableEnds($user, $type))->filter(fn (?CarbonInterface $end) => $end !== null && $end->lessThanOrEqualTo(now()))->max();
     }
 
     /** Alamatnya cocok dengan aturan, tetapi belum terverifikasi: hanya itu yang menahan aksesnya. */
@@ -62,23 +54,44 @@ class AccessRuleService
     /** Pernah atau sedang mendapat akses gratis untuk tipe ini. */
     public function hasStarted(User $user, string $type): bool
     {
-        return $this->anyStarted($user, $this->rulesFor($user, $type, ['free']));
+        return $this->rulesFor($user, $type, ['free'])->contains(function (AccessRule $rule) use ($user) {
+            [$start] = $this->window($rule, $user);
+
+            return $start === null || $start->lessThanOrEqualTo(now());
+        });
     }
 
     /** Akses gratisnya, sedang berjalan atau sudah habis, boleh dilanjutkan dengan paket perpanjangan. */
     public function renewalEligible(User $user, string $type): bool
     {
-        return $this->anyStarted($user, $this->rulesFor($user, $type, ['free'])->where('offer_renewal', true));
+        return $this->renewableEnds($user, $type) !== [];
     }
 
-    /** @param Collection<int, AccessRule> $rules */
-    private function anyStarted(User $user, Collection $rules): bool
+    /**
+     * Akhir masa gratis dari setiap aturan yang menawarkan perpanjangan dan pernah dinikmati pengguna ini.
+     * Aturan yang pernah aktif tetap dihitung setelah dimatikan; masa gratisnya berakhir paling lambat saat itu.
+     *
+     * @return list<?CarbonInterface> null berarti tanpa batas akhir
+     */
+    private function renewableEnds(User $user, string $type): array
     {
-        return $rules->contains(function (AccessRule $rule) use ($user) {
-            [$start] = $this->window($rule, $user);
+        $ends = [];
+        foreach ($this->rulesFor($user, $type, ['free'], includeSwitchedOff: true)->where('offer_renewal', true) as $rule) {
+            [$start, $end] = $this->window($rule, $user);
+            // shortcut: updated_at stands for the switch-off moment, add a deactivated_at column if switched-off rules get edited.
+            if (! $rule->is_active && ($end === null || $end->greaterThan($rule->updated_at))) {
+                $end = $rule->updated_at;
+            }
+            // Someone who registered after the promo never used it. An address on the list stays an alumnus.
+            if ($rule->audience !== 'emails' && $user->created_at !== null && ($start === null || $user->created_at->greaterThan($start))) {
+                $start = $user->created_at;
+            }
+            if ($start === null || ($start->lessThanOrEqualTo(now()) && ($end === null || $end->greaterThan($start)))) {
+                $ends[] = $end;
+            }
+        }
 
-            return $start === null || $start->lessThanOrEqualTo(now());
-        });
+        return $ends;
     }
 
     /**
@@ -116,9 +129,11 @@ class AccessRuleService
      * @param  list<string>  $benefits
      * @return Collection<int, AccessRule>
      */
-    private function rulesFor(User $user, string $type, array $benefits): Collection
+    private function rulesFor(User $user, string $type, array $benefits, bool $includeSwitchedOff = false): Collection
     {
-        return AccessRule::where('is_active', true)->whereIn('benefit', $benefits)->get()
+        return AccessRule::whereIn('benefit', $benefits)
+            ->where(fn ($query) => $query->where('is_active', true)->when($includeSwitchedOff, fn ($query) => $query->orWhereNotNull('activated_at')))
+            ->get()
             ->filter(fn (AccessRule $rule) => $rule->covers($type) && $this->matchesAudience($rule, $user))
             ->values();
     }
