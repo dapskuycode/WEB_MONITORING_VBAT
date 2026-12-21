@@ -8,6 +8,7 @@ use App\Livewire\SalesManager;
 use App\Models\AccessRule;
 use App\Models\AdminAuditLog;
 use App\Models\Course;
+use App\Models\Entitlement;
 use App\Models\LearningMaterial;
 use App\Models\Lesson;
 use App\Models\PaymentPackage;
@@ -16,6 +17,7 @@ use App\Models\User;
 use App\Models\WebhookLog;
 use App\Services\EntitlementService;
 use App\Services\LmsHardwareGate;
+use App\Services\PaymentSettlementService;
 use Database\Seeders\AccessRuleSeeder;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -644,5 +646,45 @@ class PaidAccessReviewTest extends TestCase
         $page->call('show', $order->id)->assertDontSee('perpanjangan yang dikembalikan');
         $order->update(['status' => 'refund']);
         $page->call('show', $order->id)->assertSee('perpanjangan yang dikembalikan');
+    }
+
+    public function test_settlement_uses_the_terms_frozen_in_the_order(): void
+    {
+        $user = User::factory()->create();
+        $package = $this->android();
+        $order = $this->order($user, $package);
+        $package->update(['entitlements' => ['course_type' => ['iphone']], 'type' => 'subscription', 'access_days' => 1]);
+        $this->hook($order, 'settlement')->assertOk();
+
+        $this->assertEqualsCanonicalizing(['android', 'premium'], $user->entitlements()->pluck('package_type')->all());
+        $this->assertSame(0, $user->entitlements()->whereNotNull('expires_at')->count());
+    }
+
+    public function test_a_challenged_capture_grants_nothing(): void
+    {
+        $user = User::factory()->create();
+        $order = $this->order($user, $this->android());
+        $payload = ['status_code' => '200', 'transaction_status' => 'capture', 'gross_amount' => '800000.00'];
+        app(PaymentSettlementService::class)->apply($order, [...$payload, 'fraud_status' => 'challenge']);
+
+        $this->assertSame('pending', $order->fresh()->status);
+        $this->assertDatabaseCount('entitlements', 0);
+        $this->assertDatabaseCount('memberships', 0);
+        app(PaymentSettlementService::class)->apply($order, [...$payload, 'fraud_status' => 'accept']);
+        $this->assertSame('settlement', $order->fresh()->status);
+    }
+
+    public function test_the_payment_of_a_deleted_account_grants_only_to_that_account(): void
+    {
+        $user = User::factory()->create(['password' => 'secret123']);
+        $order = $this->order($user, $this->android());
+        $this->actingAs($user, 'sanctum')->deleteJson('/api/v1/auth/account', ['current_password' => 'secret123'])->assertOk();
+        $this->hook($order, 'settlement')->assertOk();
+
+        $this->assertSoftDeleted($user);
+        $this->assertSame('settlement', $order->fresh()->status);
+        $this->assertSame([$user->id], Entitlement::pluck('user_id')->unique()->values()->all());
+        $this->assertSame(['android', 'premium'], Entitlement::orderBy('id')->pluck('package_type')->all());
+        $this->assertDatabaseHas('memberships', ['user_id' => $user->id, 'status' => 'active', 'expires_at' => null]);
     }
 }
