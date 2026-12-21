@@ -67,6 +67,7 @@ Route::middleware(['auth'])->group(function () {
         Route::view('admin/bulk-upload', 'pages.admin.bulk-upload')->name('admin.bulk-upload');
         Route::view('admin/notifications', 'pages.admin.notifications')->name('admin.notifications');
         Route::view('admin/users', 'pages.admin.users')->name('admin.users');
+        Route::view('admin/transactions', 'pages.admin.transactions')->name('admin.transactions');
         Route::get('admin/feed', FeedManager::class)->name('admin.feed');
         Route::get('admin/rules', RuleConfigManager::class)->name('admin.rules');
         Route::get('admin/analytics', AnalyticsDashboard::class)->name('admin.analytics');

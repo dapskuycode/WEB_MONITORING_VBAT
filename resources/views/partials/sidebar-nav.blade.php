@@ -247,6 +247,21 @@
                 <span x-show="sidebarOpen" x-transition.opacity class="truncate">Akun User</span>
             </a>
 
+            @if(auth()->user()?->isSuperAdmin())
+                @foreach([['admin.transactions', 'fa-receipt', 'Transaksi']] as [$route, $icon, $label])
+                    <a
+                        href="{{ route($route) }}"
+                        wire:navigate
+                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs($route) ? 'bg-[#EBF3FE] text-[#1a68f0] dark:bg-blue-950/50 dark:text-blue-400' : 'text-slate-800 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800' }}"
+                        :class="sidebarOpen ? '' : 'justify-center px-0'"
+                        :title="!sidebarOpen ? '{{ $label }}' : ''"
+                    >
+                        <i class="fas {{ $icon }} w-5 h-5 shrink-0 {{ request()->routeIs($route) ? 'text-[#1a68f0] dark:text-blue-400' : 'text-slate-500 dark:text-zinc-400' }}"></i>
+                        <span x-show="sidebarOpen" x-transition.opacity class="truncate">{{ $label }}</span>
+                    </a>
+                @endforeach
+            @endif
+
 
         </div>
     </div>
