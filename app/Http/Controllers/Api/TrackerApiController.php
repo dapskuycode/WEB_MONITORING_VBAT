@@ -9,6 +9,7 @@ use App\Models\SponsorProduct;
 use App\Models\UserWishlist;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TrackerApiController extends Controller
 {
@@ -88,25 +89,18 @@ class TrackerApiController extends Controller
     public function toggleWishlist(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'product_id' => 'nullable|integer',
+            'product_id' => ['nullable', 'integer', Rule::exists('sponsor_products', 'id')->where('is_active', true)->whereNull('deleted_at')],
             'product_name' => 'nullable|string',
         ]);
 
         $userId = $request->user('sanctum')->id;
 
-        // Resolve product
+        // Old apps send only the name; a partial match would wishlist some other product.
         $product = null;
         if (! empty($validated['product_id'])) {
             $product = SponsorProduct::find($validated['product_id']);
-        }
-        if (! $product && $request->filled('product_name')) {
-            $pName = trim($request->input('product_name'));
-            $product = SponsorProduct::where('name', $pName)
-                ->orWhere('name', 'LIKE', '%'.$pName.'%')
-                ->first();
-            if (! $product && str_contains(strtolower($pName), 'infinix')) {
-                $product = SponsorProduct::where('name', 'LIKE', '%Infinix%')->first();
-            }
+        } elseif ($request->filled('product_name')) {
+            $product = SponsorProduct::where('name', trim($request->input('product_name')))->first();
         }
 
         if (! $product) {
