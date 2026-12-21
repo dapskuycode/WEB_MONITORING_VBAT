@@ -35,7 +35,7 @@ class BroadcastService
      */
     public function deliver(PushNotification $broadcast, array $userIds): void
     {
-        $type = $broadcast->sponsor_id !== null || $broadcast->kind === 'promo' ? 'broadcast_promo' : 'broadcast_announcement';
+        $type = $broadcast->eventType();
         foreach (User::whereKey($userIds)->get() as $user) {
             if ($this->isFor($broadcast->target_audience, $user)) {
                 $this->notifications->enqueueEvent($user->id, "broadcast:{$broadcast->id}:{$user->id}", $type, $broadcast->title, $broadcast->message,

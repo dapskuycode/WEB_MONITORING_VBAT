@@ -36,4 +36,10 @@ class PushNotification extends Model
     {
         return $this->belongsTo(Sponsor::class);
     }
+
+    /** A sponsor message is always a promo; the admin chooses between promo and announcement. */
+    public function eventType(): string
+    {
+        return $this->sponsor_id !== null || $this->kind === 'promo' ? 'broadcast_promo' : 'broadcast_announcement';
+    }
 }

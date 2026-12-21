@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\PushNotification;
+use App\Services\LmsNotificationService;
 use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,8 @@ class NotificationApiController extends Controller
                 'body' => $notif->message,
                 'target_url' => $notif->deep_link ?: null,
                 'target_audience' => $notif->target_audience,
+                // The same category as the personal inbox, so a guest sees an announcement as one too.
+                'category' => LmsNotificationService::preferenceFor($notif->eventType()),
                 'sent_at' => $notif->sent_at ? $notif->sent_at->toIso8601String() : $notif->created_at->toIso8601String(),
                 'status' => $notif->status,
                 'sponsor_name' => 'Sponsor Resmi VbatPonsel',

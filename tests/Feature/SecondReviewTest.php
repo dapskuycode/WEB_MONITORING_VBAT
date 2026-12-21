@@ -404,4 +404,16 @@ class SecondReviewTest extends TestCase
 
         $this->assertTrue(Schema::hasColumns('access_rule_emails', ['confirmed_user_id', 'confirmed_by', 'confirmed_at', 'google_conflict_at']));
     }
+
+    public function test_guests_see_the_category_of_a_broadcast(): void
+    {
+        foreach (['announcement' => null, 'promo' => null] as $kind => $sponsor) {
+            PushNotification::create(['title' => "Siaran {$kind}", 'message' => 'Isi', 'target_audience' => 'all', 'status' => 'sent', 'sent_at' => now(), 'kind' => $kind]);
+        }
+        PushNotification::create(['title' => 'Siaran sponsor', 'message' => 'Isi', 'target_audience' => 'all', 'status' => 'sent', 'sent_at' => now(), 'kind' => 'announcement', 'sponsor_id' => Sponsor::factory()->create()->id]);
+
+        $data = collect($this->getJson('/api/v1/notifications')->assertOk()->json('data'))->pluck('category', 'title')->all();
+
+        $this->assertSame(['Siaran announcement' => 'forum', 'Siaran promo' => 'promo', 'Siaran sponsor' => 'promo'], collect($data)->sortKeys()->all());
+    }
 }
