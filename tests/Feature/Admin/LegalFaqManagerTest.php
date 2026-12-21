@@ -89,6 +89,16 @@ class LegalFaqManagerTest extends TestCase
         $this->assertDatabaseCount('legal_contents', 3);
     }
 
+    public function test_the_seeded_faqs_state_the_real_watch_requirement_and_promise_no_warranty(): void
+    {
+        $this->seed(LegalContentSeeder::class);
+        $texts = HelpFaq::get()->map(fn (HelpFaq $faq) => $faq->question.' '.$faq->answer)->implode("\n");
+
+        $this->assertStringContainsString('minimal 95%', $texts);
+        $this->assertStringNotContainsString('70%', $texts);
+        $this->assertStringNotContainsStringIgnoringCase('garansi', $texts);
+    }
+
     public function test_only_super_admins_reach_the_pages(): void
     {
         foreach (['/admin/legal' => 'Teks Legal', '/admin/faqs' => 'FAQ Bantuan'] as $url => $title) {

@@ -43,11 +43,10 @@ class LegalContentSeeder extends Seeder
     ];
 
     private const FAQS = [
-        'Kenapa video tidak bisa dipercepat?' => 'Materi pokok wajib ditonton minimal 70% sebagai syarat sertifikat, jadi tombol percepat dan lewati dimatikan.',
+        'Kenapa video tidak bisa dipercepat?' => 'Materi pokok wajib ditonton minimal 95% sebagai syarat sertifikat, jadi tombol percepat dan lewati dimatikan.',
         'Kapan Hardware Solution terbuka?' => 'Panduan Hardware Solution terbuka setelah kamu menyelesaikan syarat belajar dasar di kelas terkait.',
         'Apa yang terjadi setelah Januari 2027?' => 'Sertifikat dan KTA digital tetap aktif seumur hidup, sementara akses materi video terbaru mengikuti status langganan aktif.',
         'Bagaimana memverifikasi sertifikat?' => 'Pindai QR pada sertifikat atau KTA digital untuk membuka halaman verifikasi publik resmi VBAT Ponsel.',
-        'Bagaimana cara klaim garansi baterai/LCD?' => 'Pastikan segel distributor tidak rusak. Sertakan video unboxing dan tes nyala produk lalu hubungi tim retur mitra via marketplace terkait.',
         'Metode pembayaran apa saja yang tersedia?' => 'Mendukung Transfer Bank, Virtual Account, E-Wallet, dan QRIS melalui Midtrans.',
     ];
 
