@@ -22,7 +22,7 @@ class BroadcastService
             $claimed = PushNotification::whereKey($broadcast->id)->where('status', $broadcast->status)->where('status', '!=', 'sent')
                 ->update(['status' => 'sent', 'sent_at' => now(), 'success_count' => 0, 'failure_count' => 0]);
             if ($claimed) {
-                User::select('id')->chunkById(200, fn ($users) => SendBroadcastJob::dispatch($broadcast->id, array_values($users->map(fn (User $user) => $user->id)->all())));
+                User::select('id')->chunkById(200, fn ($users) => SendBroadcastJob::dispatch($broadcast->id, array_values($users->map(fn (User $user) => $user->id)->all()))->onQueue('bulk'));
             }
         });
         $broadcast->refresh();

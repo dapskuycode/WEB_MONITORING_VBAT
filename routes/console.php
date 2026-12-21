@@ -202,7 +202,7 @@ Schedule::command('payments:sync-pending')->everyFiveMinutes()->withoutOverlappi
 
 // The one system cron entry (schedule:run) also keeps a queue worker alive, so no separate process manager is required.
 // The worker exits after 55 seconds and is started again by the next run, which also picks up newly deployed code.
-Schedule::command('queue:work --tries=3 --timeout=80 --max-time=55')->everyMinute()->withoutOverlapping(5)->runInBackground();
+Schedule::command('queue:work --queue='.implode(',', LmsNotificationService::QUEUES).' --tries=3 --timeout=80 --max-time=55')->everyMinute()->withoutOverlapping(5)->runInBackground();
 
 Schedule::call(static fn () => Cache::put('lms:scheduler-heartbeat', now()->timestamp, now()->addWeek()))
     ->everyMinute()->name('lms:scheduler-heartbeat');
@@ -237,7 +237,8 @@ Artisan::command('lms:ops-status {--wait=20 : Seconds to wait for a queue worker
     }
 
     $schedulerRunning = now()->timestamp - (int) Cache::get('lms:scheduler-heartbeat') < 180;
-    $pendingJobs = Queue::size();
+    $pendingByQueue = collect(LmsNotificationService::QUEUES)->mapWithKeys(fn (string $queue) => [$queue => Queue::size($queue)])->all();
+    $pendingJobs = array_sum($pendingByQueue);
 
     $probe = 'lms:queue-probe:'.Str::uuid();
     dispatch(static function () use ($probe) {
@@ -266,6 +267,7 @@ Artisan::command('lms:ops-status {--wait=20 : Seconds to wait for a queue worker
         'scheduler_running' => $schedulerRunning,
         'queue_worker_running' => $workerRunning,
         'pending_jobs' => $pendingJobs,
+        'pending_jobs_by_queue' => $pendingByQueue,
         'failed_jobs' => $failedJobs,
         'antivirus_configured' => filled(config('lms.clamscan_binary')),
         'quarantine_uploads' => $quarantine,

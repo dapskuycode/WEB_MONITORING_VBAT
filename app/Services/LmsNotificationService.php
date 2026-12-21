@@ -98,6 +98,18 @@ class LmsNotificationService
         };
     }
 
+    /** Worker order: a broadcast to thousands must never hold up a payment or access message. */
+    public const QUEUES = ['priority', 'default', 'bulk'];
+
+    public static function queueFor(string $eventType): string
+    {
+        return match (true) {
+            str_starts_with($eventType, 'payment_'), str_starts_with($eventType, 'access_') => 'priority',
+            str_starts_with($eventType, 'broadcast_'), $eventType === 'info_published' => 'bulk',
+            default => 'default',
+        };
+    }
+
     /**
      * Notify many users in the background, each at most once per key.
      *
@@ -106,7 +118,7 @@ class LmsNotificationService
     public function notifyUsers(Builder $users, string $key, string $eventType, string $title, string $body, string $deepLink): void
     {
         $users->select('id')->chunkById(200, function ($chunk) use ($key, $eventType, $title, $body, $deepLink) {
-            NotifyUsersJob::dispatch(array_values($chunk->map(fn (User $user) => $user->id)->all()), $key, $eventType, $title, $body, $deepLink);
+            NotifyUsersJob::dispatch(array_values($chunk->map(fn (User $user) => $user->id)->all()), $key, $eventType, $title, $body, $deepLink)->onQueue('bulk');
         });
     }
 
@@ -163,7 +175,7 @@ class LmsNotificationService
             return $this->formatDispatch(DB::table('lms_notification_dispatches')->where('event_key', $eventKey)->sharedLock()->sole(), true);
         }
 
-        DispatchLmsNotificationJob::dispatch($dispatchId)->afterCommit();
+        DispatchLmsNotificationJob::dispatch($dispatchId)->onQueue(self::queueFor($eventType))->afterCommit();
 
         $row = DB::table('lms_notification_dispatches')->where('id', $dispatchId)->first();
 

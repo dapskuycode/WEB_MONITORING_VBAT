@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\DispatchLmsNotificationJob;
+use App\Jobs\NotifyUsersJob;
+use App\Jobs\SendBroadcastJob;
 use App\Livewire\Admin\UserManager;
 use App\Livewire\FeedManager;
 use App\Livewire\SalesManager;
@@ -11,17 +14,22 @@ use App\Models\Campaign;
 use App\Models\FeedConfig;
 use App\Models\PaymentPackage;
 use App\Models\PlacementConfig;
+use App\Models\PushNotification;
 use App\Models\Sponsor;
 use App\Models\User;
 use App\Services\AccessRuleService;
+use App\Services\BroadcastService;
 use App\Services\EntitlementService;
+use App\Services\LmsNotificationService;
 use Firebase\JWT\JWT;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -304,5 +312,32 @@ class SecondReviewTest extends TestCase
         $checkout()->assertCreated()->assertJsonPath('data.amount', 800000)->assertJsonPath('data.package_price', 800000);
         $package->update(['price' => 700000]);
         $checkout()->assertOk()->assertJsonPath('data.amount', 800000)->assertJsonPath('data.package_price', 700000);
+    }
+
+    public function test_mc_payment_and_access_messages_use_their_own_queue(): void
+    {
+        Queue::fake();
+        $service = app(LmsNotificationService::class);
+        $user = User::factory()->create();
+
+        $service->enqueueEvent($user->id, 'payment:1:settled', 'payment_settled', 'Pembayaran berhasil', 'Isi', '/');
+        $service->enqueueEvent($user->id, 'access:1', 'access_expiring', 'Akses', 'Isi', '/');
+        $service->enqueueEvent($user->id, 'grade:1', 'quiz_graded', 'Nilai', 'Isi', '/');
+        $service->notifyUsers(User::query(), 'info:1', 'info_published', 'Info', 'Isi', '/');
+        app(BroadcastService::class)->dispatch(PushNotification::create(['title' => 'Siaran', 'message' => 'Isi', 'target_audience' => 'all', 'status' => 'pending', 'kind' => 'announcement']));
+
+        Queue::assertPushedOn('priority', DispatchLmsNotificationJob::class, fn ($job) => true);
+        $this->assertSame(2, Queue::pushed(DispatchLmsNotificationJob::class, fn ($job) => $job->queue === 'priority')->count());
+        Queue::assertPushedOn('default', DispatchLmsNotificationJob::class);
+        Queue::assertPushedOn('bulk', NotifyUsersJob::class);
+        Queue::assertPushedOn('bulk', SendBroadcastJob::class);
+    }
+
+    public function test_mc_the_scheduled_worker_takes_the_priority_queue_first_and_ops_status_counts_every_queue(): void
+    {
+        $worker = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains((string) $event->command, 'queue:work'));
+        $this->assertStringContainsString('--queue=priority,default,bulk', (string) $worker->command);
+
+        $this->artisan('lms:ops-status', ['--wait' => 0])->expectsOutputToContain('"pending_jobs_by_queue"')->assertSuccessful();
     }
 }

@@ -214,7 +214,7 @@ Cron staging (sekali; periksa dengan `sudo crontab -u www -l`):
 30 2 * * * cd /www/wwwroot/vbat-staging && BACKUP_DIR=/www/backup/vbat-staging scripts/backup.sh >> /www/backup/vbat-staging/backup.log 2>&1
 ```
 
-Satu entri `schedule:run` menjalankan semuanya: `queue:work` (keluar setelah 55 detik, dijalankan lagi tiap menit, sekaligus memuat kode baru), `payments:sync-pending` (5 menit), `notifications:send-scheduled` (menit), `notifications:access-expiry` (jam 09.00-23.00 WIB), `notifications:streak-reminder` (jam 19.00-23.00 WIB), `lms:expire-quiz-attempts`, `lms:scan-uploads` (menit), `lms:send-assignment-reminders` (jam), `lms:cleanup-offline-licenses` (15 menit), dan detak `lms:scheduler-heartbeat`. Periksa dengan `art schedule:list` (10 baris). Gunakan path PHP penuh di cron bila `php` tidak ada di PATH cron. **[BELUM DIVERIFIKASI: cron server]**
+Satu entri `schedule:run` menjalankan semuanya: `queue:work --queue=priority,default,bulk` (keluar setelah 55 detik, dijalankan lagi tiap menit, sekaligus memuat kode baru; antrean `priority` berisi pesan pembayaran dan masa akses dan selalu diambil lebih dulu, `bulk` berisi siaran dan pengumuman info sehingga siaran ke ribuan orang tidak menahan pesan pembayaran), `payments:sync-pending` (5 menit), `notifications:send-scheduled` (menit), `notifications:access-expiry` (jam 09.00-23.00 WIB), `notifications:streak-reminder` (jam 19.00-23.00 WIB), `lms:expire-quiz-attempts`, `lms:scan-uploads` (menit), `lms:send-assignment-reminders` (jam), `lms:cleanup-offline-licenses` (15 menit), dan detak `lms:scheduler-heartbeat`. Periksa dengan `art schedule:list` (10 baris). Gunakan path PHP penuh di cron bila `php` tidak ada di PATH cron. **[BELUM DIVERIFIKASI: cron server]**
 
 ## A4. Langkah admin (setelah deploy)
 
@@ -247,7 +247,7 @@ Ganti `$URL` dengan `http://157.173.97.6:8088` (staging). Bagian B memakai `http
 | Rute partner | `curl -s -o /dev/null -w '%{http_code}\n' "$URL/api/v1/sponsors/partners"` | `200` (bukan 500) |
 | Tanpa stack trace | `curl -s "$URL/rute-yang-tidak-ada"` | Halaman 404 biasa, tanpa jejak kode |
 | Migrasi | `art migrate:status --pending` | Tidak ada baris tertunda |
-| Penjadwal dan worker | `art lms:ops-status` | JSON dengan `"scheduler_running": true`, `"queue_worker_running": true`, `"problems": []`. `push_authenticated` hanya `true` bila FCM sudah diisi; sebelum itu `problems` memuat pesan FCM |
+| Penjadwal dan worker | `art lms:ops-status` | JSON dengan `"scheduler_running": true`, `"queue_worker_running": true`, `"problems": []`, dan `pending_jobs_by_queue` per antrean (`priority` harus mendekati 0; `bulk` boleh tinggi sesaat setelah siaran). `push_authenticated` hanya `true` bila FCM sudah diisi; sebelum itu `problems` memuat pesan FCM |
 | Jadwal | `art schedule:list` | 10 tugas |
 | Cadangan terjadwal | Esok pagi: `ls -l "$BACKUP_DIR"` | Berkas hari itu ada; `backup.log` berakhir `OK:` |
 | Tautan aplikasi | `curl -s -o /dev/null -w '%{http_code}\n' "$URL/.well-known/assetlinks.json"` | `404` selama `VBAT_ANDROID_SHA256` kosong; `200` berisi JSON sesudah diisi |

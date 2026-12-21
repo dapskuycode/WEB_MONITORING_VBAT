@@ -68,7 +68,8 @@ class BroadcastTest extends TestCase
 
     private function work(): void
     {
-        $this->artisan('queue:work', ['--stop-when-empty' => true, '--tries' => 3, '--sleep' => 0, '--memory' => 2048])->run();
+        // The same queues, in the same order, as the scheduled worker.
+        $this->artisan('queue:work', ['--queue' => implode(',', LmsNotificationService::QUEUES), '--stop-when-empty' => true, '--tries' => 3, '--sleep' => 0, '--memory' => 2048])->run();
     }
 
     /** @param array<string, mixed> $attributes */
