@@ -295,17 +295,17 @@
                         @error('placementType') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="placement-slots" class="block text-sm font-medium text-gray-700">Jumlah iklan yang tampil sekaligus *</label>
+                        <label for="placement-slots" class="block text-sm font-medium text-gray-700">Jumlah iklan yang tampil sekaligus, 1 sampai 20 *</label>
                         <input id="placement-slots" type="number" wire:model="placementMaxSlots" min="1" max="20" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                         @error('placementMaxSlots') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="placement-interval" class="block text-sm font-medium text-gray-700">Frekuensi: satu iklan setiap berapa item (kosong = bawaan aplikasi)</label>
+                        <label for="placement-interval" class="block text-sm font-medium text-gray-700">Frekuensi: satu iklan setiap berapa item, 1 sampai 100 (kosong = setiap 10 item)</label>
                         <input id="placement-interval" type="number" wire:model="placementInterval" min="1" max="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                         @error('placementInterval') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="placement-probability" class="block text-sm font-medium text-gray-700">Peluang tampil (%) *</label>
+                        <label for="placement-probability" class="block text-sm font-medium text-gray-700">Ikuti bobot kampanye (%) *</label>
                         <input id="placement-probability" type="range" wire:model.live="placementProbability" min="0" max="100" class="w-full">
                         <p class="text-sm text-gray-600 mt-1">{{ $placementProbability }}%</p>
                         @error('placementProbability') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
@@ -329,7 +329,7 @@
                             <div class="flex justify-between items-start">
                                 <div class="flex-1">
                                     <h3 class="font-medium">{{ \App\Livewire\FeedManager::PLACEMENTS[$config->placement_type] ?? $config->placement_type }}{{ $config->tier_id ? ' (khusus tier)' : '' }}</h3>
-                                    <p class="text-xs text-gray-600">Maks. {{ $config->max_slots }} iklan · peluang {{ (int) round($config->target_probability * 100) }}%{{ $config->insertion_interval ? ' · setiap '.$config->insertion_interval.' item' : '' }}</p>
+                                    <p class="text-xs text-gray-600">Maks. {{ $config->max_slots }} iklan · ikuti bobot {{ (int) round($config->target_probability * 100) }}%{{ $config->insertion_interval ? ' · setiap '.$config->insertion_interval.' item' : '' }}</p>
                                     @if(! $config->is_active)
                                         <span class="inline-block px-2 py-1 text-xs bg-gray-200 text-gray-700 rounded mt-1">Nonaktif</span>
                                     @endif
@@ -373,12 +373,12 @@
                         @error('feedBannerType') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="feed-interval" class="block text-sm font-medium text-gray-700">Frekuensi: satu banner setiap berapa item *</label>
+                        <label for="feed-interval" class="block text-sm font-medium text-gray-700">Frekuensi: satu banner setiap berapa item, 1 sampai 100 *</label>
                         <input id="feed-interval" type="number" wire:model="feedInterval" min="1" max="100" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                         @error('feedInterval') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label for="feed-max" class="block text-sm font-medium text-gray-700">Banner paling banyak per halaman *</label>
+                        <label for="feed-max" class="block text-sm font-medium text-gray-700">Banner paling banyak per halaman, 0 sampai 20 *</label>
                         <input id="feed-max" type="number" wire:model="feedMaxBanners" min="0" max="20" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                         @error('feedMaxBanners') <span class="text-red-600 text-sm">{{ $message }}</span> @enderror
                     </div>
@@ -395,7 +395,7 @@
 
             <div class="bg-white p-6 rounded-lg shadow">
                 <h2 class="text-lg font-semibold mb-4">Daftar Konfigurasi Feed</h2>
-                <p class="text-xs text-gray-600 mb-3">Per feed, aplikasi memakai baris aktif pertama.</p>
+                <p class="text-xs text-gray-600 mb-3">Setiap feed punya satu baris aktif: menyimpan baris baru untuk sebuah feed menonaktifkan baris lain feed itu.</p>
                 <div class="space-y-2">
                     @forelse($feedConfigs as $config)
                         <div class="border rounded-lg p-3 hover:bg-gray-50" wire:key="feed-{{ $config->id }}">

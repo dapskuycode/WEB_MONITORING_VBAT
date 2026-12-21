@@ -430,8 +430,10 @@ class CampaignApiController extends Controller
         int $defaultMaxSlots,
         ?int $defaultInterval,
     ): array {
+        // The general row (saved on Feed Beranda) comes before rows of a sponsor tier.
         $config = PlacementConfig::active()
             ->where('placement_type', $configType)
+            ->orderByRaw('case when tier_id is null then 0 else 1 end')
             ->orderBy('sort_order')
             ->first();
 

@@ -9,6 +9,7 @@ use App\Models\PlacementConfig;
 use App\Models\Sponsor;
 use App\Models\SponsorProduct;
 use App\Support\CampaignMediaRules;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -72,6 +73,17 @@ class FeedManager extends Component
     public const FEEDS = ['home' => 'Beranda', 'shop' => 'Belanja'];
 
     public const FEED_BANNERS = ['hero_slider' => 'Hero Slider', 'shop_horizontal' => 'Banner Horizontal', 'card_slider' => 'Card Slider', 'popup_modal' => 'Pop-Up Iklan'];
+
+    /** The column default of placement_configs.insertion_interval. */
+    public const DEFAULT_PLACEMENT_INTERVAL = 10;
+
+    /** @return array<string, string> one message for every way a number can be wrong */
+    private static function rangeMessages(string $field, string $label, int $min, int $max, string $extra = ''): array
+    {
+        $message = "{$label} harus angka bulat antara {$min} dan {$max}{$extra}.";
+
+        return collect(['required', 'integer', 'min', 'max'])->mapWithKeys(fn (string $rule) => ["{$field}.{$rule}" => $message])->all();
+    }
 
     // PlacementConfig properties
     public $selectedPlacementId = null;
@@ -326,18 +338,24 @@ class FeedManager extends Component
             'placementProbability' => 'required|integer|min:0|max:100',
             'placementMaxSlots' => 'required|integer|min:1|max:20',
             'placementInterval' => 'nullable|integer|min:1|max:100',
-        ], attributes: ['placementMaxSlots' => 'jumlah iklan', 'placementInterval' => 'frekuensi']);
+        ], [
+            ...self::rangeMessages('placementProbability', 'Ikuti bobot kampanye', 0, 100),
+            ...self::rangeMessages('placementMaxSlots', 'Jumlah iklan', 1, 20),
+            ...self::rangeMessages('placementInterval', 'Frekuensi', 1, 100, ', atau kosong untuk setiap '.self::DEFAULT_PLACEMENT_INTERVAL.' item'),
+        ]);
 
-        // One general row per placement (tier_id null), the row the banner endpoints read.
-        $config = $this->selectedPlacementId
-            ? PlacementConfig::whereKey($this->selectedPlacementId)->firstOrFail()
+        // A row of a sponsor tier is edited in place; otherwise the general row of the type, the one the app reads first.
+        $selected = $this->selectedPlacementId ? PlacementConfig::whereKey($this->selectedPlacementId)->first() : null;
+        $config = $selected && $selected->tier_id !== null
+            ? $selected
             : PlacementConfig::firstOrNew(['placement_type' => $this->placementType, 'tier_id' => null]);
         $config->fill([
             'placement_type' => $this->placementType,
             'is_active' => (bool) $this->placementEnabled,
             'target_probability' => $this->placementProbability / 100,
             'max_slots' => (int) $this->placementMaxSlots,
-            'insertion_interval' => $this->placementInterval === null || $this->placementInterval === '' ? null : (int) $this->placementInterval,
+            // The column is NOT NULL: empty means the column's own default.
+            'insertion_interval' => in_array($this->placementInterval, [null, ''], true) ? self::DEFAULT_PLACEMENT_INTERVAL : (int) $this->placementInterval,
         ])->save();
 
         session()->flash('message', 'Penempatan disimpan.');
@@ -381,18 +399,31 @@ class FeedManager extends Component
             'feedBannerType' => ['required', 'string', 'in:'.implode(',', array_keys(self::FEED_BANNERS))],
             'feedInterval' => 'required|integer|min:1|max:100',
             'feedMaxBanners' => 'required|integer|min:0|max:20',
-        ], attributes: ['feedInterval' => 'frekuensi', 'feedMaxBanners' => 'jumlah banner']);
+        ], [
+            ...self::rangeMessages('feedInterval', 'Frekuensi', 1, 100),
+            ...self::rangeMessages('feedMaxBanners', 'Jumlah banner', 0, 20),
+        ]);
 
-        $config = $this->selectedFeedId
-            ? FeedConfig::whereKey($this->selectedFeedId)->firstOrFail()
-            : FeedConfig::firstOrNew(['feed_type' => $this->feedType, 'banner_type' => $this->feedBannerType]);
-        $config->fill([
-            'feed_type' => $this->feedType,
-            'banner_type' => $this->feedBannerType,
-            'is_active' => (bool) $this->feedEnabled,
-            'insertion_interval' => (int) $this->feedInterval,
-            'max_banners' => (int) $this->feedMaxBanners,
-        ])->save();
+        // The feed reads its first active row, so one feed keeps one active row: the row of this banner type if it
+        // exists (the unique key), else the row being edited or the one in use.
+        DB::transaction(function () {
+            $rows = fn () => FeedConfig::where('feed_type', $this->feedType);
+            $selected = $this->selectedFeedId ? $rows()->whereKey($this->selectedFeedId)->first() : null;
+            $config = $rows()->where('banner_type', $this->feedBannerType)->first()
+                ?? $selected
+                ?? $rows()->active()->orderBy('sort_order')->first()
+                ?? new FeedConfig;
+            $config->fill([
+                'feed_type' => $this->feedType,
+                'banner_type' => $this->feedBannerType,
+                'is_active' => (bool) $this->feedEnabled,
+                'insertion_interval' => (int) $this->feedInterval,
+                'max_banners' => (int) $this->feedMaxBanners,
+            ])->save();
+            if ($config->is_active) {
+                $rows()->whereKeyNot($config->id)->update(['is_active' => false]);
+            }
+        });
 
         session()->flash('message', 'Konfigurasi feed disimpan.');
         $this->resetFeedForm();

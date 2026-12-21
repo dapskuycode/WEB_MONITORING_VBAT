@@ -22,8 +22,10 @@ class PlacementSelectionService
     public function select(string $placementType, ?int $tierId = null, int $slots = 0): Collection
     {
         // 1. Get active config for this placement type
+        // Without a tier, the general row (the one the Feed Beranda page saves) comes first.
         $configQuery = PlacementConfig::active()
             ->where('placement_type', $placementType)
+            ->orderByRaw('case when tier_id is null then 0 else 1 end')
             ->orderBy('sort_order');
 
         if ($tierId !== null) {
@@ -120,8 +122,9 @@ class PlacementSelectionService
             return $candidates;
         }
 
-        // Calculate weights adjusted by target probability
-        $totalWeight = $candidates->sum('weight');
+        // Weights can be 0 (allowed by the admin and sponsor APIs) or missing: never divide by their sum then.
+        $weightOf = fn (Campaign $c): float => max(0.0, (float) $c->weight);
+        $totalWeight = $candidates->sum($weightOf);
         if ($totalWeight <= 0) {
             // Equal probability if all weights are 0
             return $candidates->random(min($maxSlots, $candidates->count()));
@@ -133,8 +136,8 @@ class PlacementSelectionService
         for ($i = 0; $i < $maxSlots && $remaining->isNotEmpty(); $i++) {
             // Calculate adjusted probabilities
             $remainingCount = $remaining->count();
-            $adjustedWeights = $remaining->mapWithKeys(function (Campaign $c) use ($targetProbability, $totalWeight, $remainingCount) {
-                $baseProb = ($c->weight / $totalWeight);
+            $adjustedWeights = $remaining->mapWithKeys(function (Campaign $c) use ($targetProbability, $totalWeight, $remainingCount, $weightOf) {
+                $baseProb = $totalWeight > 0 ? $weightOf($c) / $totalWeight : 1.0 / $remainingCount;
                 // Blend with target probability: higher tiers get closer to target_probability
                 $adjusted = $baseProb * $targetProbability + (1 - $targetProbability) / $remainingCount;
 
@@ -143,7 +146,7 @@ class PlacementSelectionService
 
             // Normalize
             $weightSum = $adjustedWeights->sum();
-            $normalized = $adjustedWeights->map(fn ($w) => $w / $weightSum);
+            $normalized = $weightSum > 0 ? $adjustedWeights->map(fn ($w) => $w / $weightSum) : $adjustedWeights->map(fn () => 1.0 / $remainingCount);
 
             // Probabilistic pick
             $pickedId = $this->pickByProbability($normalized);
@@ -153,7 +156,7 @@ class PlacementSelectionService
                 $selected->push($picked);
                 $remaining->forget($pickedId);
                 // Recalculate total weight
-                $totalWeight = $remaining->sum('weight');
+                $totalWeight = $remaining->sum($weightOf);
             }
         }
 
