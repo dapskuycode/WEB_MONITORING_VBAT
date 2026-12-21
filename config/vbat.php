@@ -17,6 +17,13 @@ return [
     // Switch for Google sign-in; it also needs services.google.client_ids.
     'google_login_enabled' => true,
 
+    // Android App Links (/.well-known/assetlinks.json): the release and Play App Signing SHA-256 fingerprints, comma separated.
+    // Both values are needed; until then the file answers 404.
+    'app_links' => [
+        'android_package' => (string) (env('VBAT_ANDROID_PACKAGE') ?: 'id.nawa.vbat.vbat_ponsel'),
+        'android_sha256' => array_values(array_filter(array_map('trim', explode(',', (string) env('VBAT_ANDROID_SHA256'))))),
+    ],
+
     'popular_searches' => ['LCD iPhone', 'IC Power', 'Solder Uap', 'Skema Android', 'Baterai Original', 'Multimeter'],
 
     'features' => [

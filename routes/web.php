@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AnalyticsExportController;
+use App\Http\Controllers\AssetLinksController;
 use App\Http\Controllers\LmsPreviewController;
 use App\Http\Controllers\PublicVerificationController;
 use App\Livewire\AnalyticsDashboard;
@@ -98,6 +99,8 @@ Route::middleware(['auth'])->group(function () {
         })->name('sponsor.campaigns');
     });
 });
+
+Route::get('/.well-known/assetlinks.json', AssetLinksController::class)->name('assetlinks');
 
 Route::get('/verify/{code}', [PublicVerificationController::class, 'verifyCertificate'])
     ->middleware('throttle:30,1')
