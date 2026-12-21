@@ -27,11 +27,6 @@ class CertificateService
         return $certificate;
     }
 
-    public static function revokeCertificate(Certificate $certificate, ?string $reason = null): Certificate
-    {
-        return app(LmsCredentialService::class)->revoke(auth()->user(), $certificate->id, $reason ?? 'Peninjauan administrasi sertifikat.');
-    }
-
     public static function getVerificationUrl(Certificate $certificate): string
     {
         $signature = hash_hmac('sha256', $certificate->certificate_number, config('app.key'));
