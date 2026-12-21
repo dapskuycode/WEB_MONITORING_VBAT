@@ -22,6 +22,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
@@ -595,6 +596,17 @@ class PaidAccessReviewTest extends TestCase
         $this->assertSame('VBAT-active', $cards['active']->fresh()->membership_number);
         $this->assertSame('suspended', $cards['suspended']->fresh()->status);
         $this->artisan('payments:backfill-grants', ['--apply' => true])->expectsOutputToContain('Completed: 0')->assertSuccessful();
+    }
+
+    /** SQLite has no 2038 limit, so this only proves that the column change keeps data and indexes. */
+    public function test_m12_access_may_end_after_2038(): void
+    {
+        $entitlement = User::factory()->create()->entitlements()->create(['package_type' => 'android', 'expires_at' => '2040-05-01 23:59:59', 'source' => 'admin']);
+        $migration = require database_path('migrations/2026_12_22_110000_allow_entitlements_to_end_after_2038.php');
+        $migration->up();
+
+        $this->assertSame('2040-05-01 23:59:59', $entitlement->fresh()->expires_at->format('Y-m-d H:i:s'));
+        $this->assertTrue(Schema::hasIndex('entitlements', ['user_id', 'package_type', 'status']));
     }
 
     public function test_m13_a_killed_sync_blocks_the_next_one_for_10_minutes_at_most(): void
