@@ -53,7 +53,7 @@ class SearchApiController extends Controller
                 ];
             })->values();
 
-        $courses = Course::query()
+        $courses = Course::published()
             ->where(function ($sub) use ($q) {
                 $sub->where('title', 'like', "%{$q}%")
                     ->orWhere('description', 'like', "%{$q}%");
@@ -64,7 +64,7 @@ class SearchApiController extends Controller
                 'id' => $c->id,
                 'title' => $c->title,
                 'description' => $c->description,
-                'course_type' => $c->course_type ?? 'free',
+                'course_type' => $c->type,
             ])->values();
 
         $partners = Sponsor::query()

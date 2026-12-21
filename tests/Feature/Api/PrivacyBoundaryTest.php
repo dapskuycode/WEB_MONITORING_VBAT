@@ -226,6 +226,16 @@ class PrivacyBoundaryTest extends TestCase
         $this->assertSame('Admin Utama', User::findOrFail($admin->id)->name);
     }
 
+    public function test_search_returns_published_courses_with_their_real_type(): void
+    {
+        $iphone = Course::factory()->iphone()->create(['title' => 'Servis Layar']);
+        Course::factory()->create(['title' => 'Servis Draf', 'status' => 'draft']);
+        Course::factory()->create(['title' => 'Servis Arsip', 'archived_at' => now()]);
+
+        $this->getJson('/api/v1/search?q=Servis')->assertOk()->assertJsonCount(1, 'data.courses')
+            ->assertJsonPath('data.courses.0.id', $iphone->id)->assertJsonPath('data.courses.0.course_type', 'iphone');
+    }
+
     public function test_feed_products_carry_the_discount_percentage(): void
     {
         $sponsor = Sponsor::factory()->create(['is_active' => true]);
