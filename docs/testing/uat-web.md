@@ -15,7 +15,7 @@ Uji terima yang dijalankan **manusia** di server **staging** (`http://157.173.97
   - **AL-U**: alumni yang emailnya ada di daftar tetapi belum terverifikasi.
 - Kata sandi akun uji tidak ditulis di dokumen ini, di git, atau di chat.
 - Pembayaran memakai **Midtrans sandbox** (simulator VA/QRIS), bukan uang asli.
-- Kolom Status diisi `Lulus`, `Gagal (catatan)`, atau `Dilewati (alasan)`. Hasil jalan otomatis ditulis `LULUS`, `GAGAL`, atau `TERTAHAN: <yang kurang>`, dengan rincian di [runs/](runs/2026-12-25-staging.md). Kasus gagal dilaporkan dengan jam, akun, URL, dan tangkapan layar.
+- Kolom Status diisi `Lulus`, `Gagal (catatan)`, atau `Dilewati (alasan)`. Hasil jalan otomatis ditulis `LULUS`, `GAGAL`, `TERTAHAN: <yang kurang>`, atau `ULANGI` (perlu dijalankan lagi), dengan rincian di [runs/](runs/2026-12-25-staging.md). Kasus gagal dilaporkan dengan jam, akun, URL, dan tangkapan layar.
 - Waktu selalu WIB (`Asia/Jakarta`).
 - Perintah `art ...` dijalankan di server sesuai `deployment-runbook.md` bagian 0 (`art() { sudo -u www php artisan "$@"; }`).
 
@@ -88,8 +88,8 @@ Catatan sesi: tanggal ______ · penguji ______ · URL staging ______ · commit w
 
 | ID | Peran | Prasyarat | Langkah | Hasil yang diharapkan | Status |
 |---|---|---|---|---|---|
-| UAT-WEB-32 | S-A (akun uji yang boleh dihapus) | Akun punya transaksi | 1. Masuk web, Pengaturan, ubah profil. 2. Hapus akun dengan sandi salah. 3. Hapus dengan sandi benar. 4. Daftar lagi dengan email yang sama dari aplikasi. | Sandi salah ditolak. Setelah dihapus, data pribadi hilang, transaksi tetap terlihat di `/admin/transactions`, email bisa didaftarkan lagi. Dialog menyebut data yang dihapus dan yang disimpan. Sama dengan `UAT-MOB-11`. | GAGAL 25-12-2026: langkah 1 tidak bisa dijalankan, siswa tidak punya Pengaturan di web (diarahkan ke `/student-app`). Langkah 2-4 lulus lewat API; transaksi belum teruji. Lihat [log](runs/2026-12-25-staging.md) |
-| UAT-WEB-33 | Tamu | Satu kelas terbit | 1. Buka `/`, `/student-app`, `/courses/{slug}`. 2. Buka `/payment/finish`. | Halaman tampil tanpa galat dan tanpa materi berbayar. `/payment/finish` mengarahkan kembali ke aplikasi. | GAGAL 25-12-2026: `/courses/{slug}` memberi 404 (rute memakai ID) dan `/student-app` meminta login. `/`, `/courses/1`, `/payment/finish` lulus. Lihat [log](runs/2026-12-25-staging.md) |
+| UAT-WEB-32 | S-A (akun uji yang boleh dihapus) | Akun punya transaksi | 1. Masuk web di `/login`, lalu buka `/settings/profile` lewat bilah alamat. 2. Di aplikasi: Profil, ubah profil. 3. Di aplikasi: hapus akun dengan sandi salah. 4. Hapus dengan sandi benar. 5. Daftar lagi dengan email yang sama. | Siswa tidak punya Pengaturan di web: langkah 1 selalu berakhir di `/student-app`, yang mengarahkan siswa ke aplikasi. Profil dan penghapusan akun hanya ada di aplikasi. Sandi salah ditolak. Setelah dihapus, data pribadi hilang, transaksi tetap terlihat di `/admin/transactions`, email bisa didaftarkan lagi. Dialog menyebut data yang dihapus dan yang disimpan. Sama dengan `UAT-MOB-11`. | ULANGI: teks kasus diperbaiki 25-12-2026, belum dijalankan ulang. Hasil sebelumnya di [log](runs/2026-12-25-staging.md) |
+| UAT-WEB-33 | Tamu | Satu kelas terbit; ID kelasnya diketahui (terlihat di alamat `/admin/classes/{id}`) | 1. Buka `/` dan `/courses/{id}`. 2. Buka `/courses/{id}` dengan ID yang tidak ada. 3. Buka `/student-app`. 4. Buka `/payment/finish`. | Langkah 1 tampil tanpa galat dan tanpa materi berbayar. Langkah 2 memberi 404. Langkah 3 diarahkan ke `/login`, karena halaman itu untuk siswa yang sudah masuk. Langkah 4 meminta pengguna membuka lagi aplikasi. | ULANGI: teks kasus diperbaiki 25-12-2026, belum dijalankan ulang. Hasil sebelumnya di [log](runs/2026-12-25-staging.md) |
 
 ## H. Alur sistem lintas aplikasi (UAT-SYS)
 

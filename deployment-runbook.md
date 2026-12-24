@@ -411,7 +411,9 @@ Daftar nama kunci; nilai diisi di server saja (`chmod 600 .env`, pemilik `www`).
 | Pemindai | `LMS_CLAMSCAN_BINARY`, `LMS_PDFINFO_BINARY`, `LMS_ALLOW_UNSCANNED_UPLOADS=false`, `LMS_AUTO_SCAN_ON_UPLOAD` |
 | Lain | `YOUTUBE_API_KEY` (pemeriksaan publikasi video di server) |
 
-Unggahan: PHP-FPM `upload_max_filesize` dan `post_max_size` serta nginx `client_max_body_size` minimal 25 MB (tugas boleh sampai 20 MB per berkas, PDF 10 MB).
+Unggahan: PHP-FPM `upload_max_filesize` dan `post_max_size` minimal 25 MB (tugas boleh sampai 20 MB per berkas, PDF 10 MB).
+
+Vhost nginx staging **dan** produksi wajib memuat `client_max_body_size 50m;`. Tanpa baris itu berlaku bawaan nginx sistem, 1 MB, dan unggahan yang sah ditolak dengan 413 (terjadi di staging, diperbaiki 25-12-2026).
 
 ## B3. Perintah, berurutan
 
@@ -530,7 +532,7 @@ location = /.well-known/assetlinks.json {
     try_files $uri /index.php?$query_string;
 }
 
-client_max_body_size 25m;
+client_max_body_size 50m;
 ```
 
 Pastikan aturan bawaan aaPanel yang menolak berkas titik atau `.well-known` tidak mendahului blok di atas. Sesudah mengubah: `sudo nginx -t && sudo systemctl reload nginx`.
