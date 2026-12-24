@@ -4,7 +4,7 @@ Satu-satunya panduan deploy. Menggantikan `deployment-runbook.md` lama dan `DEPL
 
 Dua bagian:
 
-- **Bagian A:** memperbarui server staging yang sudah berjalan (`/www/wwwroot/vbat-staging`).
+- **Bagian A:** memperbarui server staging yang sudah berjalan (`/www/wwwroot/vbat-staging`). Urutan lengkapnya ada di **A0**.
 - **Bagian B:** instalasi pertama di produksi.
 
 Tanda **[BELUM DIVERIFIKASI]** berarti perintah atau nilai itu tidak bisa diperiksa dari kode di repositori (isi server, aaPanel, nginx, Midtrans, Google, FCM). Daftar lengkapnya ada di bagian 9. Semua perintah `php artisan` dan rute lain sudah dicocokkan dengan `php artisan list`, `php artisan route:list`, `routes/console.php`, dan seeder di repositori ini.
@@ -76,7 +76,7 @@ Keputusan lain yang masih terbuka: apakah penghapusan akun oleh admin juga mengh
 
 Semua migrasi di atas aman dijalankan ulang setelah gagal di tengah: kolom yang sudah ada dilewati, dan perubahan data hanya mengenai baris yang belum diubah.
 
-Tidak satu pun diuji di MySQL: tes otomatis memakai SQLite. Tiga di antaranya memakai `->change()` yang di MySQL menjadi `ALTER TABLE`; latih dulu (bagian 6). `2026_12_20_100000_backfill_default_package_original_prices` sudah ada di `main` dan hanya mengisi `original_price` paket yang masih berharga bawaan.
+Job CI `mysql` menjalankan semua migrasi maju, mundur, lalu maju lagi di MySQL 8.0 yang **kosong**; job itu harus hijau untuk commit rilis. Tiga migrasi memakai `->change()` yang di MySQL menjadi `ALTER TABLE` dan belum diuji pada data nyata; latih dulu pada salinan staging (bagian 6). Dua migrasi lama (`2026_11_10_140000`, `2026_11_11_100000`) hanya berubah di `down()`, supaya bisa mundur di MySQL. `2026_12_20_100000_backfill_default_package_original_prices` sudah ada di `main` dan hanya mengisi `original_price` paket yang masih berharga bawaan.
 
 Daftar yang sebenarnya tertunda di server dilihat dengan `art migrate:status --pending` (server yang tidak di `92389c2` bisa punya lebih banyak).
 
@@ -103,16 +103,16 @@ Selalu `art db:seed --class=<Nama> --force`, satu per satu. Semua di bawah ini a
 | `art payments:backfill-grants` | Memberi akses premium dan KTA kepada pembeli sebelum perbaikan settlement. Dry run bawaan | `Dry run; would complete: N`. Setelah pemilik meninjau: `--apply` lalu `Completed: N`. Dry run kedua: `0` |
 | `art gamification:backfill` | Memberi lencana yang terbukti dari riwayat belajar; tidak menulis streak. Perlu `GamificationSeeder` dulu (kalau tidak: galat `No badges in the database`) | Baris `kode: jumlah` dan `Dry run; would award: N`; `--apply` lalu `Awarded: N` |
 | `art lms:privatize-pdfs` | Memindahkan PDF LMS lama dari penyimpanan publik. Dry run bawaan | `Dry run; would privatize: N; missing/failed: M`. `--apply` hanya bila N > 0 dan M = 0 |
+| `art accounts:erase-self-deleted` | Menghapus data pribadi akun yang dihapus **pemiliknya** sebelum `83b881d`, dengan cara yang sama seperti penghapusan akun sekarang. Dry run bawaan. Akun yang dihapus admin tidak disentuh (keputusan pemilik di bagian 2) | `Dry run; would erase: N`, jumlah akun yang dihapus admin, dan tabel akun tanpa catatan penghapus. `--force` lalu `Erased: N`; **tidak bisa dibatalkan**. Dry run kedua: `0` |
 | `art campaigns:purge-unsafe-media` | Melaporkan media kampanye bertipe berkas tidak diizinkan | Daftar path, MIME, ID kampanye. `--delete` menghapus permanen: cadangkan `storage/app/public/campaigns` dulu |
 
-Dua langkah data yang **tidak punya perintah**:
+Satu langkah data tidak punya perintah: aturan 'Gratis 1 Bulan Pengguna Baru' yang sudah ada di database harus punya "Setelah habis, tawarkan paket perpanjangan" **mati**. Caranya lewat panel admin (A0 langkah 14).
 
-1. Aturan 'Gratis 1 Bulan Pengguna Baru' yang sudah ada di database harus punya "Setelah habis, tawarkan paket perpanjangan" **mati** (lihat langkah admin).
-2. Akun yang dihapus sebelum `83b881d` masih menyimpan data pribadi. Tidak ada perintah pembersihan (`AccountDeletionService::deleteOwnAccount` hanya dipakai saat pemilik menghapus). Hitung dulu: `art tinker --execute='echo App\Models\User::onlyTrashed()->whereNull("anonymized_at")->count();'`. Angka ini juga memuat akun yang dihapus admin (sengaja belum dianonimkan, keputusan pemilik di bagian 2); bedakan lewat log audit `account.self_deleted` di `/admin/audit`. Akun yang dihapus pemiliknya sebelum `83b881d` dan belum dianonimkan: laporkan ke pengembang, jangan diabaikan.
+**Akun tanpa catatan penghapus.** Sampai 22 Desember 2026 halaman pengaturan di web menghapus akun tanpa menulis log audit, jadi akun seperti itu tidak bisa dibuktikan dihapus pemiliknya. `accounts:erase-self-deleted` hanya menampilkannya (ID, peran, tanggal hapus) dan tidak pernah menghapus datanya. Serahkan daftarnya ke pemilik; menghapus datanya menunggu keputusan pemilik.
 
 ## 6. Latihan migrasi di salinan MySQL (wajib sekali sebelum produksi)
 
-Tujuan: membuktikan lima migrasi jalan di MySQL, **dari database kosong** dan **dari salinan staging**. Aman bagi data live hanya bila perintah benar-benar menunjuk database latihan. Jangan dilewati langkah penjaga.
+Tujuan: membuktikan migrasi bagian 3 jalan di MySQL, **dari database kosong** dan **dari salinan staging**. Aman bagi data live hanya bila perintah benar-benar menunjuk database latihan. Jangan dilewati langkah penjaga.
 
 ```bash
 cd "$APP"
@@ -140,6 +140,90 @@ Hasil yang diharapkan: tiap `migrate` selesai tanpa galat. Variabel lingkungan n
 ---
 
 # Bagian A. Memperbarui server staging (`/www/wwwroot/vbat-staging`)
+
+## A0. Daftar periksa deploy, berurutan (mulai dari sini)
+
+Satu daftar untuk semua hal "saat deploy". Kerjakan dari atas ke bawah dan centang satu per satu; bagian lain hanya menjelaskan rinciannya. Berhenti pada langkah pertama yang hasilnya tidak sesuai. `art`, `$APP`, dan `$BACKUP_DIR` dari bagian 0.
+
+**Sebelum menutup aplikasi**
+
+1. **CI hijau** untuk commit rilis, kedua job: `ci` dan `mysql` (migrasi maju, mundur, dan tes pembayaran di MySQL 8.0). Latihan migrasi pada salinan data staging (bagian 6) sudah selesai.
+2. **Rilis bersama:** commit aplikasi HP cocok dengan tabel bagian 1.
+3. **Cek awal A1**, termasuk catat commit sekarang: `cd "$APP" && git status --short && git rev-parse --short HEAD`.
+4. **Konfigurasi:** `art config:show queue.default` harus `database`, `art config:show app.debug` harus `false`. Bila bukan, perbaiki `QUEUE_CONNECTION=database` dan `APP_DEBUG=false` di `.env`, lalu `art config:cache`.
+5. **Siaran terjadwal:** buka `/admin/notifications`, tab "Riwayat Terkirim & Terjadwal". Hapus (ikon tempat sampah) setiap siaran "Terjadwal" yang tidak boleh keluar, karena versi ini benar-benar mengirimnya. Lakukan sebelum langkah 6: selama pemeliharaan panel tidak bisa dibuka, dan sesudah langkah 12 siaran yang jatuh tempo langsung terkirim.
+
+**Selama pemeliharaan**
+
+6. **Tutup aplikasi:** `art down --retry=60`
+7. **Backup** dan salinan `pra-deploy-*`: jalankan blok A2 nomor 3. Jangan lanjut tanpa baris `OK:`.
+8. **Kode:**
+   ```bash
+   sudo -u www git fetch --tags origin
+   sudo -u www git checkout <TAG_RILIS>
+   sudo -u www composer install --no-dev --optimize-autoloader --no-interaction
+   ```
+9. **Migrasi** (termasuk `users.password` boleh kosong untuk masuk dengan Google):
+   ```bash
+   art migrate:status --pending         # cocokkan dengan bagian 3
+   art migrate --force                  # tiap baris DONE
+   art migrate:status --pending         # tidak ada baris tertunda
+   ```
+10. **Seeder**, satu per satu, selalu dengan `--class` (tanpa `--class` akun demo ikut dibuat):
+    ```bash
+    art db:seed --class=GamificationSeeder --force       # wajib sebelum langkah 16
+    art db:seed --class=PaymentPackageSeeder --force
+    art db:seed --class=AccessRuleSeeder --force         # tidak memperbaiki aturan yang sudah ada: lihat langkah 14
+    art db:seed --class=RegionSeeder --force             # catat peringatan "baris kota lama" bila muncul
+    art db:seed --class=LegalContentSeeder --force
+    art db:seed --class=DeviceBrandSeeder --force
+    art db:seed --class=FeedConfigSeeder --force
+    ```
+11. **Penyimpanan, izin, cache, worker:** blok A3 nomor 4 dan 5 (`storage:link`, izin, `art optimize:clear`, `art optimize`, `art queue:restart`).
+
+**Buka dan periksa**
+
+12. **Buka:** `art up`
+13. **Cek asap dan worker:**
+    ```bash
+    scripts/smoke-staging.sh http://157.173.97.6:8088; echo "kode keluar $?"    # harus 0
+    sudo crontab -u www -l               # ada satu baris schedule:run setiap menit (A3)
+    art schedule:list                    # 10 tugas, termasuk queue:work --queue=priority,default,bulk
+    art lms:ops-status                   # scheduler_running dan queue_worker_running true
+    ```
+    Bila cek asap gagal: perbaiki sekarang atau rollback (A6), sebelum mengubah data di langkah berikut.
+14. **Matikan tawaran perpanjangan pada aturan lama 'Gratis 1 Bulan Pengguna Baru'** lewat panel: `/admin/sales`, tab "Aturan Akses & Promo", tekan "Ubah" pada aturan itu, hilangkan centang "Setelah habis, tawarkan paket perpanjangan", tekan "Simpan aturan". Perubahan tercatat di log audit. Periksa (hanya membaca):
+    ```bash
+    art tinker --execute='echo App\Models\AccessRule::where("offer_renewal", true)->pluck("name");'    # hanya aturan alumni
+    ```
+
+**Data lama: uji kering, tinjau dengan pemilik, baru terapkan**
+
+15. **Premium dan KTA pembeli lama:**
+    ```bash
+    art payments:backfill-grants             # Dry run; would complete: N
+    art payments:backfill-grants --apply     # Completed: N
+    art payments:backfill-grants             # Dry run; would complete: 0
+    ```
+16. **Lencana dari riwayat belajar:**
+    ```bash
+    art gamification:backfill                # Dry run; would award: N
+    art gamification:backfill --apply        # Awarded: N
+    ```
+17. **Data pribadi akun yang dihapus pemiliknya sebelum perbaikan privasi.** `--force` **tidak bisa dibatalkan**; tinjau angka uji kering lebih dulu.
+    ```bash
+    art accounts:erase-self-deleted          # Dry run; would erase: N, ditambah dua kelompok yang tidak disentuh
+    art accounts:erase-self-deleted --force  # Erased: N
+    art accounts:erase-self-deleted          # Dry run; would erase: 0
+    ```
+    Simpan tabel "Deleted without a record of who did it" untuk pemilik (bagian 5).
+
+**Penutup**
+
+18. **Langkah admin A4** (2FA, alumni, pengaturan aplikasi, konten). `min_app_version` jangan dinaikkan sebelum versi baru ada di Play Store. Tombol Google muncul hanya setelah `GOOGLE_CLIENT_IDS` diisi dan `art config:cache`.
+19. **Cek sesudah A5**, lalu buka lagi `/admin/notifications` dan pastikan tidak ada siaran yang tidak diinginkan.
+20. **UAT:** `docs/testing/uat-web.md` dan `uat-mobile.md`.
+21. **Seminggu kemudian** hapus berkas `pra-deploy-*`: berkas itu masih memuat data pribadi yang dihapus di langkah 17. `backup.sh` menghapus cadangan hariannya sendiri setelah 14 hari.
 
 ## A1. Cek sebelum mulai
 
@@ -186,6 +270,8 @@ Uji pulih sekali (bagian 6, langkah 1) sebelum mempercayai cadangan ini.
 
 ## A3. Perintah, berurutan
 
+Ini rincian A0 langkah 8 sampai 12, bukan putaran kedua.
+
 ```bash
 cd "$APP"
 # Aplikasi sudah dalam pemeliharaan sejak A2. Bila A2 gagal, jalankan `art up` dan berhenti.
@@ -217,7 +303,7 @@ art queue:restart
 art up                               # "Application is now live."
 ```
 
-Setelah `art up`: langkah data bagian 5 (dry run, tinjau, baru `--apply`), lalu langkah admin A4. Aset (`public/build`) sudah ada di git; server **tidak** perlu Node atau `npm run build`.
+Setelah `art up`: lanjutkan di A0 langkah 13. Aset (`public/build`) sudah ada di git; server **tidak** perlu Node atau `npm run build`.
 
 Cron staging (sekali; periksa dengan `sudo crontab -u www -l`):
 
@@ -466,9 +552,8 @@ Dari repositori ini hanya kode, rute, dan perintah yang bisa diperiksa. Yang **t
 
 - Semua isi server nyata: path PHP, `composer`, versi PHP/MySQL, ekstensi, `pdfinfo`/`clamscan`, user `www`, `sudo --preserve-env`, `flock`, cron, dan nama folder produksi `/www/wwwroot/vbat` (usulan).
 - Nginx dan aaPanel (bagian 7, SSL, aturan berkas titik).
-- Kelima migrasi di MySQL (hanya SQLite dalam tes); kunci baris dan `->change()`.
+- Migrasi pada data staging yang nyata, dan dua proses yang benar-benar serentak pada satu pesanan (job CI `mysql` memakai database kosong dan satu koneksi).
 - Latihan migrasi dengan `DB_DATABASE` ditimpa (bagian 6).
 - `backup.sh` dan `restore-check.sh` dengan `mysqldump`/`mysql` sungguhan: hanya diperiksa `bash -n` dan dengan tiruan `mysqldump`/`mysql` di mesin pengembang; `shellcheck` tidak ada. Alur nyata dicoba pertama kali di B7 atau A2.
 - Midtrans nyata (webhook, `/cancel` untuk VA belum dibayar), FCM nyata, Google OAuth nyata.
 - Rilis bersama (bagian 1) hanya dicocokkan dengan commit aplikasi saat ditulis; periksa lagi sebelum deploy.
-- Tidak ada perintah untuk membersihkan akun yang dihapus sebelum `83b881d` (bagian 5).
