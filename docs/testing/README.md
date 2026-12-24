@@ -56,7 +56,7 @@ git restore -- docs/lms/screenshots
 
 Larangan saat menjalankan tes: jangan `php artisan migrate` atau `db:seed` ke database lokal/server untuk keperluan tes, dan jangan `db:seed` tanpa `--class`.
 
-Jumlah tes per 24 Desember 2026: **1.038** (1.037 lulus, 1 dilewati). Sebelum peta ini dibuat: 1.029.
+Jumlah tes per 24 Desember 2026: **1.041** (di Windows 1.039 lulus, 2 dilewati: satu butuh symlink dan jalan di Linux, satu butuh MySQL dan jalan di job `mysql`). Sebelum peta ini dibuat: 1.029.
 
 ## 3. Peta regresi
 
@@ -64,7 +64,7 @@ Setiap alur kritis, tes otomatis yang menjaganya, dan kasus UAT untuk manusia. P
 
 | Alur | Tes otomatis | Jalur gagal yang diuji | UAT |
 |---|---|---|---|
-| Daftar, masuk, keluar (API dan web) | `Api/AuthApiTest`, `Auth/RegistrationTest`, `Auth/AuthenticationTest`, `Auth/TwoFactorChallengeTest`, `Api/MembershipVerifyPrivacyTest` | Sandi salah, email terpakai, sandi pendek/tidak cocok, `role` di body diabaikan (selalu siswa), token dicabut saat keluar, batas percobaan | UAT-WEB-01..05, UAT-MOB-02, UAT-MOB-03 |
+| Daftar, masuk, keluar (API dan web) | `Api/AuthApiTest`, `Auth/RegistrationTest`, `Auth/AuthenticationTest`, `Auth/TwoFactorChallengeTest`, `Api/MembershipVerifyPrivacyTest` | Sandi salah, email terpakai, sandi pendek/tidak cocok, `role` di body diabaikan (selalu siswa), token dicabut saat keluar, batas percobaan | UAT-WEB-01..05, 35, UAT-MOB-02, 03, 07 |
 | Lupa sandi (kode 6 digit API, tautan web) dan verifikasi email | `Api/PasswordResetCodeTest`, `Phase2SecurityAndIntegrationTest`, `Auth/PasswordResetTest`, `Auth/EmailVerificationTest` | Kode sekali pakai, kedaluwarsa 15 menit, hangus setelah 5 salah, email tak dikenal mendapat jawaban sama, semua token dicabut | UAT-WEB-06, UAT-SYS-21, UAT-MOB-05 |
 | Masuk dengan Google | `Api/GoogleLoginTest`, `Api/AppConfigTest` | Token bukan untuk aplikasi ini atau kedaluwarsa, Google tak terjangkau = 503, akun belum terverifikasi tidak diambil alih, akun staf ditolak, akun terhapus tidak hidup lagi | UAT-SYS-20, UAT-MOB-04 |
 | Checkout Midtrans (VA, QRIS) | `PaymentFlowSecurityTest`, `PaidAccessReviewTest` (i2, m4), `PaymentSyncTest`, `PaymentGrantsTest` | Harga dari server, paket nonaktif ditolak, paket permanen yang sudah dimiliki ditolak, order terbuka dikembalikan (bukan order kedua), dua permintaan serentak = satu order, Midtrans mati = 503, batas 10/menit, pembayaran dimatikan | UAT-SYS-01, 02, 07, 22, UAT-MOB-17..24 |
