@@ -85,6 +85,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('certificates', function (Blueprint $t) {
+            // MySQL dropped its own user_id index when this unique one arrived, and the foreign key still needs one.
+            if (! Schema::hasIndex('certificates', ['user_id'])) {
+                $t->index('user_id');
+            }
             $t->dropUnique(['user_id', 'course_id', 'type']);
             $t->dropUnique(['verification_token']);
             $t->dropConstrainedForeignId('course_id');

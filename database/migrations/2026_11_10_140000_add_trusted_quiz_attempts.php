@@ -42,6 +42,10 @@ return new class extends Migration
         Schema::dropIfExists('lms_quiz_requests');
         Schema::dropIfExists('lms_quiz_starts');
         Schema::table('quiz_attempts', function (Blueprint $table) {
+            // MySQL dropped its own user_id index when this unique one arrived, and the foreign key still needs one.
+            if (! Schema::hasIndex('quiz_attempts', ['user_id'])) {
+                $table->index('user_id');
+            }
             $table->dropUnique(['user_id', 'request_id']);
             $table->dropIndex(['status']);
             $table->dropIndex(['deadline_at']);
