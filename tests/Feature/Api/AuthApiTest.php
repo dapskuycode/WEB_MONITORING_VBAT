@@ -161,4 +161,31 @@ class AuthApiTest extends TestCase
         // Cross-user access blocked via scoping: notification is "not found" for user A
         $response->assertStatus(404);
     }
+
+    public function test_register_creates_an_unverified_student_with_a_working_token(): void
+    {
+        $response = $this->postJson('/api/v1/auth/register', [
+            'name' => 'Siswa Baru', 'email' => 'baru@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123',
+            'role' => 'super_admin', 'email_verified_at' => now()->toDateTimeString(),
+        ])->assertCreated()->assertJsonPath('data.user.role', 'student')->assertJsonPath('data.type', 'Bearer');
+
+        $user = User::where('email', 'baru@example.com')->sole();
+        $this->assertSame('student', $user->role);
+        $this->assertNull($user->email_verified_at);
+        $this->assertTrue(Hash::check('secret123', $user->password));
+        $this->withHeader('Authorization', 'Bearer '.$response->json('data.token'))
+            ->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.id', $user->id);
+    }
+
+    public function test_register_rejects_a_taken_email_and_a_short_or_unconfirmed_password(): void
+    {
+        User::factory()->create(['email' => 'ada@example.com']);
+        $valid = ['name' => 'X', 'email' => 'lain@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123'];
+
+        $this->postJson('/api/v1/auth/register', [...$valid, 'email' => 'ada@example.com'])->assertStatus(422)->assertJsonValidationErrors(['email']);
+        $this->postJson('/api/v1/auth/register', [...$valid, 'password' => '12345', 'password_confirmation' => '12345'])
+            ->assertStatus(422)->assertJsonValidationErrors(['password']);
+        $this->postJson('/api/v1/auth/register', [...$valid, 'password_confirmation' => 'berbeda123'])->assertStatus(422)->assertJsonValidationErrors(['password']);
+        $this->assertSame(1, User::count());
+    }
 }

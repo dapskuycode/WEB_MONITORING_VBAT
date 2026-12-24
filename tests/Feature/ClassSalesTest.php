@@ -17,6 +17,7 @@ use App\Services\AccessRuleService;
 use App\Services\EntitlementService;
 use App\Services\LmsHardwareGate;
 use App\Services\MembershipService;
+use Carbon\Carbon;
 use Database\Seeders\AccessRuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -455,6 +456,28 @@ class ClassSalesTest extends TestCase
         $this->seed(AccessRuleSeeder::class);
 
         $this->assertSame(['Alumni Free Premium'], AccessRule::where('offer_renewal', true)->pluck('name')->all());
+    }
+
+    /** Batas K1: ends_at aturan alumni bawaan (1 Januari 2027 23.59.59 WIB) adalah detik akses berakhir, sama seperti expires_at entitlement. */
+    public function test_aturan_alumni_bawaan_berakhir_pada_1_januari_2027_pukul_23_59_59_wib(): void
+    {
+        $this->seed(AccessRuleSeeder::class);
+        $rule = AccessRule::where('name', 'Alumni Free Premium')->sole();
+        $this->assertFalse($rule->is_active);
+        $rule->update(['is_active' => true, 'activated_at' => now()]);
+        $alumni = $this->student(['email' => 'alumni@example.com']);
+        $rule->emails()->create(['email' => $alumni->email, 'created_at' => now()]);
+        $stranger = $this->student();
+
+        $this->travelTo(Carbon::parse('2027-01-01 23:59:58', 'Asia/Jakarta'));
+        $this->assertSame([true, true], [$this->access($alumni)['has_access'], $this->access($alumni, 'iphone')['has_access']]);
+        $this->assertFalse($this->access($stranger)['has_access']);
+
+        $this->travelTo(Carbon::parse('2027-01-01 23:59:59', 'Asia/Jakarta'));
+        $after = $this->access($alumni);
+        $this->assertFalse($after['has_access']);
+        $this->assertSame('expired', $after['state']);
+        $this->assertTrue($after['offer_renewal']);
     }
 
     public function test_admin_memberi_memperpanjang_dan_mencabut_akses_dengan_catatan_audit(): void

@@ -14,6 +14,7 @@ use App\Models\WebhookLog;
 use App\Services\EntitlementService;
 use App\Services\LmsHardwareGate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -108,6 +109,63 @@ class PaymentGrantsTest extends TestCase
         $this->assertSame('course_incomplete', $gate->forBase($this->user, $this->course)['reason']);
         $this->completeRequiredMaterial();
         $this->assertTrue($gate->forBase($this->user, $this->course)['has_access']);
+    }
+
+    public function test_hardware_solution_stays_closed_when_premium_has_ended_even_after_completion(): void
+    {
+        $this->pay();
+        $this->completeRequiredMaterial();
+        Entitlement::where('package_type', 'premium')->update(['expires_at' => now()->subMinute()]);
+
+        $result = app(LmsHardwareGate::class)->forBase($this->user, $this->course);
+        $this->assertFalse($result['has_access']);
+        $this->assertSame(['premium_required', 'locked_entitlement'], [$result['reason'], $result['state']]);
+        $this->assertTrue(app(EntitlementService::class)->accessForType($this->user, 'android')['has_access']);
+    }
+
+    public function test_expired_cancelled_or_denied_payment_grants_nothing(): void
+    {
+        foreach (['expire' => 'expired', 'cancel' => 'cancelled', 'deny' => 'cancelled'] as $incoming => $status) {
+            $order = $this->order("VBAT-20261221-{$incoming}");
+            $this->pay($incoming, order: $order)->assertOk()->assertJson(['message' => 'Webhook processed']);
+            $this->assertSame($status, $order->fresh()->status);
+        }
+        $this->assertDatabaseCount('entitlements', 0);
+        $this->assertDatabaseCount('memberships', 0);
+        $this->assertDatabaseMissing('lms_notification_dispatches', ['event_type' => 'payment_settled']);
+    }
+
+    public function test_notification_for_an_unknown_order_grants_nothing(): void
+    {
+        $this->pay(order: new PaymentTransaction(['external_reference' => 'VBAT-20261221-UNKNOWN']))->assertNotFound();
+        $this->assertDatabaseCount('entitlements', 0);
+        $this->assertSame('pending', $this->transaction->fresh()->status);
+        $this->assertSame(['failed', 'Transaction not found'], [WebhookLog::sole()->status, WebhookLog::sole()->error_message]);
+    }
+
+    public function test_double_payment_keeps_one_card_and_refunding_either_order_keeps_access(): void
+    {
+        $second = $this->order('VBAT-20261221-ANDROID2');
+        $this->pay()->assertOk();
+        $this->pay(order: $second)->assertOk();
+        $this->assertSame(['settlement', 'settlement'], [$this->transaction->fresh()->status, $second->fresh()->status]);
+        $this->assertSame(1, Membership::where('user_id', $this->user->id)->count());
+
+        $this->pay('refund', order: $second)->assertOk();
+        $this->assertTrue(app(EntitlementService::class)->accessForType($this->user, 'android')['has_access']);
+        $this->assertSame(2, $this->user->entitlements()->active()->count());
+        $this->assertSame('active', $this->user->fresh()->membership->status);
+    }
+
+    public function test_an_inactive_package_cannot_be_bought(): void
+    {
+        Http::fake();
+        $this->package->update(['is_active' => false]);
+
+        $this->actingAs($this->user, 'sanctum')->postJson('/api/v1/payment/transactions', ['package_id' => $this->package->id, 'payment_method' => 'qris'])
+            ->assertStatus(422)->assertJsonPath('error.code', 'PACKAGE_INACTIVE');
+        $this->assertSame(1, PaymentTransaction::count());
+        Http::assertNothingSent();
     }
 
     public function test_refund_revokes_access_but_keeps_kta(): void

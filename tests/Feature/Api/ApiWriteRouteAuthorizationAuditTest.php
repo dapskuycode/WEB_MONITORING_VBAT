@@ -79,7 +79,7 @@ class ApiWriteRouteAuthorizationAuditTest extends TestCase
 
     /** Routes without auth:sanctum that are legitimately public. */
     private const PUBLIC_WRITE = [
-        'POST api/v1/auth/register' => 'public sign-up (AuthApiController::register) — no dedicated API test',
+        'POST api/v1/auth/register' => 'public sign-up (AuthApiController::register), always role student, unverified email — AuthApiTest',
         'POST api/v1/auth/login' => 'public login, throttle:10,1 — AuthApiTest',
         'POST api/v1/auth/forgot-password' => 'public, throttle:password-forgot, same response for unknown email (BUG-041) — PasswordResetCodeTest',
         'POST api/v1/auth/verify-reset-code' => 'public, throttle:password-reset, shares the per-user attempt cap with reset-password, same 422 for unknown email — Phase2SecurityAndIntegrationTest',

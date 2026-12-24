@@ -63,4 +63,10 @@ class HealthEndpointTest extends TestCase
             'data' => ['status' => 'degraded'],
         ]);
     }
+
+    /** The framework liveness route used by the staging smoke check and uptime monitors. */
+    public function test_up_route_answers_200_without_login(): void
+    {
+        $this->get('/up')->assertOk();
+    }
 }
