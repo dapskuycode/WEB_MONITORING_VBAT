@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -214,6 +215,63 @@ class PrivacyBoundaryTest extends TestCase
 
         $this->assertNoPersonalDataLeft();
         $this->assertDatabaseHas('admin_audit_logs', ['action' => 'account.self_deleted', 'target_id' => $user->id]);
+    }
+
+    /** What the API did until 22 December 2026: a log with the address, a date, and nothing erased. */
+    private function deleteTheOldWay(User $user): void
+    {
+        AdminAuditLog::create(['action' => 'account.self_deleted', 'actor_type' => User::class, 'actor_id' => $user->id, 'target_type' => User::class,
+            'target_id' => $user->id, 'before_state' => ['email' => $user->email, 'role' => $user->role], 'after_state' => ['deleted' => true]]);
+        $user->forceFill(['anonymized_at' => now()])->save();
+        $user->delete();
+    }
+
+    public function test_the_cleanup_erases_only_accounts_that_their_owner_deleted(): void
+    {
+        Storage::fake('public')->put('avatars/rahasia.jpg', 'x');
+        $own = $this->userWithPersonalData();
+        $this->deleteTheOldWay($own);
+        $byAdmin = User::factory()->create(['name' => 'Dihapus Admin', 'phone' => '0899']);
+        Sanctum::actingAs(User::factory()->create(['role' => 'super_admin']));
+        $this->deleteJson("/api/v1/admin/users/{$byAdmin->id}")->assertOk();
+        $unknown = User::factory()->create(['name' => 'Tanpa Catatan']);
+        $unknown->delete(); // the old web settings page
+        $active = User::factory()->create();
+        $rows = fn (array $ids) => json_encode([DB::table('users')->whereIn('id', $ids)->orderBy('id')->get(), DB::table('admin_audit_logs')->whereIn('target_id', $ids)->get()]);
+        $all = fn () => $rows(User::withTrashed()->pluck('id')->all());
+        $others = [$byAdmin->id, $unknown->id, $active->id];
+        [$before, $othersBefore] = [$all(), $rows($others)];
+
+        $this->artisan('accounts:erase-self-deleted')->expectsOutput('Dry run; would erase: 1')->expectsOutput('Deleted by an admin, left alone: 1')
+            ->expectsOutput('Deleted without a record of who did it, left alone: 1')
+            ->expectsTable(['User ID', 'Role', 'Deleted at'], [[$unknown->id, $unknown->role, $unknown->deleted_at]])->assertSuccessful();
+        $this->assertSame($before, $all());
+        $this->assertDatabaseHas('alumni_shops', ['user_id' => $own->id]);
+        Storage::disk('public')->assertExists('avatars/rahasia.jpg');
+
+        $this->artisan('accounts:erase-self-deleted', ['--force' => true])->expectsOutput('Erased: 1')->assertSuccessful();
+        $this->assertNoPersonalDataLeft();
+        Storage::disk('public')->assertMissing('avatars/rahasia.jpg');
+        $gone = User::onlyTrashed()->findOrFail($own->id);
+        $this->assertSame(['Akun Terhapus', "deleted-{$own->id}@invalid", null], [$gone->name, $gone->email, $gone->phone]);
+        $this->assertSame($othersBefore, $rows($others));
+
+        $after = $all();
+        $this->travel(1)->hours();
+        $this->artisan('accounts:erase-self-deleted', ['--force' => true])->expectsOutput('Erased: 0')->assertSuccessful();
+        $this->assertSame($after, $all());
+    }
+
+    public function test_the_cleanup_follows_the_last_deletion_of_an_account(): void
+    {
+        $user = User::factory()->create(['name' => 'Kembali']);
+        $this->deleteTheOldWay($user);
+        $user->restore();
+        Sanctum::actingAs(User::factory()->create(['role' => 'super_admin']));
+        $this->deleteJson("/api/v1/admin/users/{$user->id}")->assertOk();
+
+        $this->artisan('accounts:erase-self-deleted', ['--force' => true])->expectsOutput('Erased: 0')->assertSuccessful();
+        $this->assertSame('Kembali', User::onlyTrashed()->findOrFail($user->id)->name);
     }
 
     public function test_the_last_super_admin_cannot_delete_the_account_from_the_app_or_the_web(): void

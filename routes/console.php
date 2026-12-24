@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AdminAuditLog;
 use App\Models\Badge;
 use App\Models\LearningMaterial;
 use App\Models\LmsUpload;
@@ -7,6 +8,7 @@ use App\Models\PaymentTransaction;
 use App\Models\PushNotification;
 use App\Models\QuizAttempt;
 use App\Models\User;
+use App\Services\AccountDeletionService;
 use App\Services\BroadcastService;
 use App\Services\FcmAccessToken;
 use App\Services\GamificationService;
@@ -176,6 +178,39 @@ Artisan::command('gamification:backfill {--apply : Award the badges}', function 
 
     return 0;
 })->purpose('Award the badges that existing learning history already proves; dry run by default, never writes streaks');
+
+Artisan::command('accounts:erase-self-deleted {--force : Erase the data; this cannot be undone}', function (AccountDeletionService $deletion) {
+    $own = 0;
+    $byAdmin = 0;
+    $unknown = [];
+    User::onlyTrashed()->chunkById(100, function ($users) use ($deletion, &$own, &$byAdmin, &$unknown) {
+        foreach ($users as $user) {
+            if ($deletion->isErased($user)) {
+                continue;
+            }
+            // An account can be restored and deleted again: the last deletion counts.
+            $action = AdminAuditLog::where('target_type', User::class)->where('target_id', $user->id)
+                ->whereIn('action', ['account.self_deleted', 'user.deleted'])->latest('id')->value('action');
+            if ($action === 'account.self_deleted') {
+                $own++;
+                if ($this->option('force')) {
+                    $deletion->erase($user);
+                }
+            } elseif ($action === 'user.deleted') {
+                $byAdmin++;
+            } else {
+                $unknown[] = [$user->id, $user->role, $user->deleted_at];
+            }
+        }
+    });
+    $this->info(($this->option('force') ? 'Erased' : 'Dry run; would erase').": {$own}");
+    $this->line("Deleted by an admin, left alone: {$byAdmin}");
+    $this->line('Deleted without a record of who did it, left alone: '.count($unknown));
+    if ($unknown !== []) {
+        // Until 22 December 2026 the web settings page deleted an account without writing an audit log.
+        $this->table(['User ID', 'Role', 'Deleted at'], $unknown);
+    }
+})->purpose('Erase the personal data of accounts their owners deleted before deletion did so itself; dry run by default');
 
 Artisan::command('payments:sync-pending', function () {
     $checked = 0;

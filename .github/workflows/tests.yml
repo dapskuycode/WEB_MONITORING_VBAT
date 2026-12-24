@@ -108,4 +108,5 @@ jobs:
           tests/Feature/Api/MidtransWebhookSignatureTest.php
           tests/Feature/Api/AuthApiTest.php
           tests/Feature/Api/GoogleLoginTest.php
+          tests/Feature/Api/PrivacyBoundaryTest.php
           tests/Feature/Auth/RegistrationTest.php

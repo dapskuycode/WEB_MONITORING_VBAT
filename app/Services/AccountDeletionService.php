@@ -38,9 +38,18 @@ class AccountDeletionService
                 'user_agent' => substr((string) request()->userAgent(), 0, 255),
             ]);
 
+            $this->erase($user);
+            $user->delete();
+        });
+    }
+
+    /** Remove the personal data and keep the row. Also for an account that is already deleted. This cannot be undone. */
+    public function erase(User $user): void
+    {
+        DB::transaction(function () use ($user) {
             $this->eraseRelatedData($user);
 
-            $photo = User::whereKey($user->id)->lockForUpdate()->value('avatar_url');
+            $photo = User::withTrashed()->whereKey($user->id)->lockForUpdate()->value('avatar_url');
             DB::afterCommit(fn () => app(AvatarService::class)->deleteFile($photo));
 
             $user->forceFill([
@@ -50,13 +59,22 @@ class AccountDeletionService
                     'instagram', 'facebook', 'tiktok', 'youtube', 'avatar_url', 'notification_preferences',
                 ], null),
                 'name' => 'Akun Terhapus',
-                'email' => "deleted-{$user->id}@invalid",
+                'email' => $this->erasedEmail($user),
                 'password' => Str::random(40),
                 'profile_completed' => false,
                 'anonymized_at' => now(),
             ])->save();
-            $user->delete();
         });
+    }
+
+    public function isErased(User $user): bool
+    {
+        return $user->email === $this->erasedEmail($user);
+    }
+
+    private function erasedEmail(User $user): string
+    {
+        return "deleted-{$user->id}@invalid";
     }
 
     private function eraseRelatedData(User $user): void
