@@ -40,7 +40,7 @@
 - Endpoint yang dulu mengambil identitas dari `user_id`/`email` payload: identitas **selalu** dari token; field itu diabaikan (bukan ditolak) supaya aplikasi versi lama yang masih mengirimnya tidak rusak.
 - Jangan menyentuh staging, database staging, atau menjalankan seeder/command pembersih di data nyata tanpa persetujuan eksplisit pengguna (Task 19).
 - Jangan menambah dependency produksi. Dev dependency hanya `video_player_platform_interface` (sudah transitif) untuk fake platform di tes mobile.
-- Setiap commit diakhiri `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Setiap commit berupa satu kalimat bahasa Inggris `type(scope): message`, tanpa badan dan tanpa trailer co-author.
 
 ## Review Focus
 
