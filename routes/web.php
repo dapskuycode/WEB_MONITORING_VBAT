@@ -103,15 +103,15 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/.well-known/assetlinks.json', AssetLinksController::class)->name('assetlinks');
 
 Route::get('/verify/{code}', [PublicVerificationController::class, 'verifyCertificate'])
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:public-pages')
     ->name('public.verify.certificate');
 Route::get('/membership/verify/{membershipNumber}', [PublicVerificationController::class, 'verifyMembership'])
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:public-pages')
     ->name('public.verify.membership');
 
 Route::get('/courses/{course}', [PublicVerificationController::class, 'course'])
     ->whereNumber('course')
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:public-pages')
     ->name('public.course');
 
 // Midtrans opens this page after payment; the app reads the real status from the server.

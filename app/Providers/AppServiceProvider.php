@@ -44,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
         // after lookup, because the DB collation can match email variants a raw input key would not.
         RateLimiter::for('password-forgot', fn ($r) => Limit::perMinute(10)->by('ip:'.$r->ip()));
         RateLimiter::for('password-reset', fn ($r) => Limit::perMinute(10)->by('ip:'.$r->ip()));
+        // Own name: unnamed throttles share one per-IP counter, so page views used up the API login attempts.
+        RateLimiter::for('public-pages', fn ($r) => Limit::perMinute(30)->by('ip:'.$r->ip()));
         $this->configureDefaults();
         $this->configureGates();
     }

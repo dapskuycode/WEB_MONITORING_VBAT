@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Course;
 use App\Models\Membership;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,5 +78,20 @@ class MembershipVerifyPrivacyTest extends TestCase
 
         $this->postJson('/api/v1/auth/login', ['email' => 'x@example.com', 'password' => 'wrong'])
             ->assertStatus(422);
+    }
+
+    public function test_public_web_pages_do_not_use_up_login_attempts(): void
+    {
+        $user = User::factory()->create(['role' => 'student', 'password' => 'rahasia-benar']);
+        $course = Course::factory()->create();
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->get('/verify/ACAK-'.$i)->assertNotFound();
+            $this->get('/membership/verify/ACAK-'.$i)->assertNotFound();
+            $this->get("/courses/{$course->id}")->assertOk();
+        }
+
+        $this->get('/verify/ACAK')->assertStatus(429); // the pages keep their own 30 per minute
+        $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'rahasia-benar'])->assertOk();
     }
 }
