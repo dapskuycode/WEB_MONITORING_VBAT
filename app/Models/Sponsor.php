@@ -65,6 +65,9 @@ class Sponsor extends Model
         'city_id',
     ];
 
+    /** The public API sends whole sponsors, also inside products; the app only shows `whatsapp`. */
+    protected $hidden = ['user_id', 'contact_email', 'phone'];
+
     protected $casts = [
         'is_active' => 'boolean',
         'start_date' => 'date',

@@ -277,7 +277,7 @@ class SponsorApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $sponsor->load(['sponsorTier', 'province', 'city']),
+                'data' => $sponsor->load(['sponsorTier', 'province', 'city'])->makeVisible(['contact_email', 'phone']),
                 'meta' => null,
                 'message' => 'Sponsor created successfully',
             ], 201);
@@ -353,7 +353,7 @@ class SponsorApiController extends Controller
 
             return response()->json([
                 'success' => true,
-                'data' => $sponsor->fresh()->load(['sponsorTier', 'province', 'city']),
+                'data' => $sponsor->fresh()->load(['sponsorTier', 'province', 'city'])->makeVisible(['contact_email', 'phone']),
                 'meta' => null,
                 'message' => 'Sponsor updated successfully',
             ]);

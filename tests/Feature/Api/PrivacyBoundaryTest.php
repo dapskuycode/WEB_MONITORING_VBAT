@@ -332,4 +332,23 @@ class PrivacyBoundaryTest extends TestCase
             $this->assertSame(0, $items[$full->id]['discount_percentage']);
         }
     }
+
+    public function test_public_api_hides_the_account_and_private_contacts_of_a_sponsor(): void
+    {
+        $owner = User::factory()->create(['role' => 'sponsor']);
+        $sponsor = Sponsor::factory()->create(['name' => 'Sponsor Uji', 'user_id' => $owner->id, 'contact_email' => 'rahasia@contoh.test', 'phone' => '0811-rahasia', 'whatsapp' => '0812-umum', 'is_active' => true]);
+        $product = SponsorProduct::factory()->create(['sponsor_id' => $sponsor->id, 'is_active' => true]);
+
+        foreach (['sponsors', "sponsors/{$sponsor->id}", "sponsors/{$sponsor->id}/storefront", 'sponsors/partners', 'products', "products/{$product->id}", 'shop/products', 'feed/shop', 'feed/home'] as $path) {
+            $body = $this->getJson("/api/v1/{$path}")->assertOk()->assertSee($sponsor->name)->getContent();
+            foreach (['"user_id"', '"contact_email"', '"phone"', 'rahasia@contoh.test', '0811-rahasia'] as $private) {
+                $this->assertStringNotContainsString($private, $body, "{$path} exposes {$private}");
+            }
+        }
+        $this->getJson('/api/v1/sponsors')->assertJsonPath('data.0.whatsapp', '0812-umum');
+
+        Sanctum::actingAs($owner);
+        $this->putJson("/api/v1/sponsors/{$sponsor->id}", ['phone' => '0811-baru'])->assertOk()
+            ->assertJsonPath('data.phone', '0811-baru')->assertJsonPath('data.contact_email', 'rahasia@contoh.test')->assertJsonMissingPath('data.user_id');
+    }
 }
