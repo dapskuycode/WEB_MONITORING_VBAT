@@ -18,6 +18,7 @@ Dokumen di folder ini:
 | Unit | Logika kecil tanpa HTTP (mis. `CurrentSponsor`) | PHPUnit, `tests/Unit` | Otomatis, setiap push |
 | Fitur / API | Perilaku lewat HTTP, Livewire, perintah artisan, dan layanan: status kode, isi JSON, isi database, antrean. Midtrans, Google, dan FCM dipalsukan (`Http::fake`) | PHPUnit, `tests/Feature` (API di `tests/Feature/Api`) | Otomatis, setiap push |
 | Regresi | **Seluruh** suite, ditambah Pint dan PHPStan | GitHub Actions `.github/workflows/tests.yml` (`composer ci:check`) | Otomatis pada push ke **semua branch** dan pada pull request. Merah = jangan merge/deploy |
+| MySQL | Semua migrasi maju, mundur, lalu maju lagi di database kosong, dan tes pembayaran, akses, serta pendaftaran (termasuk penguncian baris) | Job `mysql` di `.github/workflows/tests.yml`, MySQL 8.0 | Otomatis, setiap push. Hanya di CI, tidak pernah ke MySQL lokal atau server |
 | Cek asap staging | Server hidup, rute penting 200, tanpa bocoran galat | `scripts/smoke-staging.sh <url>` | Manusia/pipeline, setiap kali selesai deploy staging atau produksi |
 | UAT | Alur nyata dengan akun uji, Midtrans sandbox, email nyata, HP nyata | [uat-web.md](uat-web.md), `uat-mobile.md` | Manusia, sebelum rilis (T45) dan setelah perubahan besar pada pembayaran/akses |
 
@@ -26,7 +27,7 @@ Aturan:
 - Bug yang ditemukan di UAT atau produksi diperbaiki dengan **tes gagal lebih dulu**, lalu perbaikan, dalam commit sendiri. Tes itu masuk peta regresi di bawah.
 - Tes tidak pernah dihapus atau dilemahkan agar CI hijau.
 - Rute tulis baru wajib didaftarkan di `tests/Feature/Api/ApiWriteRouteAuthorizationAuditTest.php`; tes itu gagal bila ada rute tulis tanpa alasan otorisasi.
-- Tes memakai SQLite di memori (`phpunit.xml`), tidak pernah database MySQL lokal atau server.
+- Tes memakai SQLite di memori (`phpunit.xml`), tidak pernah database MySQL lokal atau server. Job CI `mysql` memakai variabel `DB_*` untuk menjalankan sebagian tes di MySQL sekali pakai; tes yang hanya berarti di MySQL dilewati di SQLite.
 
 ## 2. Menjalankan secara lokal
 
@@ -97,6 +98,7 @@ Setiap alur kritis, tes otomatis yang menjaganya, dan kasus UAT untuk manusia. P
 | Paket nonaktif tetap bisa dibeli (jalur gagal tidak diuji) | `PaymentGrantsTest::test_an_inactive_package_cannot_be_bought` |
 | Hardware Solution saat kelas 100% tetapi premium berakhir (`premium_required`) | `PaymentGrantsTest::test_hardware_solution_stays_closed_when_premium_has_ended_even_after_completion` |
 | Batas detik aturan alumni bawaan seeder dalam WIB | `ClassSalesTest::test_aturan_alumni_bawaan_berakhir_pada_1_januari_2027_pukul_23_59_59_wib` |
+| Email unik tanpa beda huruf besar/kecil saat daftar (hanya di MySQL, job CI `mysql`) | `Api/AuthApiTest::test_register_rejects_a_taken_email_in_another_letter_case` |
 | `/up` (dipakai cek asap dan pemantau) | `Api/HealthEndpointTest::test_up_route_answers_200_without_login` |
 
 ### Belum diotomatiskan (dan alasannya)
@@ -105,7 +107,7 @@ Setiap alur kritis, tes otomatis yang menjaganya, dan kasus UAT untuk manusia. P
 |---|---|---|
 | Midtrans sandbox, FCM, Google, server email yang nyata | Layanan luar; tes memalsukannya | UAT-SYS-01..05, 16, 20, 21 |
 | Jatah broadcast bulanan sponsor per tier | Tidak ditemukan penegakan di kode maupun tes | UAT-WEB-31 langkah 2 mencatat perilakunya |
-| Email unik tanpa beda huruf besar/kecil saat daftar | Tes memakai SQLite (perbandingan peka huruf), produksi MySQL (collation tidak peka huruf) | Pastikan collation kolom `users.email` di MySQL tetap `*_ci` |
+| Dua proses yang benar-benar serentak pada satu pesanan | Job `mysql` menjalankan `lockForUpdate` di MySQL, tetapi dari satu koneksi | UAT-SYS-07 |
 | Tampilan HP, layar aman, offline sungguhan | Butuh perangkat | `uat-mobile.md` |
 | `APP_DEBUG`, versi kode, dan cron di server | Konfigurasi server | `smoke-staging.md`, `deployment-runbook.md` A5/B8, UAT-SYS-16 |
 

@@ -36,3 +36,76 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+  # The suite above runs on in-memory SQLite. This job proves the migrations, the row locks and the collation on production's database.
+  mysql:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only
+          MYSQL_DATABASE: vbat_ci
+        ports:
+          - 3306:3306
+        # Over TCP: the temporary server that runs while the image initialises only answers on its socket.
+        options: >-
+          --health-cmd="mysqladmin ping --protocol=tcp -h 127.0.0.1 -uroot -pci-only"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+
+    # Real environment variables win over .env and over the <env> values of phpunit.xml, which are not forced.
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: vbat_ci
+      DB_USERNAME: root
+      DB_PASSWORD: ci-only
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Application
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Migrate an empty database
+        run: php artisan migrate --force
+
+      - name: Roll every migration back
+        run: php artisan migrate:rollback --force
+
+      - name: Migrate again
+        run: php artisan migrate --force
+
+      # --fail-on-skipped: one of these tests runs on MySQL only, so a silent fall back to SQLite fails the job.
+      - name: Payment, access and registration tests on MySQL
+        run: >-
+          php vendor/bin/phpunit --fail-on-skipped
+          tests/Feature/PaymentGrantsTest.php
+          tests/Feature/PaymentSyncTest.php
+          tests/Feature/PaymentFlowSecurityTest.php
+          tests/Feature/PaidAccessReviewTest.php
+          tests/Feature/ClassSalesTest.php
+          tests/Feature/ReviewFixCheckTest.php
+          tests/Feature/Admin/TransactionManagerTest.php
+          tests/Feature/Api/MidtransWebhookSignatureTest.php
+          tests/Feature/Api/AuthApiTest.php
+          tests/Feature/Api/GoogleLoginTest.php
+          tests/Feature/Auth/RegistrationTest.php

@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -186,6 +187,20 @@ class AuthApiTest extends TestCase
         $this->postJson('/api/v1/auth/register', [...$valid, 'password' => '12345', 'password_confirmation' => '12345'])
             ->assertStatus(422)->assertJsonValidationErrors(['password']);
         $this->postJson('/api/v1/auth/register', [...$valid, 'password_confirmation' => 'berbeda123'])->assertStatus(422)->assertJsonValidationErrors(['password']);
+        $this->assertSame(1, User::count());
+    }
+
+    /** SQLite compares bytes; on MySQL the collation of users.email makes both sign-up paths see the same address. */
+    public function test_register_rejects_a_taken_email_in_another_letter_case(): void
+    {
+        if (DB::getDriverName() !== 'mysql') {
+            $this->markTestSkipped('Needs the case-insensitive collation of MySQL; runs in the mysql job of CI.');
+        }
+        User::factory()->create(['email' => 'ada@example.com']);
+        $input = ['name' => 'X', 'email' => 'Ada@Example.COM', 'password' => 'Rahasia-Baru-123', 'password_confirmation' => 'Rahasia-Baru-123'];
+
+        $this->postJson('/api/v1/auth/register', $input)->assertStatus(422)->assertJsonValidationErrors(['email']);
+        $this->post(route('register.store'), $input)->assertSessionHasErrors('email');
         $this->assertSame(1, User::count());
     }
 }
