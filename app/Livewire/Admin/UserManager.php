@@ -150,7 +150,7 @@ class UserManager extends Component
                 'target_id' => $user->id,
                 'before_state' => $before,
                 'after_state' => $user->only(['name', 'email', 'role', 'phone']),
-                'reason' => 'Updated by super_admin via Web Admin',
+                'reason' => 'Updated by super_admin via Web Admin'.($this->password !== '' ? '; kata sandi diganti' : ''),
             ]);
 
             ToastService::updated($this, 'User');
