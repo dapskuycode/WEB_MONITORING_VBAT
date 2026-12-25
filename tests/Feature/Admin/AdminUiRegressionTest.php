@@ -8,6 +8,7 @@ use App\Models\LearningMaterial;
 use App\Models\Lesson;
 use App\Models\Membership;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
@@ -64,6 +65,11 @@ class AdminUiRegressionTest extends TestCase
             ->assertDontSee('Forgot password')->assertDontSee('Email address')->assertDontSee('log in');
         $this->get('/reset-password/token?email=a@example.com')->assertOk()->assertSee('Atur ulang kata sandi')
             ->assertDontSee('Reset password')->assertDontSee('Confirm password');
+        $mail = (string) (new ResetPassword('token'))->toMail($this->admin())->render();
+        $this->assertStringContainsString('Tautan ini berlaku 60 menit.', $mail);
+        foreach (['Hello', 'You are receiving', 'Regards', 'trouble clicking'] as $english) {
+            $this->assertStringNotContainsString($english, $mail);
+        }
         $this->assertSame('Kode autentikasi dua faktor salah.', __('The provided two factor authentication code was invalid.'));
     }
 
