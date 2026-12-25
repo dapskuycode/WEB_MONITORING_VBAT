@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\DiscountEvent;
+use App\Models\Sponsor;
+use App\Models\SponsorProduct;
 use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -122,5 +124,24 @@ class EventPublishAndMultiEventTest extends TestCase
         $eventNames = collect($response->json('events'))->pluck('name')->toArray();
         $this->assertContains('FLASH SALE SPESIAL VBAT', $eventNames);
         $this->assertContains('PROMO GAJIAN TEKNISI', $eventNames);
+    }
+
+    #[Test]
+    public function test_a_product_of_an_older_active_event_keeps_its_event_price_in_the_shop(): void
+    {
+        $sponsor = Sponsor::factory()->create(['is_active' => true]);
+        $prices = [];
+        foreach ([10 => 90000, 50 => 50000] as $percent => $price) {
+            $product = SponsorProduct::factory()->create(['sponsor_id' => $sponsor->id, 'price' => 100000, 'discount_price' => null, 'is_active' => true]);
+            DiscountEvent::create(['name' => "Diskon {$percent}", 'discount_type' => 'percentage', 'discount_value' => $percent, 'start_at' => now()->subHour(), 'end_at' => now()->addDay(), 'is_active' => true])
+                ->products()->attach($product->id);
+            $prices[$product->id] = $price;
+            $this->travel(1)->minutes();
+        }
+
+        $partners = collect($this->getJson('/api/v1/sponsors/partners')->assertOk()->json('data'))->firstWhere('id', $sponsor->id);
+        foreach ([$this->getJson('/api/v1/shop/products')->json('data'), $this->getJson('/api/v1/shop/best-deals')->json('data'), $partners['products']] as $list) {
+            $this->assertEquals($prices, collect($list)->pluck('discount_price', 'id')->sortKeys()->all());
+        }
     }
 }

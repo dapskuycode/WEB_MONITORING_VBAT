@@ -44,9 +44,7 @@ class CampaignApiController extends Controller
      */
     public function getBrandPartners(): JsonResponse
     {
-        $activeEvent = DiscountEvent::active()->with('products')->latest()->first();
-        $hasActiveEvent = $activeEvent !== null;
-        $eventProductIds = $hasActiveEvent ? $activeEvent->products->pluck('id')->toArray() : [];
+        $activeEvents = ProductPricingService::activeEvents();
 
         $sponsors = Sponsor::with(['products' => function ($q) {
             $q->where('is_active', true);
@@ -64,7 +62,7 @@ class CampaignApiController extends Controller
                 return $tierRanks[strtolower($s->tier ?? 'partner')] ?? 5;
             })
             ->values()
-            ->map(function ($s) use ($hasActiveEvent, $activeEvent, $eventProductIds) {
+            ->map(function ($s) use ($activeEvents) {
                 $tierUpper = strtoupper($s->tier ?? 'PARTNER');
                 $logo = $this->resolvePublicUrl($s->logo_path);
 
@@ -85,9 +83,9 @@ class CampaignApiController extends Controller
                     'website_url' => $s->website_url ?: 'https://shopee.co.id',
                     'whatsapp' => $s->whatsapp,
                     'verified' => true,
-                    'products' => $s->products->map(function ($p) use ($s, $logo, $tierUpper, $hasActiveEvent, $activeEvent, $eventProductIds) {
+                    'products' => $s->products->map(function ($p) use ($s, $logo, $tierUpper, $activeEvents) {
                         $image = $this->resolvePublicUrl($p->image_path);
-                        $pricing = $this->computeProductPricing($p, $hasActiveEvent, $activeEvent, $eventProductIds);
+                        $pricing = $this->computeProductPricing($p, $activeEvents);
                         $stats = $this->formatProductStats($p);
 
                         return [
@@ -203,17 +201,15 @@ class CampaignApiController extends Controller
      */
     public function getAllProducts(): JsonResponse
     {
-        $activeEvent = DiscountEvent::active()->with('products')->latest()->first();
-        $hasActiveEvent = $activeEvent !== null;
-        $eventProductIds = $hasActiveEvent ? $activeEvent->products->pluck('id')->toArray() : [];
+        $activeEvents = ProductPricingService::activeEvents();
 
         $rawProducts = SponsorProduct::with('sponsor')
             ->shown()
             ->latest()
             ->get();
 
-        $products = $rawProducts->map(function ($p) use ($hasActiveEvent, $activeEvent, $eventProductIds) {
-            $pricing = $this->computeProductPricing($p, $hasActiveEvent, $activeEvent, $eventProductIds);
+        $products = $rawProducts->map(function ($p) use ($activeEvents) {
+            $pricing = $this->computeProductPricing($p, $activeEvents);
             $stats = $this->formatProductStats($p);
             $basePrice = $pricing['base_price'];
             $discountPrice = $pricing['discount_price'];
@@ -276,9 +272,7 @@ class CampaignApiController extends Controller
     public function getBestDeals(): JsonResponse
     {
         // 1. Ambil Event Diskon Aktif
-        $activeEvent = DiscountEvent::active()->with('products')->latest()->first();
-        $hasActiveEvent = $activeEvent !== null;
-        $eventProductIds = $hasActiveEvent ? $activeEvent->products->pluck('id')->toArray() : [];
+        $activeEvents = ProductPricingService::activeEvents();
 
         // 2. Ambil Program Best Deal Aktif
         $activeBestDeal = BestDeal::active()->with(['products' => fn ($q) => $q->shown()->with('sponsor')])->latest()->first();
@@ -296,8 +290,8 @@ class CampaignApiController extends Controller
             $programTitle = 'BEST DEALS VBAT';
         }
 
-        $products = $rawProducts->map(function ($p) use ($hasActiveEvent, $activeEvent, $eventProductIds) {
-            $pricing = $this->computeProductPricing($p, $hasActiveEvent, $activeEvent, $eventProductIds);
+        $products = $rawProducts->map(function ($p) use ($activeEvents) {
+            $pricing = $this->computeProductPricing($p, $activeEvents);
             $stats = $this->formatProductStats($p);
             $basePrice = $pricing['base_price'];
             $discountPrice = $pricing['discount_price'];
@@ -353,8 +347,8 @@ class CampaignApiController extends Controller
         return response()->json([
             'status' => 'success',
             'program_title' => $programTitle,
-            'event_active' => $hasActiveEvent,
-            'event_name' => $activeEvent?->name,
+            'event_active' => $activeEvents->isNotEmpty(),
+            'event_name' => $activeEvents->first()?->name,
             'total_items' => $products->count(),
             'data' => $products,
         ]);
@@ -363,21 +357,19 @@ class CampaignApiController extends Controller
     /**
      * Single source of truth for product pricing across Shop, Best Deal, and Store endpoints.
      *
-     * @param  array<int, int>  $eventProductIds
+     * @param  Collection<int, DiscountEvent>  $activeEvents  newest first, see ProductPricingService::activeEvents()
      * @return array{base_price: float, discount_price: float, discount_percentage: int, is_event_discount: bool}
      */
     private function computeProductPricing(
         SponsorProduct $p,
-        bool $hasActiveEvent,
-        ?DiscountEvent $activeEvent,
-        array $eventProductIds
+        Collection $activeEvents
     ): array {
         $basePrice = (float) $p->price;
-        $isDiscountedByEvent = $hasActiveEvent && $activeEvent !== null && in_array($p->id, $eventProductIds, true);
+        $event = ProductPricingService::activeEventFor($p, $activeEvents);
 
-        if ($isDiscountedByEvent) {
+        if ($event) {
             ['discount_price' => $discountPrice, 'discount_percentage' => $discountPercent]
-                = ProductPricingService::eventPrice($basePrice, $activeEvent);
+                = ProductPricingService::eventPrice($basePrice, $event);
         } else {
             $rawDiscount = $p->discount_price !== null ? (float) $p->discount_price : null;
             if ($rawDiscount !== null && $rawDiscount > 0 && $rawDiscount < $basePrice) {
@@ -393,7 +385,7 @@ class CampaignApiController extends Controller
             'base_price' => $basePrice,
             'discount_price' => $discountPrice,
             'discount_percentage' => $discountPercent,
-            'is_event_discount' => $isDiscountedByEvent,
+            'is_event_discount' => $event !== null,
         ];
     }
 
