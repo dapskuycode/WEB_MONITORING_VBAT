@@ -41,6 +41,13 @@ return [
         'string' => ':Attribute minimal :min karakter.',
     ],
     'numeric' => ':Attribute harus berupa angka.',
+    'password' => [
+        'letters' => ':Attribute harus berisi minimal satu huruf.',
+        'mixed' => ':Attribute harus berisi huruf besar dan huruf kecil.',
+        'numbers' => ':Attribute harus berisi minimal satu angka.',
+        'symbols' => ':Attribute harus berisi minimal satu simbol.',
+        'uncompromised' => ':Attribute ini pernah bocor di internet. Gunakan yang lain.',
+    ],
     'present' => ':Attribute harus ada.',
     'regex' => 'Format :attribute tidak benar.',
     'required' => ':Attribute wajib diisi.',

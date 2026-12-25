@@ -10,6 +10,7 @@ use App\Models\Membership;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Password;
 use Tests\TestCase;
 
 /** Defects found by looking at the panel in a real browser. */
@@ -52,8 +53,18 @@ class AdminUiRegressionTest extends TestCase
         $this->actingAs($this->admin())->get(route('admin.certificates'))->assertOk()->assertSee('05 Des 2026');
 
         $this->assertSame('Nama wajib diisi.', validator([], ['name' => 'required'])->errors()->first());
+        $this->assertSame(['Kata sandi harus berisi minimal satu angka.'], validator(['password' => 'abcdefgh'], ['password' => Password::min(8)->letters()->numbers()])->errors()->get('password'));
         $this->assertSame('Menampilkan', __('Showing'));
         $this->assertSame('Berikutnya &raquo;', __('pagination.next'));
+    }
+
+    public function test_the_password_pages_speak_indonesian(): void
+    {
+        $this->get('/forgot-password')->assertOk()->assertSee('Lupa kata sandi')->assertSee('Kirim tautan atur ulang')
+            ->assertDontSee('Forgot password')->assertDontSee('Email address')->assertDontSee('log in');
+        $this->get('/reset-password/token?email=a@example.com')->assertOk()->assertSee('Atur ulang kata sandi')
+            ->assertDontSee('Reset password')->assertDontSee('Confirm password');
+        $this->assertSame('Kode autentikasi dua faktor salah.', __('The provided two factor authentication code was invalid.'));
     }
 
     public function test_public_membership_page_words_an_expired_card_in_indonesian(): void
