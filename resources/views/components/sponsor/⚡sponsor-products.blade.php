@@ -227,6 +227,11 @@ new class extends Component
             ]);
         }
 
+        if ($this->sponsor->hasReachedBestDealSlots($activeBestDeal, $product)) {
+            $this->flashMessage = "Slot Best Deal tier Anda sudah penuh ({$this->sponsor->getBestDealSlotQuota()} slot). Tarik satu produk atau hubungi admin untuk upgrade tier.";
+            return;
+        }
+
         $tierRank = match(strtolower($this->sponsor->tier ?? '')) {
             'diamond' => 1,
             'platinum' => 2,

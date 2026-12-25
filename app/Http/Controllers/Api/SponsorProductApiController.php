@@ -381,6 +381,17 @@ class SponsorProductApiController extends Controller
             ]);
         }
 
+        if ($sponsor->hasReachedBestDealSlots($activeBestDeal, $product)) {
+            $message = "Slot Best Deal tier Anda sudah penuh ({$sponsor->getBestDealSlotQuota()} slot).";
+
+            return response()->json([
+                'success' => false,
+                'data' => null,
+                'errors' => ['tier' => [$message]],
+                'message' => $message,
+            ], 422);
+        }
+
         $tierRank = match (strtolower($sponsor->tier ?? '')) {
             'diamond' => 1,
             'platinum' => 2,

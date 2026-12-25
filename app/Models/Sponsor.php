@@ -292,6 +292,15 @@ class Sponsor extends Model
         return $slot !== null ? (int) $slot : 1;
     }
 
+    /** Whether one more product of this sponsor would exceed the Best Deal slots of its tier. */
+    public function hasReachedBestDealSlots(BestDeal $deal, SponsorProduct $product): bool
+    {
+        $slots = $this->getBestDealSlotQuota();
+        $mine = $deal->products()->where('sponsor_id', $this->id)->pluck('sponsor_products.id');
+
+        return $slots !== null && ! $mine->contains($product->id) && $mine->count() >= $slots;
+    }
+
     /**
      * Get quota for a specific feature based on tier benefits
      *
