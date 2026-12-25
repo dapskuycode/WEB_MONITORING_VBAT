@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon $issued_at
  * @property Carbon|null $expires_at
+ * @property Carbon|null $revoked_at
  */
 class Certificate extends Model
 {
