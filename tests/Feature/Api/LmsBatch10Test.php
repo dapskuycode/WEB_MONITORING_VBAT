@@ -437,6 +437,14 @@ class LmsBatch10Test extends TestCase
             ->get('/api/v1/lms/submissions/'.$submissionId.'/files/'.$pdf->id)
             ->assertForbidden();
 
+        // The review page of the web panel has a session, not an API token, so its link is a web route.
+        $link = route('admin.lms.submission-file', [$submissionId, $pdf->id]);
+        Livewire::actingAs($this->instructorA)->test(GradeReview::class)->set('mode', 'submissions')->call('openSubmission', $submissionId)
+            ->assertSee('href="'.$link.'"', false);
+        $this->actingAs($this->instructorA)->get($link)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->actingAs($this->instructorB)->get($link)->assertForbidden();
+        $this->actingAs($this->studentA)->get($link)->assertForbidden();
+
         // Reviewer returns submission v1 for revision
         $returned = $this->actingAs($this->instructorA)
             ->postJson('/api/v1/admin/lms/submissions/'.$submissionId.'/return', [

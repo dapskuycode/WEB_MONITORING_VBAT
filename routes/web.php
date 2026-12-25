@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AnalyticsExportController;
+use App\Http\Controllers\Api\LmsAssignmentController;
 use App\Http\Controllers\AssetLinksController;
 use App\Http\Controllers\LmsPreviewController;
 use App\Http\Controllers\PublicVerificationController;
@@ -47,6 +48,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('admin/lms/reviews', GradeReview::class)->name('admin.lms.reviews');
         Route::get('admin/lms/preview/{id}', [LmsPreviewController::class, 'show'])->name('admin.lms.preview');
         Route::get('admin/lms/preview-media/{id}', [LmsPreviewController::class, 'media'])->name('admin.lms.preview-media');
+        Route::get('admin/lms/submissions/{id}/files/{uploadId}', [LmsAssignmentController::class, 'downloadFile'])->whereNumber('id')->whereUuid('uploadId')->name('admin.lms.submission-file');
         Route::get('admin/content', ContentCms::class)->name('admin.content');
         Route::get('admin/quizzes', QuizManager::class)->name('admin.quizzes');
     });
