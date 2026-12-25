@@ -57,6 +57,14 @@ new class extends Component
         }
     }
 
+    public function markAllAsRead()
+    {
+        AdminNotification::where('is_read', false)
+            ->where(fn ($q) => $q->whereNull('recipient_admin_id')->orWhere('recipient_admin_id', auth()->id()))
+            ->update(['is_read' => true, 'read_at' => now()]);
+        $this->loadNotifications();
+    }
+
     public function deleteNotification($id)
     {
         AdminNotification::where('id', $id)->delete();
