@@ -397,7 +397,9 @@
                         </div>
 
                         <!-- Notification Bell (Livewire Notification Center Component) -->
+                        @if(auth()->user()?->isSuperAdmin())
                         <livewire:admin.notification-center />
+                        @endif
                     </div>
                 </header>
 

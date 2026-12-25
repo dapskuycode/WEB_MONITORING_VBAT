@@ -15,6 +15,11 @@ new class extends Component
         'notificationCreated' => 'loadNotifications',
     ];
 
+    public function boot(): void
+    {
+        abort_unless((bool) auth()->user()?->isSuperAdmin(), 403);
+    }
+
     public function mount()
     {
         $this->loadNotifications();
