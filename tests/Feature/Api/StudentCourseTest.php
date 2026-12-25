@@ -45,6 +45,21 @@ class StudentCourseTest extends TestCase
         $this->getJson('/api/v1/lms/courses?email='.$a->email)->assertUnprocessable();
     }
 
+    public function test_a_free_class_started_with_a_reading_is_in_my_classes(): void
+    {
+        $free = $this->course('free_class');
+        $lesson = Lesson::create(['course_id' => $free->id, 'title' => 'Modul', 'slug' => 'modul-baca', 'status' => 'published']);
+        $text = LearningMaterial::factory()->create(['lesson_id' => $lesson->id, 'status' => 'published', 'material_type' => 'text_content', 'content_text' => 'Isi']);
+        $user = User::factory()->create();
+        $this->actingAs($user)->getJson('/api/v1/lms/courses')->assertOk()->assertJsonCount(0, 'data');
+
+        $hash = $this->getJson('/api/v1/lms/materials/'.$text->id.'/content')->assertOk()->json('data.source_hash');
+        $this->postJson('/api/v1/lms/materials/'.$text->id.'/complete', ['step' => 'reached_end', 'source_hash' => $hash])->assertOk();
+
+        $this->getJson('/api/v1/lms/courses')->assertOk()->assertJsonPath('data.0.id', $free->id);
+        $this->actingAs(User::factory()->create())->getJson('/api/v1/lms/courses')->assertOk()->assertJsonCount(0, 'data');
+    }
+
     public function test_expired_revoked_future_and_bundling_are_consistent_with_existing_access_endpoint(): void
     {
         $this->freezeTime();

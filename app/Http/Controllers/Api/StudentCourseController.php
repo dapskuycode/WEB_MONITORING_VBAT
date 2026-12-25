@@ -45,7 +45,8 @@ class StudentCourseController extends Controller
                 $q->whereIn('type', $types)->orWhere(fn ($q) => $q->where('type', Course::TYPE_HARDWARE_SOLUTION)->whereIn('prerequisite_course_id', Course::whereIn('type', $types)->select('id')))->orWhere(function (Builder $q) use ($request) {
                     $q->where('type', Course::TYPE_FREE_CLASS)->where(function ($q) use ($request) {
                         $q->whereHas('lessons.learningMaterials.views', fn ($q) => $q->where('user_id', $request->user()->id))
-                            ->orWhereHas('lessons.learningMaterials', fn ($q) => $q->whereIn('id', DB::table('lms_playback_progress')->where('user_id', $request->user()->id)->select('material_id')));
+                            ->orWhereHas('lessons.learningMaterials', fn ($q) => $q->whereIn('id', DB::table('lms_playback_progress')->where('user_id', $request->user()->id)->select('material_id')
+                                ->union(DB::table('lms_reading_progress')->where('user_id', $request->user()->id)->select('material_id'))));
                     });
                 });
             });
