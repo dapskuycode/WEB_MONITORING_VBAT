@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Campaign;
+use App\Models\Sponsor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -37,5 +39,30 @@ class DashboardTest extends TestCase
                 ->assertSee("start = '2027-03-01'; end = '2027-03-31'", false) // this month
                 ->assertDontSee('2026-10-01');
         }
+    }
+
+    public function test_the_date_filter_ignores_a_value_that_is_not_a_date(): void
+    {
+        // The value lands inside a JavaScript expression of the page, where HTML escaping does not help.
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']));
+
+        foreach (["2026-12-01'+alert(1)+'", ['x']] as $value) {
+            $this->get(route('dashboard', ['start_date' => $value]))->assertOk()
+                ->assertDontSee('alert(1)', false)
+                ->assertSee("start: '".today()->subDays(29)->toDateString()."'", false);
+        }
+        $this->get(route('dashboard', ['start_date' => '2026-12-01']))->assertSee("start: '2026-12-01'", false);
+    }
+
+    public function test_the_dashboard_counts_the_campaigns_that_are_live(): void
+    {
+        $sponsor = Sponsor::factory()->create(['is_active' => true]);
+        Campaign::factory()->count(2)->create(['sponsor_id' => $sponsor->id, 'status' => 'approved']);
+        Campaign::factory()->create(['sponsor_id' => $sponsor->id, 'status' => 'pending']);
+        Campaign::factory()->create(['sponsor_id' => $sponsor->id, 'status' => 'approved', 'end_date' => now()->subDay()->toDateString(), 'start_date' => now()->subWeek()->toDateString()]);
+
+        $response = $this->actingAs(User::factory()->create(['role' => 'super_admin']))->get(route('dashboard'))->assertOk();
+
+        $this->assertMatchesRegularExpression('/Total Kampanye Berjalan.{0,900}?>\s*2\s*</si', (string) $response->getContent());
     }
 }

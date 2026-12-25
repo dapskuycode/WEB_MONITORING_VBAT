@@ -1,6 +1,6 @@
 @php
     $totalActiveSponsors = \App\Models\Sponsor::where('is_active', true)->count();
-    $totalActiveCampaigns = \App\Models\Campaign::where('is_active', true)->count();
+    $totalActiveCampaigns = \App\Models\Campaign::active()->count();
     $totalRevenueVal = (float) \App\Models\PaymentTransaction::where('status', 'settlement')->sum('amount');
 
     $tierColorMap = [
@@ -14,12 +14,13 @@
     ];
 
     $dbSponsors = \App\Models\Sponsor::with(['sponsorTier', 'campaigns', 'products'])
+        ->withCount(['campaigns as live_campaigns_count' => fn ($q) => $q->active()])
         ->orderBy('weight', 'desc')
         ->orderBy('name')
         ->get()
         ->map(function ($s) use ($tierColorMap) {
             $tierKey = strtolower($s->sponsorTier?->name ?? $s->tier ?? 'free');
-            $activeCampCount = $s->campaigns->where('is_active', true)->count();
+            $activeCampCount = $s->live_campaigns_count;
             return [
                 'id' => $s->id,
                 'name' => $s->name,

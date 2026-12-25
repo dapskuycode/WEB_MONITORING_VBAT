@@ -77,7 +77,7 @@ class AnalyticsExportController extends Controller
         $totalSponsorsCount = Sponsor::count();
 
         $totalCampaigns = Campaign::when($startDate && $endDate, fn ($q) => $q->whereBetween('created_at', [$startDate.' 00:00:00', $endDate.' 23:59:59']))->count();
-        $activeCampaigns = Campaign::where('is_active', true)->count();
+        $activeCampaigns = Campaign::active()->count();
 
         $totalProducts = SponsorProduct::count();
         $totalSoldProducts = (int) SponsorProduct::sum('sold_count');
