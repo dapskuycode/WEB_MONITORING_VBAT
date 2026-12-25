@@ -20,7 +20,7 @@ Semua perintah dijalankan di server sebagai root atau user dengan `sudo`. Artisa
 export APP=/www/wwwroot/vbat-staging
 export BACKUP_DIR=/www/backup/vbat-staging
 cd "$APP"
-art() { sudo -u www php artisan "$@"; }   # PHP aaPanel biasanya perlu path penuh, mis. /www/server/php/83/bin/php  [BELUM DIVERIFIKASI]
+art() { sudo -u www php artisan "$@"; }   # PHP aaPanel biasanya perlu path penuh, mis. /www/server/php/83/bin/php  (staging 25-12-2026: `php` = /usr/bin/php 8.3.6)
 ```
 
 Larangan:
@@ -117,21 +117,21 @@ Tujuan: membuktikan migrasi bagian 3 jalan di MySQL, **dari database kosong** da
 ```bash
 cd "$APP"
 # 1. Salinan staging: pulihkan cadangan terbaru ke database baru (skrip menolak nama database live dan database tidak kosong).
-#    User database harus boleh membuat database; bila tidak, buat database kosong lewat root dan beri hak ke user itu.
-sudo -u www env BACKUP_DIR="$BACKUP_DIR" scripts/restore-check.sh vbat_rehearsal_copy
+#    Di staging user `vbat-staging` hanya boleh membuat database berawalan `test_` (hak bawaan MariaDB), jadi nama latihan memakai awalan itu. Dijalankan 25-12-2026 dengan hasil 7 migrasi DONE (MariaDB 10.11).
+sudo -u www env BACKUP_DIR="$BACKUP_DIR" scripts/restore-check.sh test_vbat_rehearsal
 
 # 2. Penjaga: konfigurasi tidak boleh dari cache, dan nama database harus yang latihan
 art config:clear
-sudo -u www env DB_DATABASE=vbat_rehearsal_copy php artisan config:show database.connections.mysql.database
-#    HARUS tercetak vbat_rehearsal_copy. Bila bukan, BERHENTI.
+sudo -u www env DB_DATABASE=test_vbat_rehearsal php artisan config:show database.connections.mysql.database
+#    HARUS tercetak test_vbat_rehearsal. Bila bukan, BERHENTI.
 
 # 3. Jalankan migrasi pada salinan, lalu pada database kosong
-sudo -u www env DB_DATABASE=vbat_rehearsal_copy php artisan migrate --force
-mysql -u <user_db> -p -e "CREATE DATABASE vbat_rehearsal_empty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-sudo -u www env DB_DATABASE=vbat_rehearsal_empty php artisan migrate --force
+sudo -u www env DB_DATABASE=test_vbat_rehearsal php artisan migrate --force
+mysql -u <user_db> -p -e "CREATE DATABASE test_vbat_rehearsal_empty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+sudo -u www env DB_DATABASE=test_vbat_rehearsal_empty php artisan migrate --force
 
 # 4. Bersihkan, lalu kembalikan cache konfigurasi
-mysql -u <user_db> -p -e "DROP DATABASE vbat_rehearsal_copy; DROP DATABASE vbat_rehearsal_empty"
+mysql -u <user_db> -p -e "DROP DATABASE test_vbat_rehearsal; DROP DATABASE test_vbat_rehearsal_empty"
 art config:cache
 ```
 
@@ -159,9 +159,9 @@ Satu daftar untuk semua hal "saat deploy". Kerjakan dari atas ke bawah dan centa
 7. **Backup** dan salinan `pra-deploy-*`: jalankan blok A2 nomor 3. Jangan lanjut tanpa baris `OK:`.
 8. **Kode:**
    ```bash
-   sudo -u www git fetch --tags origin
-   sudo -u www git checkout <TAG_RILIS>
-   sudo -u www composer install --no-dev --optimize-autoloader --no-interaction
+   sudo -u www-data git fetch --tags origin
+   sudo -u www-data git checkout <TAG_RILIS>
+   sudo -u www-data composer install --no-dev --optimize-autoloader --no-interaction
    ```
 9. **Migrasi** (termasuk `users.password` boleh kosong untuk masuk dengan Google):
    ```bash
@@ -277,9 +277,10 @@ cd "$APP"
 # Aplikasi sudah dalam pemeliharaan sejak A2. Bila A2 gagal, jalankan `art up` dan berhenti.
 
 # 1. Kode
-sudo -u www git fetch --tags origin
-sudo -u www git checkout <TAG_RILIS>                    # tag dari main yang disetujui pemilik
-sudo -u www composer install --no-dev --optimize-autoloader --no-interaction    # [BELUM DIVERIFIKASI: composer di server]
+# Staging: kode milik www-data (php-fpm berjalan sebagai www dan hanya menulis storage dan bootstrap/cache, milik www).
+sudo -u www-data git fetch --tags origin
+sudo -u www-data git checkout <TAG_RILIS>                    # tag dari main yang disetujui pemilik
+sudo -u www-data composer install --no-dev --optimize-autoloader --no-interaction    # terverifikasi 25-12-2026
 
 # 2. Database
 art migrate:status --pending         # harus persis migrasi di bagian 3 (atau lebih bila server tertinggal)
@@ -312,7 +313,7 @@ Cron staging (sekali; periksa dengan `sudo crontab -u www -l`):
 30 2 * * * cd /www/wwwroot/vbat-staging && BACKUP_DIR=/www/backup/vbat-staging scripts/backup.sh >> /www/backup/vbat-staging/backup.log 2>&1
 ```
 
-Satu entri `schedule:run` menjalankan semuanya: `queue:work --queue=priority,default,bulk` (keluar setelah 55 detik, dijalankan lagi tiap menit, sekaligus memuat kode baru; antrean `priority` berisi pesan pembayaran dan selalu diambil lebih dulu; pemberitahuan masa akses ada di `default` karena dikirim serentak ke ribuan alumni pada hari aturan berakhir, `bulk` berisi siaran dan pengumuman info sehingga siaran ke ribuan orang tidak menahan pesan pembayaran), `payments:sync-pending` (5 menit), `notifications:send-scheduled` (menit), `notifications:access-expiry` (jam 09.00-23.00 WIB), `notifications:streak-reminder` (jam 19.00-23.00 WIB), `lms:expire-quiz-attempts`, `lms:scan-uploads` (menit), `lms:send-assignment-reminders` (jam), `lms:cleanup-offline-licenses` (15 menit), dan detak `lms:scheduler-heartbeat`. Periksa dengan `art schedule:list` (10 baris). Gunakan path PHP penuh di cron bila `php` tidak ada di PATH cron. **[BELUM DIVERIFIKASI: cron server]**
+Satu entri `schedule:run` menjalankan semuanya: `queue:work --queue=priority,default,bulk` (keluar setelah 55 detik, dijalankan lagi tiap menit, sekaligus memuat kode baru; antrean `priority` berisi pesan pembayaran dan selalu diambil lebih dulu; pemberitahuan masa akses ada di `default` karena dikirim serentak ke ribuan alumni pada hari aturan berakhir, `bulk` berisi siaran dan pengumuman info sehingga siaran ke ribuan orang tidak menahan pesan pembayaran), `payments:sync-pending` (5 menit), `notifications:send-scheduled` (menit), `notifications:access-expiry` (jam 09.00-23.00 WIB), `notifications:streak-reminder` (jam 19.00-23.00 WIB), `lms:expire-quiz-attempts`, `lms:scan-uploads` (menit), `lms:send-assignment-reminders` (jam), `lms:cleanup-offline-licenses` (15 menit), dan detak `lms:scheduler-heartbeat`. Periksa dengan `art schedule:list` (10 baris). Gunakan path PHP penuh di cron bila `php` tidak ada di PATH cron. (terverifikasi 25-12-2026: 10 tugas, scheduler dan worker hidup)
 
 ## A4. Langkah admin (setelah deploy)
 
@@ -359,7 +360,7 @@ Kode dan database dikembalikan bersama. Jangan `migrate:rollback`.
 
 1. `art down --retry=60`
 2. **Jangan jalankan `backup.sh` lagi**: berkas hari ini akan tertimpa kondisi rusak. Pakai berkas `pra-deploy-*`.
-3. Kode: `sudo -u www git checkout <COMMIT_SEBELUMNYA>` (dicatat di A1), lalu `sudo -u www composer install --no-dev --optimize-autoloader --no-interaction`.
+3. Kode: `sudo -u www-data git checkout <COMMIT_SEBELUMNYA>` (dicatat di A1), lalu `sudo -u www-data composer install --no-dev --optimize-autoloader --no-interaction`.
 4. Database, bila migrasi sudah jalan atau data rusak. Siapkan database kosong dengan nama sama, lalu pulihkan (kata sandi diminta interaktif, tidak di argumen):
    ```bash
    mysql -u <user_db> -p -e "DROP DATABASE <nama_db>; CREATE DATABASE <nama_db> CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
