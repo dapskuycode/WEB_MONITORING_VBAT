@@ -59,12 +59,16 @@ class SidebarRoleSeparationTest extends TestCase
     public function test_every_admin_page_opens_for_a_super_admin(): void
     {
         $admin = User::factory()->create(['role' => 'super_admin']);
-        $pages = $this->adminPages();
+        $pages = [...$this->adminPages(), 'settings/profile', 'settings/appearance'];
         $this->assertContains('admin/audit', $pages);
         $this->assertNotContains('admin/modal-ui-kit', $pages);
 
         foreach ($pages as $uri) {
-            $this->assertSame(200, $this->actingAs($admin)->get('/'.$uri)->getStatusCode(), $uri);
+            $response = $this->actingAs($admin)->get('/'.$uri);
+            $this->assertSame(200, $response->getStatusCode(), $uri);
+            if ($uri !== 'admin/export/analytics') {
+                $this->assertSame(1, substr_count((string) $response->getContent(), '<h1'), $uri.' needs exactly one page title');
+            }
         }
     }
 

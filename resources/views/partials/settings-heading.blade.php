@@ -5,7 +5,7 @@
             <i class="fas {{ $pageIcon }} text-[#1a73e8] dark:text-blue-400 text-lg"></i>
         </div>
         @endif
-        <h1 class="text-3xl font-bold text-[#212121] dark:text-white">{{ $pageTitle ?? __('Pengaturan') }}</h1>
+        <h2 class="text-3xl font-bold text-[#212121] dark:text-white">{{ $pageTitle ?? __('Pengaturan') }}</h2>
     </div>
     <p class="text-sm text-[#828282] dark:text-zinc-400 mt-1">{{ $pageDescription ?? __('Kelola profil dan pengaturan akun Anda') }}</p>
 </div>

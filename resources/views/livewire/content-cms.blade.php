@@ -1,7 +1,7 @@
 <div class="lms-cms space-y-6 text-zinc-900 dark:text-zinc-100">
     <style>.lms-cms button,.lms-cms a[href],.lms-cms select,.lms-cms label[for]{cursor:pointer}.lms-cms button,.lms-cms a[href]{min-height:44px}.lms-cms :is(input:not([type=checkbox]),textarea,select){border-color:#737373;min-height:44px}.lms-cms button{border-color:#737373}.lms-cms button:disabled{cursor:not-allowed}.lms-cms :is(button,a,input,select,textarea):focus-visible{outline:2px solid currentColor;outline-offset:3px}</style>
     <header class="flex flex-wrap items-start justify-between gap-4">
-        <div><flux:heading size="xl" level="1">Konten belajar VBAT</flux:heading><flux:text>Siapkan kelas, susun modul, lalu terbitkan materi yang sudah diverifikasi.</flux:text></div>
+        <div><flux:heading size="xl" level="2">Konten belajar VBAT</flux:heading><flux:text>Siapkan kelas, susun modul, lalu terbitkan materi yang sudah diverifikasi.</flux:text></div>
         <flux:button wire:click="newCourse" wire:loading.attr="disabled">Kelas baru</flux:button>
     </header>
     @if(session('message'))<p role="status" class="rounded border border-zinc-500 p-3">{{ session('message') }}</p>@endif

@@ -1,5 +1,5 @@
 <div class="space-y-6 p-6 text-zinc-900 dark:text-zinc-100">
-    <h1 class="text-2xl font-semibold">Review nilai kuis &amp; tugas</h1><p>Periksa jawaban kuis, submission tugas praktik, dan gradebook kelas. Draft tidak mengganti hasil yang dilihat siswa sebelum dipublikasikan.</p>
+    <h2 class="text-2xl font-semibold">Review nilai kuis &amp; tugas</h2><p>Periksa jawaban kuis, submission tugas praktik, dan gradebook kelas. Draft tidak mengganti hasil yang dilihat siswa sebelum dipublikasikan.</p>
     <nav class="flex flex-wrap gap-2" aria-label="Mode penilaian">
         <flux:button wire:click="$set('mode', 'quizzes')" :variant="$mode === 'quizzes' ? 'primary' : 'outline'">1. Review Kuis</flux:button>
         <flux:button wire:click="$set('mode', 'submissions')" :variant="$mode === 'submissions' ? 'primary' : 'outline'">2. Review Tugas Praktik</flux:button>

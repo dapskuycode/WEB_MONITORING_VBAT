@@ -1,5 +1,5 @@
 <div class="space-y-6 p-6 text-zinc-900 dark:text-zinc-100">
-<h1 class="text-2xl font-semibold">Pengelolaan kuis</h1><p>Soal, aturan dan posisi kuis disimpan di server. Attempt yang sudah dimulai memakai snapshot awal.</p>
+<h2 class="text-2xl font-semibold">Pengelolaan kuis</h2><p>Soal, aturan dan posisi kuis disimpan di server. Attempt yang sudah dimulai memakai snapshot awal.</p>
 @if(session('message'))<p role="status">{{ session('message') }}</p>@endif
 @if($errors->any())<ul role="alert">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
 <div class="flex flex-wrap gap-3"><flux:button wire:click="$set('activeTab','quizzes')">Daftar kuis</flux:button>@if($managingQuizId)<flux:button wire:click="$set('activeTab','questions')">Editor soal</flux:button>@endif<flux:button href="{{ url('/admin/lms/reviews') }}">Review penilaian</flux:button></div>

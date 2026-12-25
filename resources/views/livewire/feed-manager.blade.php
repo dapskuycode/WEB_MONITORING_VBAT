@@ -1,6 +1,6 @@
 <div class="p-6 text-gray-900">
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-zinc-100">Feed Beranda</h1>
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-zinc-100">Feed Beranda</h2>
         <p class="text-gray-600 dark:text-zinc-400 mt-1">Atur kampanye, Best Deal, penempatan, dan konfigurasi feed Beranda</p>
     </div>
 
