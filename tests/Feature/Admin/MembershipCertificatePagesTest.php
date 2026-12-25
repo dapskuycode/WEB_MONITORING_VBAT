@@ -88,6 +88,7 @@ class MembershipCertificatePagesTest extends TestCase
         $this->assertSame('Identitas peserta tidak sesuai', $certificate->revoke_reason);
         $this->assertSame($this->admin->id, (int) AuditLog::where('action', 'lms.certificate.revoked')->sole()->actor_id);
         $this->getJson('/api/v1/certificates/verify/VBAT-2026-CERT1')->assertJsonPath('data.is_valid', false);
+        $this->get('/verify/VBAT-2026-CERT1')->assertOk()->assertSee('Tanggal Dicabut')->assertSee(now()->translatedFormat('d M Y'));
     }
 
     public function test_search_keeps_the_status_filter(): void

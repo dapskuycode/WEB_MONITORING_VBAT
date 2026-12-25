@@ -44,6 +44,7 @@ class PublicVerificationController extends Controller
                     'Pemegang' => $cert->identity_snapshot['name'] ?? $cert->user?->name ?? '-',
                     'Kelas' => $cert->identity_snapshot['course_title'] ?? $cert->course?->title ?? '-',
                     'Tanggal Terbit' => $cert->issued_at?->translatedFormat('d M Y') ?? '-',
+                    ...($isValid ? [] : ['Tanggal Dicabut' => $cert->revoked_at?->translatedFormat('d M Y') ?? '-']),
                 ]
             ),
             200

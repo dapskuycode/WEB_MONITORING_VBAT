@@ -79,6 +79,7 @@ class CertificateController extends Controller
                 'issued_at' => $certificate->issued_at->toISOString(),
                 'expires_at' => $certificate->expires_at?->toISOString(),
                 'is_valid' => $certificate->isValid(),
+                'revoked_at' => $certificate->revoked_at?->toISOString(),
             ],
         ]);
     }

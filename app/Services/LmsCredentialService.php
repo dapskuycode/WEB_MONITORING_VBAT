@@ -69,7 +69,7 @@ class LmsCredentialService
         $snapshot = $certificate->identity_snapshot;
         $base = ['id' => $certificate->id, 'title' => $certificate->title, 'type' => $certificate->type, 'number' => $certificate->certificate_number,
             'issued_at' => $certificate->issued_at->toIso8601String(), 'expires_at' => $certificate->expires_at?->toIso8601String(),
-            'status' => $certificate->status ?? 'valid', 'is_valid' => $certificate->isValid(), 'learner_name' => $snapshot['name'] ?? $certificate->user->name ?? '-',
+            'status' => $certificate->status ?? 'valid', 'is_valid' => $certificate->isValid(), 'revoked_at' => $certificate->revoked_at?->toIso8601String(), 'learner_name' => $snapshot['name'] ?? $certificate->user->name ?? '-',
             'course_title' => $snapshot['course_title'] ?? null];
         if (! $public) {
             $base = [...$base, 'is_public' => $certificate->is_public, 'verification_url' => $certificate->verification_token ? $this->verificationUrl($certificate) : null,
