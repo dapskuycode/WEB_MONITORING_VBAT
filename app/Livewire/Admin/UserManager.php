@@ -166,7 +166,7 @@ class UserManager extends Component
 
         $user = User::findOrFail($id);
         if ($user->id === $actor->id) {
-            session()->flash('error', 'Super Admin tidak dapat menghapus akunnya sendiri.');
+            ToastService::error($this, 'Akun tidak dihapus', 'Super Admin tidak dapat menghapus akunnya sendiri.');
 
             return;
         }
