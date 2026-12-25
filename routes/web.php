@@ -81,6 +81,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('admin/analytics', AnalyticsDashboard::class)->name('admin.analytics');
         Route::get('admin/export/analytics', [AnalyticsExportController::class, 'export'])->name('admin.export.analytics');
         Route::view('admin/audit', 'pages.admin.audit')->name('admin.audit');
+
+        // Links stored in admin notifications; these records have no page of their own.
+        Route::redirect('admin/products/{product}', '/admin/products')->whereNumber('product');
+        Route::redirect('admin/campaigns/{campaign}', '/admin/campaigns')->whereNumber('campaign');
+        Route::get('admin/sponsors/{sponsor}/benefits', fn (int $sponsor) => redirect('/admin/sponsors?sponsor_id='.$sponsor))->whereNumber('sponsor');
     });
 
     // 2. Modul Sponsor (Mitra Sponsor, Super Admin, & Owner)
