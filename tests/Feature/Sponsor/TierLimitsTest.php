@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Sponsor;
 
+use App\Models\BenefitCategory;
 use App\Models\BestDeal;
 use App\Models\Campaign;
 use App\Models\Sponsor;
@@ -74,5 +75,20 @@ class TierLimitsTest extends TestCase
 
         $page->call('removeFromBestDeal', $first->id)->call('submitToBestDeal', $second->id);
         $this->assertSame([$second->id], BestDeal::active()->first()->products->modelKeys());
+    }
+
+    public function test_a_benefit_override_replaces_the_tier_value_of_one_sponsor(): void
+    {
+        $sponsor = $this->sponsor('gold');
+        $other = $this->sponsor('gold');
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $category = BenefitCategory::where('slug', 'kuota_produk')->value('id');
+
+        $this->actingAs($admin)->postJson("/api/v1/admin/sponsors/{$sponsor->id}/benefit-overrides", ['benefit_category_id' => $category, 'value' => '3'])->assertCreated();
+
+        $this->assertSame(3, $sponsor->getMonthlyProductQuota());
+        $this->assertSame(75, $other->getMonthlyProductQuota());
+        $this->get('/admin/sponsors')->assertOk();
+        $this->getJson("/api/v1/sponsors/{$sponsor->id}")->assertOk()->assertJsonFragment(['slug' => 'kuota_produk', 'value' => '3']);
     }
 }

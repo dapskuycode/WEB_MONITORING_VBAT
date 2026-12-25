@@ -200,8 +200,10 @@ class Sponsor extends Model
             ->where('benefit_category_id', $category->id)
             ->first();
 
-        if ($override && $override->override_value !== null) {
-            return $override->override_value;
+        // The admin API stores {"value": ..., "label": ...}.
+        $overrideValue = is_array($override?->override_value) ? ($override->override_value['value'] ?? null) : $override?->override_value;
+        if ($overrideValue !== null) {
+            return $overrideValue;
         }
 
         // Fall back to tier default
