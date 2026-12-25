@@ -236,9 +236,10 @@
                     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                         @if(request()->routeIs('admin.analytics') || request()->routeIs('dashboard'))
                         @php
-                            // Same default as AnalyticsDashboard.
-                            $filterStart = request('start_date', today()->subDays(29)->toDateString());
-                            $filterEnd = request('end_date', today()->toDateString());
+                            // Same default as AnalyticsDashboard. Only real dates: the values land inside JavaScript.
+                            $filterDate = fn (string $key, string $default) => is_string($date = request()->query($key)) && preg_match('/^\d{4}-\d{2}-\d{2}\z/', $date) ? $date : $default;
+                            $filterStart = $filterDate('start_date', today()->subDays(29)->toDateString());
+                            $filterEnd = $filterDate('end_date', today()->toDateString());
                         @endphp
                         <!-- Date Range Picker in Top Bar with Interactive Modal/Dropdown -->
                         <div 
