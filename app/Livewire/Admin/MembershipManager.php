@@ -87,7 +87,8 @@ class MembershipManager extends Component
     {
         $users = User::query()
             ->when($this->search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$this->search}%")
-                ->orWhere('email', 'like', "%{$this->search}%")))
+                ->orWhere('email', 'like', "%{$this->search}%")
+                ->orWhereHas('membership', fn ($q) => $q->where('membership_number', 'like', "%{$this->search}%"))))
             ->with('membership')
             ->paginate(20);
 

@@ -70,6 +70,16 @@ class MembershipCertificatePagesTest extends TestCase
         $this->assertSame('Alumni angkatan lama', $log->reason);
     }
 
+    public function test_a_card_is_found_by_its_number(): void
+    {
+        $holder = User::factory()->create(['role' => 'student', 'name' => 'Pemilik Kartu']);
+        User::factory()->create(['role' => 'student', 'name' => 'Orang Lain']);
+        Membership::create(['user_id' => $holder->id, 'membership_number' => 'VBAT-202612-ABC123', 'status' => 'active', 'purchase_type' => 'Android', 'issued_at' => now()]);
+
+        Livewire::actingAs($this->admin)->test(MembershipManager::class)->set('search', '202612-ABC')
+            ->assertSee('Pemilik Kartu')->assertDontSee('Orang Lain');
+    }
+
     public function test_revoking_needs_a_reason_is_audited_and_invalidates_the_certificate(): void
     {
         $certificate = $this->certificate();

@@ -7,7 +7,7 @@
 @endphp
 <div class="space-y-6 text-[#212121] dark:text-zinc-100">
     <div class="{{ $card }} space-y-4">
-        <input type="search" wire:model.live.debounce.300ms="search" aria-label="Cari pengguna" placeholder="Cari nama atau email..." class="{{ $input }} max-w-md">
+        <input type="search" wire:model.live.debounce.300ms="search" aria-label="Cari pengguna" placeholder="Cari nama, email, atau nomor KTA..." class="{{ $input }} max-w-md">
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead><tr class="{{ $head }}"><th class="py-3 pr-4 font-semibold">Nama</th><th class="py-3 pr-4 font-semibold">Email</th><th class="py-3 pr-4 font-semibold">Nomor KTA</th><th class="py-3 pr-4 font-semibold">Status</th><th class="py-3 pr-4 font-semibold">Terbit</th><th class="py-3 font-semibold text-right">Aksi</th></tr></thead>
