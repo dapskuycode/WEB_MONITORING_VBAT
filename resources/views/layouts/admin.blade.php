@@ -235,12 +235,17 @@
                     <!-- Right: Actions & Tools -->
                     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                         @if(request()->routeIs('admin.analytics') || request()->routeIs('dashboard'))
+                        @php
+                            // Same default as AnalyticsDashboard.
+                            $filterStart = request('start_date', today()->subDays(29)->toDateString());
+                            $filterEnd = request('end_date', today()->toDateString());
+                        @endphp
                         <!-- Date Range Picker in Top Bar with Interactive Modal/Dropdown -->
                         <div 
                             x-data="{
                                 openDateFilter: false,
-                                start: '{{ request('start_date', '2026-10-01') }}',
-                                end: '{{ request('end_date', '2026-10-31') }}',
+                                start: '{{ $filterStart }}',
+                                end: '{{ $filterEnd }}',
                                 get label() {
                                     return this.start + ' s/d ' + this.end;
                                 },
@@ -306,7 +311,7 @@
                                             <button type="button" @click="setPreset(7)" class="px-2 py-1 rounded bg-slate-100 dark:bg-[#333338] text-slate-700 dark:text-zinc-300 hover:bg-slate-200 text-[11px]">7 Hari</button>
                                             <button type="button" @click="setPreset(30)" class="px-2 py-1 rounded bg-slate-100 dark:bg-[#333338] text-slate-700 dark:text-zinc-300 hover:bg-slate-200 text-[11px]">30 Hari</button>
                                             <button type="button" @click="setPreset(90)" class="px-2 py-1 rounded bg-slate-100 dark:bg-[#333338] text-slate-700 dark:text-zinc-300 hover:bg-slate-200 text-[11px]">3 Bulan</button>
-                                            <button type="button" @click="start = '2026-10-01'; end = '2026-10-31'; applyFilter()" class="px-2 py-1 rounded bg-blue-50 text-[#1a68f0] dark:bg-blue-950/60 dark:text-blue-300 text-[11px] font-semibold">Bulan Ini</button>
+                                            <button type="button" @click="start = '{{ today()->startOfMonth()->toDateString() }}'; end = '{{ today()->toDateString() }}'; applyFilter()" class="px-2 py-1 rounded bg-blue-50 text-[#1a68f0] dark:bg-blue-950/60 dark:text-blue-300 text-[11px] font-semibold">Bulan Ini</button>
                                         </div>
                                     </div>
 
@@ -328,7 +333,7 @@
                         @if(request()->routeIs('dashboard') || request()->routeIs('admin.analytics'))
                         <!-- Export to Excel Button (Functional Real Excel Downloader) -->
                         <a 
-                            href="{{ route('admin.export.analytics', ['source' => request()->routeIs('dashboard') ? 'dashboard' : 'analytics', 'start_date' => request('start_date', '2026-10-01'), 'end_date' => request('end_date', '2026-10-31')]) }}" 
+                            href="{{ route('admin.export.analytics', ['source' => request()->routeIs('dashboard') ? 'dashboard' : 'analytics', 'start_date' => $filterStart, 'end_date' => $filterEnd]) }}" 
                             class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs select-none shrink-0"
                             title="Unduh Laporan Format Excel (.xlsx)"
                             download

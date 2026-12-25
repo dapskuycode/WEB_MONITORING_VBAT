@@ -24,4 +24,18 @@ class DashboardTest extends TestCase
         $response = $this->get(route('dashboard'));
         $response->assertOk();
     }
+
+    public function test_the_date_filter_starts_with_the_last_30_days(): void
+    {
+        $this->travelTo('2027-03-31 10:00:00');
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']));
+
+        foreach (['dashboard', 'admin.analytics'] as $page) {
+            $this->get(route($page))->assertOk()
+                ->assertSee("start: '2027-03-02'", false)->assertSee("end: '2027-03-31'", false)
+                ->assertSee('start_date=2027-03-02&amp;end_date=2027-03-31', false)
+                ->assertSee("start = '2027-03-01'; end = '2027-03-31'", false) // this month
+                ->assertDontSee('2026-10-01');
+        }
+    }
 }
