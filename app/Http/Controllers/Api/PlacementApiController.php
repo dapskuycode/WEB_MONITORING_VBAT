@@ -134,7 +134,10 @@ class PlacementApiController extends Controller
     public function bestDeal(): JsonResponse
     {
         $activeDeals = BestDeal::active()
-            ->with(['sponsorProduct.sponsor:id,name,slug', 'products.sponsor:id,name,slug'])
+            ->with([
+                'sponsorProduct' => fn ($q) => $q->shown()->with('sponsor:id,name,slug'),
+                'products' => fn ($q) => $q->shown()->with('sponsor:id,name,slug'),
+            ])
             ->limit(10)
             ->get();
 

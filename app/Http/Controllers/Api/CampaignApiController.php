@@ -208,7 +208,7 @@ class CampaignApiController extends Controller
         $eventProductIds = $hasActiveEvent ? $activeEvent->products->pluck('id')->toArray() : [];
 
         $rawProducts = SponsorProduct::with('sponsor')
-            ->where('is_active', true)
+            ->shown()
             ->latest()
             ->get();
 
@@ -281,7 +281,7 @@ class CampaignApiController extends Controller
         $eventProductIds = $hasActiveEvent ? $activeEvent->products->pluck('id')->toArray() : [];
 
         // 2. Ambil Program Best Deal Aktif
-        $activeBestDeal = BestDeal::active()->with('products.sponsor')->latest()->first();
+        $activeBestDeal = BestDeal::active()->with(['products' => fn ($q) => $q->shown()->with('sponsor')])->latest()->first();
 
         if ($activeBestDeal && $activeBestDeal->products->isNotEmpty()) {
             $rawProducts = $activeBestDeal->products;
@@ -289,7 +289,7 @@ class CampaignApiController extends Controller
         } else {
             // Fallback jika belum ada program Best Deal spesifik
             $rawProducts = SponsorProduct::with('sponsor')
-                ->where('is_active', true)
+                ->shown()
                 ->orderBy('order')
                 ->take(10)
                 ->get();

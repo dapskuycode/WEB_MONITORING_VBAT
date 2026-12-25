@@ -132,6 +132,7 @@ class Campaign extends Model
         $today = now()->toDateString();
 
         return $query->published()
+            ->whereHas('sponsor', fn ($q) => $q->where('is_active', true))
             ->where(function ($q) use ($today) {
                 $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today);
             })

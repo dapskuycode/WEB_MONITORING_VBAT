@@ -188,7 +188,7 @@ class SponsorApiController extends Controller
             'products' => function ($q) {
                 $q->where('is_active', true)->orderBy('order');
             },
-        ])->findOrFail($id);
+        ])->where('is_active', true)->findOrFail($id);
 
         // Resolve all effective benefits for this sponsor
         $benefits = BenefitCategory::where('is_active', true)

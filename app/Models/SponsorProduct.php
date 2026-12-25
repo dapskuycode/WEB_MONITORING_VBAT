@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\AdminNotificationService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -85,6 +86,17 @@ class SponsorProduct extends Model
         'view_count' => 'integer',
         'click_count' => 'integer',
     ];
+
+    /**
+     * Products the app may show: switched on, from a sponsor that is switched on.
+     *
+     * @param  Builder<$this>  $query
+     * @return Builder<$this>
+     */
+    public function scopeShown(Builder $query): Builder
+    {
+        return $query->where('sponsor_products.is_active', true)->whereHas('sponsor', fn ($q) => $q->where('is_active', true));
+    }
 
     /**
      * @return BelongsTo<Sponsor, $this>

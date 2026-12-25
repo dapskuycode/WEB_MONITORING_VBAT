@@ -54,7 +54,7 @@ class EventApiController extends Controller
     public function getActiveEvent(Request $request): JsonResponse
     {
         $events = DiscountEvent::active()
-            ->with('products.sponsor')
+            ->with(['products' => fn ($q) => $q->shown()->with('sponsor')])
             ->latest()
             ->get();
 
@@ -122,7 +122,7 @@ class EventApiController extends Controller
      */
     public function show(DiscountEvent $event): JsonResponse
     {
-        $event->load('products.sponsor');
+        $event->load(['products' => fn ($q) => $q->shown()->with('sponsor')]);
 
         $products = $event->products->map(function ($p) use ($event) {
             $basePrice = (float) $p->price;
