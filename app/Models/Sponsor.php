@@ -301,7 +301,7 @@ class Sponsor extends Model
     {
         $value = $this->resolveBenefit($feature);
 
-        return is_numeric($value) ? (int) $value : 0;
+        return is_numeric($value) || is_bool($value) ? (int) $value : 0; // yes/no benefits are stored as booleans
     }
 
     /**

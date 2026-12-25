@@ -109,6 +109,12 @@ new class extends Component
     {
         $this->sponsor = $this->ownedSponsor();
 
+        if (! $this->editingId && $this->sponsor->getQuota('popup_cta') < 1) {
+            $this->addError('title', 'Tier Anda tidak memiliki Pop Up Iklan. Silakan hubungi admin untuk upgrade tier.');
+
+            return;
+        }
+
         $rules = [
             'title' => 'required|string|max:255',
             'target_url' => 'required|url',

@@ -196,15 +196,11 @@ new class extends Component
         $countCard = Campaign::where('sponsor_id', $sponsorId)->where('placement_type', 'card_slider')->count();
         $countPopup = Campaign::where('sponsor_id', $sponsorId)->where('placement_type', 'popup_modal')->count();
 
-        // Resolusi batas kuota dari benefit tier sponsor (atau fallback rasional sesuai brief: 5, 2, 10, 1)
-        $benefitHero = $this->sponsor->resolveBenefit('hero_slider');
-        $benefitPopup = $this->sponsor->resolveBenefit('popup_cta');
-        $benefitInfeed = $this->sponsor->resolveBenefit('infeed_banner');
-
-        $maxHero = is_numeric($benefitHero) ? (int)$benefitHero : 5;
-        $maxHorizontal = is_numeric($benefitInfeed) ? (int)$benefitInfeed : 2;
+        // Batas kuota dari benefit tier sponsor; 0 berarti tidak termasuk tier. Card Slider tidak diatur di matriks tier.
+        $maxHero = $this->sponsor->getQuota('hero_slider');
+        $maxHorizontal = $this->sponsor->getQuota('infeed_banner');
         $maxCard = 10;
-        $maxPopup = is_numeric($benefitPopup) ? (int)$benefitPopup : 1;
+        $maxPopup = $this->sponsor->getQuota('popup_cta');
 
         // Pastikan kalkulasi sisa dan persentase tidak bernilai negatif
         $remHero = max(0, $maxHero - $countHero);

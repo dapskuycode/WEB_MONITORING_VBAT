@@ -5,6 +5,7 @@ namespace Tests\Feature\Sponsor;
 use App\Livewire\FeedManager;
 use App\Models\Campaign;
 use App\Models\Sponsor;
+use App\Models\SponsorTier;
 use App\Models\User;
 use Database\Seeders\SponsorTierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +28,7 @@ class CampaignMediaUploadTest extends TestCase
         Storage::fake('local');
 
         $user = User::factory()->create(['role' => 'sponsor']);
-        Sponsor::factory()->create(['user_id' => $user->id, 'tier' => 'diamond']);
+        Sponsor::factory()->create(['user_id' => $user->id, 'tier' => 'diamond', 'tier_id' => SponsorTier::where('slug', 'diamond')->value('id')]);
         $this->actingAs($user);
     }
 
