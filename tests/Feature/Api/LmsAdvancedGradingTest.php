@@ -234,7 +234,7 @@ class LmsAdvancedGradingTest extends TestCase
     {
         $attempt = $this->finish([['question_id' => $this->question->id, 'value' => 'a']]);
         $this->actingAs($this->admin);
-        Livewire::test(GradeReview::class)->call('open', $attempt['id'])->set('grades.0.points', 5)->set('reason', 'Meninjau bukti jawaban.')->call('saveDraft')->assertHasNoErrors()->call('publish')->assertHasNoErrors();
+        Livewire::test(GradeReview::class)->call('open', $attempt['id'])->set('grades.0.points', 5)->call('saveDraft')->assertHasErrors('reason')->set('reason', 'Meninjau bukti jawaban.')->call('saveDraft')->assertHasNoErrors()->call('publish')->assertHasNoErrors();
         $this->assertDatabaseHas('quiz_attempts', ['id' => $attempt['id'], 'score' => 50, 'is_passed' => false]);
     }
 

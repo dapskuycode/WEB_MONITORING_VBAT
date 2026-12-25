@@ -122,6 +122,7 @@ class GradeReview extends Component
     private function change(bool $publish): void
     {
         abort_unless($this->attemptId && $this->review, 422);
+        $this->resetValidation();
         $marks = $this->grades;
         if (! $publish) {
             foreach ($this->review['snapshot']['questions'] as $index => $q) {
