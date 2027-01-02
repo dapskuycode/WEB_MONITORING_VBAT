@@ -122,6 +122,8 @@ class MidtransService
             ]],
             'callbacks' => [
                 'finish' => config('app.url').'/payment/finish',
+                // Without this a failed or expired payment ends on the merchant default page (example.com).
+                'error' => config('app.url').'/payment/finish',
             ],
         ];
 

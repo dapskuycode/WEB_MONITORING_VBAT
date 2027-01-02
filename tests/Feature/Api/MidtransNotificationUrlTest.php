@@ -41,4 +41,21 @@ class MidtransNotificationUrlTest extends TestCase
 
         Http::assertSent(fn (Request $r) => $r->header('X-Override-Notification') === ['https://vbat.example/api/v1/webhooks/midtrans']);
     }
+
+    public function test_the_buyer_returns_to_our_page_after_a_finished_and_after_a_failed_payment(): void
+    {
+        config()->set('services.midtrans.server_key', 'SB-Mid-server-test-key');
+        config()->set('app.url', 'http://157.173.97.6:8088');
+        Http::fake(['https://app.sandbox.midtrans.com/*' => Http::response(['token' => 'snap-token', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap'], 201)]);
+        $package = PaymentPackage::factory()->create(['is_active' => true]);
+
+        $this->actingAs(User::factory()->create())
+            ->postJson('/api/v1/payment/transactions', ['package_id' => $package->id])
+            ->assertCreated();
+
+        Http::assertSent(fn (Request $r) => ($r['callbacks'] ?? null) === [
+            'finish' => 'http://157.173.97.6:8088/payment/finish',
+            'error' => 'http://157.173.97.6:8088/payment/finish',
+        ]);
+    }
 }
