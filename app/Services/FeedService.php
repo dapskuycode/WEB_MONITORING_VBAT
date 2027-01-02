@@ -352,8 +352,8 @@ class FeedService
         if (! $isOpen && preg_match('~(youtube|ytimg)\.com/~i', (string) $thumbnail)) {
             $thumbnail = null; // a YouTube thumbnail URL contains the video ID
         }
-        if ($thumbnail && ! str_starts_with($thumbnail, 'http') && ! str_starts_with($thumbnail, 'assets/')) {
-            $thumbnail = url('storage/'.$thumbnail);
+        if (! $thumbnail && $isOpen) {
+            $thumbnail = $m->thumbnail_url; // the picture of the video
         }
 
         return [
@@ -363,7 +363,7 @@ class FeedService
             'title' => $m->title,
             'description' => $m->description,
             'material_type' => $m->material_type,
-            'thumbnail' => $thumbnail ?: 'assets/images/default_thumbnail.png',
+            'thumbnail' => $this->resolvePublicUrl($thumbnail ?: $course->thumbnail_path),
             'duration_seconds' => $m->duration_seconds,
             'is_free' => $isFree,
             'is_preview' => $m->is_preview,

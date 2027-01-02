@@ -76,6 +76,21 @@ class PrivacyBoundaryTest extends TestCase
         $this->assertStringNotContainsString('rahasia', $response->getContent());
     }
 
+    public function test_home_feed_picture_is_the_video_then_the_class_cover_then_nothing(): void
+    {
+        $free = $this->material(Course::factory()->freeClass()->create(), ['youtube_video_id' => 'dQw4w9WgXcQ']);
+        $covered = Course::factory()->create(['thumbnail_path' => 'learning/covers/android.jpg']);
+        $paid = $this->material($covered, ['youtube_video_id' => 'SECRETvideo']);
+        $bare = $this->material(Course::factory()->create(['thumbnail_path' => null]), ['youtube_video_id' => 'SECRETvideo']);
+
+        $pictures = collect($this->getJson('/api/v1/feed/home?per_page=30')->assertOk()->json('data'))
+            ->where('content_type', 'material')->pluck('thumbnail', 'id');
+
+        $this->assertSame('https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg', $pictures[$free->id]);
+        $this->assertSame(url('storage/learning/covers/android.jpg'), $pictures[$paid->id]);
+        $this->assertNull($pictures[$bare->id]);
+    }
+
     public function test_home_feed_skips_materials_outside_a_published_module_and_course(): void
     {
         $this->material(Course::factory()->freeClass()->create(), ['status' => 'draft']);
