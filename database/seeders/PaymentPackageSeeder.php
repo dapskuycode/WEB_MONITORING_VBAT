@@ -12,8 +12,8 @@ class PaymentPackageSeeder extends Seeder
         $packages = [
             [
                 'code' => 'android',
-                'name' => 'Android Only',
-                'description' => 'Akses full kelas Android lengkap',
+                'name' => 'Kelas Android',
+                'description' => 'Semua materi kelas Android · Hardware Solution Android · E-sertifikat Android',
                 'price' => 800000,
                 'original_price' => 1500000,
                 'type' => 'one_time',
@@ -23,8 +23,8 @@ class PaymentPackageSeeder extends Seeder
             ],
             [
                 'code' => 'iphone',
-                'name' => 'iPhone Only',
-                'description' => 'Akses full kelas iPhone lengkap',
+                'name' => 'Kelas iPhone',
+                'description' => 'Semua materi kelas iPhone · Hardware Solution iPhone · E-sertifikat iPhone',
                 'price' => 2000000,
                 'original_price' => 3500000,
                 'type' => 'one_time',
@@ -34,8 +34,8 @@ class PaymentPackageSeeder extends Seeder
             ],
             [
                 'code' => 'bundling',
-                'name' => 'Android + iPhone Bundle',
-                'description' => 'Akses kelas Android dan iPhone sekaligus',
+                'name' => 'Paket Bundling',
+                'description' => 'Semua materi kelas Android dan iPhone · Hardware Solution Android dan iPhone · E-sertifikat Android dan iPhone',
                 'price' => 2500000,
                 'original_price' => 5000000,
                 'type' => 'one_time',
