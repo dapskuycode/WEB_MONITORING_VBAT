@@ -57,6 +57,13 @@ class QuizManagerPageTest extends TestCase
         $this->assertModelExists($question);
     }
 
+    public function test_a_quiz_id_sent_by_the_browser_does_not_show_the_answer_key_of_another_class(): void
+    {
+        $quiz = $this->quiz($this->other);
+
+        Livewire::test(QuizManager::class)->set('managingQuizId', $quiz->id)->assertForbidden();
+    }
+
     #[DataProvider('lockedIds')]
     public function test_the_browser_cannot_choose_the_quiz_or_question_by_itself(string $property): void
     {
@@ -69,7 +76,7 @@ class QuizManagerPageTest extends TestCase
     /** @return array<string, array{string}> */
     public static function lockedIds(): array
     {
-        return ['managed quiz' => ['managingQuizId'], 'edited quiz' => ['selectedQuizId'], 'edited question' => ['selectedQuestionId']];
+        return ['edited quiz' => ['selectedQuizId'], 'edited question' => ['selectedQuestionId']];
     }
 
     public function test_a_quiz_is_created_changed_and_the_form_is_cleared_after_each_save(): void
@@ -106,7 +113,8 @@ class QuizManagerPageTest extends TestCase
         $this->attempt($used, $this->student());
         $unused = $this->quiz($this->own);
 
-        Livewire::test(QuizManager::class)->call('deleteQuiz', $used->id)->call('deleteQuiz', $unused->id);
+        // The quiz whose questions were open may be deleted too.
+        Livewire::test(QuizManager::class)->call('manageQuestions', $unused->id)->set('activeTab', 'quizzes')->call('deleteQuiz', $used->id)->call('deleteQuiz', $unused->id)->assertOk();
 
         $this->assertFalse($used->fresh()->is_active);
         $this->assertModelMissing($unused);

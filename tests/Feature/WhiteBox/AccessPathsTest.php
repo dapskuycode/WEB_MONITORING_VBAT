@@ -150,15 +150,20 @@ class AccessPathsTest extends TestCase
             'E6 revoked' => [[['status' => 'revoked']], [], false, 'revoked', 'revoked', null],
             'E7 ended by date' => [[$ended], [], false, 'expired', 'expired', '2026-12-20'],
             'E7 ended by status' => [[['status' => 'expired', 'expires_at' => '2026-12-15 00:00:00']], [], false, 'expired', 'expired', '2026-12-15'],
+            'E7 ended by status without a date' => [[['status' => 'expired']], [], false, 'expired', 'expired', null],
             'E8 not started' => [[['starts_at' => '2026-12-21 00:00:00']], [], false, 'not_started', 'not_started', null],
+            'E8 not started, with an end date' => [[['starts_at' => '2026-12-21 00:00:00', ...$timed]], [], false, 'not_started', 'not_started', '2027-01-10'],
             'E9 nothing' => [[], [], false, 'locked_entitlement', 'locked_entitlement', null],
             'E9 another class only' => [[['package_type' => 'iphone']], [], false, 'locked_entitlement', 'locked_entitlement', null],
             'E10 free rule without a purchase' => [[], [[]], true, 'accessible', 'access_rule', '2026-12-31'],
             'E10 free rule after a refund' => [[['status' => 'revoked']], [[]], true, 'accessible', 'access_rule', '2026-12-31'],
             'E11 free rule longer than the purchase' => [[$timed], [['ends_at' => '2027-02-01 00:00:00']], true, 'accessible', 'access_rule', '2027-02-01'],
+            'E11 free rule without an end' => [[$timed], [['ends_at' => null]], true, 'accessible', 'access_rule', null],
             'E12 purchase longer than the free rule' => [[$timed], [[]], true, 'accessible', 'active_entitlement', '2027-01-10'],
+            'E12 permanent purchase' => [[[]], [[]], true, 'accessible', 'active_entitlement', null],
             'E13 ended free rule with renewal' => [[], [['ends_at' => '2026-12-18 00:00:00', 'offer_renewal' => true]], false, 'expired', 'expired', '2026-12-18'],
             'E13 a later ended purchase names the date' => [[$ended], [['ends_at' => '2026-12-18 00:00:00', 'offer_renewal' => true]], false, 'expired', 'expired', '2026-12-20'],
+            'E13 an earlier ended purchase does not' => [[['expires_at' => '2026-12-15 00:00:00']], [['ends_at' => '2026-12-18 00:00:00', 'offer_renewal' => true]], false, 'expired', 'expired', '2026-12-18'],
         ];
     }
 
