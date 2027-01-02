@@ -533,7 +533,7 @@ new class extends Component
                                 <div class="w-10 h-10 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 flex items-center justify-center overflow-hidden shrink-0">
                                     @if($prod->image_path)
                                         <img 
-                                            src="{{ str_starts_with($prod->image_path, 'http') ? $prod->image_path : asset($prod->image_path) }}" 
+                                            src="{{ str_starts_with($prod->image_path, 'http') ? $prod->image_path : asset(str_starts_with($prod->image_path, 'assets/') ? $prod->image_path : 'storage/'.$prod->image_path) }}" 
                                             class="w-full h-full object-cover" 
                                             alt="{{ $prod->name }}" 
                                             onerror="this.src='{{ asset('assets/images/product_1.png') }}'" 
