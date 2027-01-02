@@ -11,6 +11,7 @@ Dokumen di folder ini:
 | [black-box.md](black-box.md) | 366 kasus black box dengan teknik (kelas ekuivalen, batas nilai, tabel keputusan, transisi status, tebak kesalahan) dan hasil terakhirnya; dijalankan dengan `tests/blackbox/run.ps1` |
 | [white-box.md](white-box.md) | Coverage, jalur dasar fungsi penting, dan tes yang menutupnya (`tests/Feature/WhiteBox`); coverage diukur di CI dengan **Run workflow** |
 | [smoke-staging.md](smoke-staging.md) | Cek asap sesudah deploy (`SMK-xx`), dijalankan dengan `scripts/smoke-staging.sh` |
+| [daftar-uji.md](daftar-uji.md) | Daftar semua fitur HP (`H01`-`H47`) dan web (`W01`-`W28`) dengan langkah, hasil, status, dan temuan uji tangan |
 | [panduan-uji-manual.md](panduan-uji-manual.md) | Urutan uji tangan per peran, dengan [data-isian.md](data-isian.md) (teks siap tempel) dan [kit/](kit/README.md) (berkas unggahan) |
 | `VBAT-MOBILE/docs/testing/uat-mobile.md` | Kasus layar HP (`UAT-MOB-xx`), di repo mobile |
 

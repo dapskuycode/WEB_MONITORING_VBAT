@@ -1,5 +1,7 @@
 # Panduan uji manual VBAT (web dan HP)
 
+Versi ringkas berupa tabel langkah dan hasil per fitur, sekaligus tempat mencatat temuan: [daftar-uji.md](daftar-uji.md).
+
 Ikuti dari atas ke bawah. Urutannya sengaja: data yang dibuat di satu sesi dipakai sesi berikutnya. Berkas unggahan ada di [kit/](kit/README.md), teks siap tempel di [data-isian.md](data-isian.md), rincian tiap kasus di [uat-web.md](uat-web.md) dan `VBAT-MOBILE/docs/testing/uat-mobile.md`.
 
 Server: `http://157.173.97.6:8088` (staging). Waktu selalu WIB.
@@ -65,7 +67,7 @@ Kelas: 1 Android, 2 iPhone, 7 gratis, 8 dan 9 Hardware Solution.
 
 - [ ] `[HP]` Daftar dengan alamat Anda sendiri; daftar lagi dengan email sama (pesan "sudah terdaftar"); tekan Daftar berulang sampai "Terlalu banyak percobaan...". (UAT-MOB-02)
 - [ ] `[HP]` Sandi salah ditolak, sandi benar masuk, tutup lalu buka: tetap masuk. (UAT-MOB-03)
-- [ ] `[HP]` Lupa sandi: kode salah ditolak, kode benar mengganti sandi, sandi lama mati. Butuh email nyata dari server; bila email tidak datang, tulis `Dilewati (SMTP belum ada)`. (UAT-MOB-05)
+- [ ] `[HP]` Lupa sandi: kode salah ditolak, kode benar mengganti sandi, sandi lama mati. SMTP sudah terpasang di staging, tetapi pengiriman belum pernah dibuktikan; bila email tidak datang (cek juga Spam), catat sebagai bug. (UAT-MOB-05)
 - [ ] `[SEBAGIAN]` Web: `/forgot-password`, buka tautan, ganti sandi, tautan bekas ditolak. Pengiriman email nyata belum terbukti. (UAT-WEB-06)
 - [ ] `[SEBAGIAN]` Minta kode reset, salah 5 kali (kode hangus), minta baru dan tunggu lebih dari 15 menit (ditolak); sesudah reset semua sesi keluar. (UAT-SYS-21)
 - [ ] `[BELUM]` Google: tutup pemilih akun (tanpa error), pilih akun, keluar, masuk lagi. Bila tombol tidak ada, tulis `Dilewati (client ID belum dipasang)`. (UAT-MOB-04)
@@ -191,7 +193,7 @@ Konten dan persetujuan:
 
 ## Sesi 10. Notifikasi
 
-Menurut `uat-web.md` (25-12-2026) kredensial FCM belum dipasang. Bila push tidak sampai, uji kotak masuk saja dan tulis `Dilewati (FCM)` untuk bagian push.
+Kredensial FCM sudah terpasang di staging (`lms:ops-status`: `push_authenticated` true), tetapi push belum pernah dibuktikan sampai di HP. Bila tidak sampai, catat sebagai bug.
 
 - [ ] `[SEBAGIAN]` Broadcast ke "Punya akses kelas Android" (bagian 15), satu langsung dan satu 5 menit lagi; setujui satu pengajuan sponsor, tolak satu. (UAT-WEB-20)
 - [ ] `[HP]` Push saat aplikasi tertutup dan terbuka, tap menuju halaman tujuan, kotak masuk, tandai semua dibaca. (UAT-MOB-40)
