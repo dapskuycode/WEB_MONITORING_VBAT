@@ -9,6 +9,7 @@ Dokumen di folder ini:
 | `README.md` | Strategi, cara menjalankan, peta regresi (dokumen ini) |
 | [uat-web.md](uat-web.md) | Kasus UAT web admin per peran (`UAT-WEB-xx`) dan alur sistem lintas aplikasi (`UAT-SYS-xx`) |
 | [smoke-staging.md](smoke-staging.md) | Cek asap sesudah deploy (`SMK-xx`), dijalankan dengan `scripts/smoke-staging.sh` |
+| [panduan-uji-manual.md](panduan-uji-manual.md) | Urutan uji tangan per peran, dengan [data-isian.md](data-isian.md) (teks siap tempel) dan [kit/](kit/README.md) (berkas unggahan) |
 | `VBAT-MOBILE/docs/testing/uat-mobile.md` | Kasus layar HP (`UAT-MOB-xx`), di repo mobile |
 
 ## 1. Tingkat tes
