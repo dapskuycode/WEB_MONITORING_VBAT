@@ -63,7 +63,6 @@ class QuizManager extends Component
     public $quizSortOrder = 0;
 
     // Question properties
-    #[Locked]
     public $managingQuizId = null;
 
     #[Locked]
@@ -126,9 +125,11 @@ class QuizManager extends Component
 
     public function getQuestionsProperty()
     {
-        if (! $this->managingQuizId) {
+        $quiz = $this->managingQuizId ? Quiz::whereKey($this->managingQuizId)->first() : null;
+        if ($quiz === null) {
             return collect();
         }
+        abort_unless((bool) auth()->user()?->canManageCourse(app(LmsGradingService::class)->courseIdForQuiz($quiz)), 403);
 
         return QuizQuestion::where('quiz_id', $this->managingQuizId)
             ->orderBy('sort_order')
