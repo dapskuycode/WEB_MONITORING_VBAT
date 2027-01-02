@@ -1,4 +1,4 @@
 course_code,module_code,module_title,module_order,material_code,material_title,material_order,material_type,youtube_url,file_name,duration_seconds,is_required,is_preview,quiz_position,quiz_code,file_upload_id
-GANTI_KODE_KELAS,IMP-2,Modul Impor 2,21,IMP-2-01,Video Pengantar Jalur Charging,1,youtube_video,https://www.youtube.com/watch?v=Kbq-IDspY2I,,,1,0,,,
-GANTI_KODE_KELAS,IMP-2,Modul Impor 2,21,IMP-2-02,Modul Jalur Charging,2,pdf,,modul-jalur-charging.pdf,,1,0,,,
-GANTI_KODE_KELAS,IMP-2,Modul Impor 2,21,IMP-2-03,E-book Penanganan Kena Air,3,ebook,,modul-kena-air.pdf,,0,0,end_of_module,KUIS-IMP-2,
+UJI-IMPOR,IMP-2,Modul Impor 2,21,IMP-2-01,Video Pengantar Jalur Charging,1,youtube_video,https://www.youtube.com/watch?v=Kbq-IDspY2I,,,1,0,,,
+UJI-IMPOR,IMP-2,Modul Impor 2,21,IMP-2-02,Modul Jalur Charging,2,pdf,,modul-jalur-charging.pdf,,1,0,,,
+UJI-IMPOR,IMP-2,Modul Impor 2,21,IMP-2-03,E-book Penanganan Kena Air,3,ebook,,modul-kena-air.pdf,,0,0,end_of_module,KUIS-IMP-2,

@@ -38,8 +38,8 @@ powershell -ExecutionPolicy Bypass -File buat-berkas-besar.ps1
 |---|---|---|
 | `sampul-kelas.jpg`, `sampul-kelas-android.jpg`, `sampul-kelas-iphone.jpg` | Sampul kelas | Tersimpan dan tampil di katalog |
 | `materi-reballing.pdf`, `modul-keselamatan-alat.pdf`, `modul-multimeter.pdf`, `modul-ganti-lcd.pdf`, `modul-jalur-charging.pdf`, `modul-flashing.pdf`, `modul-kena-air.pdf` | PDF materi | Status karantina lalu siap; bisa dipasang ke materi |
-| `impor-materi.csv` | Impor massal | 2 baris lolos pratinjau. Ganti dulu `GANTI_KODE_KELAS`; modul `IMP-1` berjudul `Modul Impor 1` urutan 20 harus sudah ada |
-| `impor-materi-pdf.csv` | Impor massal | 3 baris lolos pratinjau. Ganti `GANTI_KODE_KELAS`; buat modul `IMP-2` berjudul `Modul Impor 2` urutan 21; unggah dulu `modul-jalur-charging.pdf` dan `modul-kena-air.pdf` (masing-masing sekali saja) sampai siap |
+| `impor-materi.csv` | Impor massal | 2 baris lolos pratinjau. Kelas draf `UJI-IMPOR` dengan modul `IMP-1` sudah disiapkan di staging |
+| `impor-materi-pdf.csv` | Impor massal | 3 baris lolos pratinjau. Kelas `UJI-IMPOR` dengan modul `IMP-2` sudah disiapkan; unggah dulu `modul-jalur-charging.pdf` dan `modul-kena-air.pdf` (masing-masing sekali saja) sampai siap |
 | `alumni-valid.csv` | Daftar email alumni | Pratinjau menampilkan 5 alamat |
 | `produk.jpg`, `produk-obeng-set.jpg`, `produk-blower-uap.png`, `produk-flux.webp` | Foto produk sponsor | Tersimpan |
 | `produk-kaos-vbat.jpg`, `produk-ebook-jalur.jpg` | Toko resmi | Tersimpan |
@@ -73,7 +73,7 @@ Pemeriksaan PDF membutuhkan `pdfinfo` dan pemindai virus di server. Bila status 
 | `video-besar-21mb.mp4` | Media kampanye | Ditolak: lewat 20 MB |
 | `alumni-besar.csv` | Daftar email alumni | Ditolak: lewat 1 MB |
 | `impor-besar.csv` | Impor massal | Ditolak: lewat 5 MB |
-| `impor-materi-salah.csv` | Impor massal | 2 baris gagal: kode kelas tidak ada; baris kedua gagal pada tautan YouTube (atau modul bila `IMP-2` berbeda) |
+| `impor-materi-salah.csv` | Impor massal | 2 baris gagal: kode kelas tidak ada, dan judul modul berbeda dari yang ada di kelas |
 | `impor-kolom-salah.csv` | Impor massal | Ditolak: "Header harus mengikuti template FSD..." |
 | `impor-kode-ganda.csv` | Impor massal | "Kode materi duplikat di berkas." dan "Urutan materi duplikat dalam modul." |
 | `impor-formula.csv` | Impor massal | Ditolak: "CSV mengandung ekspresi/formula..." |

@@ -24,7 +24,7 @@ Panel: `/admin/classes/create`, lalu `/admin/content`.
 | `Modul 1: Keselamatan dan Alat Ukur` | `UJI-CHG-M1` | 0 | `Area kerja, alat, dan cara memakai multimeter.` |
 | `Modul 2: Jalur Pengisian Daya` | `UJI-CHG-M2` | 1 | `Urutan jalur, gejala, dan penggantian konektor.` |
 
-Untuk impor massal, tambah juga modul `Modul Impor 1` (kode `IMP-1`, urutan 20) dan `Modul Impor 2` (kode `IMP-2`, urutan 21). Judul dan urutan harus persis.
+Impor massal memakai kelas draf berkode `UJI-IMPOR` yang sudah disiapkan di staging (modul `IMP-1` dan `IMP-2`), jadi berkas CSV di paket uji bisa langsung diunggah.
 
 **Batas:** judul 255 karakter, deskripsi 10.000, kode 50. Coba: judul kosong, kode berspasi (`UJI CHG`), kode yang sudah dipakai, tekan Publikasi sebelum checklist lengkap.
 
