@@ -71,7 +71,7 @@ class DeviceCatalogApiController extends Controller
         };
 
         if ($request->filled('q')) {
-            $term = mb_substr($request->string('q')->trim()->toString(), 0, 100);
+            $term = addcslashes(mb_substr($request->string('q')->trim()->toString(), 0, 100), '\\%_');
             $query->where(function ($sub) use ($term) {
                 $sub->where('model_name', 'like', "%{$term}%")
                     ->orWhere('series_name', 'like', "%{$term}%");

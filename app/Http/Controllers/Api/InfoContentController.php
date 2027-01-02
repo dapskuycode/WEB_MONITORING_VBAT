@@ -18,7 +18,7 @@ class InfoContentController extends Controller
         }
 
         if ($request->filled('q')) {
-            $term = $request->string('q')->trim()->toString();
+            $term = addcslashes($request->string('q')->trim()->toString(), '\\%_');
             $query->where(function ($sub) use ($term) {
                 $sub->where('title', 'like', "%{$term}%")
                     ->orWhere('body', 'like', "%{$term}%")

@@ -18,7 +18,7 @@ class OfficialStoreApiController extends Controller
         }
 
         if ($request->filled('q')) {
-            $term = mb_substr($request->string('q')->trim()->toString(), 0, 100);
+            $term = addcslashes(mb_substr($request->string('q')->trim()->toString(), 0, 100), '\\%_');
             $query->where(function ($sub) use ($term) {
                 $sub->where('name', 'like', "%{$term}%")
                     ->orWhere('description', 'like', "%{$term}%");

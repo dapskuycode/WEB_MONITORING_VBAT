@@ -30,12 +30,15 @@ class SearchApiController extends Controller
             ]);
         }
 
+        // % and _ are ordinary characters here, not LIKE wildcards.
+        $like = '%'.addcslashes($q, '\\%_').'%';
+
         $products = SponsorProduct::with('sponsor:id,name,tier,logo_path')
             ->where('is_active', true)
             ->whereHas('sponsor', fn ($s) => $s->where('is_active', true))
-            ->where(function ($sub) use ($q) {
-                $sub->where('name', 'like', "%{$q}%")
-                    ->orWhere('description', 'like', "%{$q}%");
+            ->where(function ($sub) use ($like) {
+                $sub->where('name', 'like', $like)
+                    ->orWhere('description', 'like', $like);
             })
             ->limit($limit)
             ->get()
@@ -56,9 +59,9 @@ class SearchApiController extends Controller
             })->values();
 
         $courses = Course::published()
-            ->where(function ($sub) use ($q) {
-                $sub->where('title', 'like', "%{$q}%")
-                    ->orWhere('description', 'like', "%{$q}%");
+            ->where(function ($sub) use ($like) {
+                $sub->where('title', 'like', $like)
+                    ->orWhere('description', 'like', $like);
             })
             ->limit($limit)
             ->get()
@@ -71,9 +74,9 @@ class SearchApiController extends Controller
 
         $partners = Sponsor::query()
             ->where('is_active', true)
-            ->where(function ($sub) use ($q) {
-                $sub->where('name', 'like', "%{$q}%")
-                    ->orWhere('description', 'like', "%{$q}%");
+            ->where(function ($sub) use ($like) {
+                $sub->where('name', 'like', $like)
+                    ->orWhere('description', 'like', $like);
             })
             ->limit($limit)
             ->get()
@@ -90,10 +93,10 @@ class SearchApiController extends Controller
             })->values();
 
         $info = InfoContent::published()
-            ->where(function ($sub) use ($q) {
-                $sub->where('title', 'like', "%{$q}%")
-                    ->orWhere('body', 'like', "%{$q}%")
-                    ->orWhere('category', 'like', "%{$q}%");
+            ->where(function ($sub) use ($like) {
+                $sub->where('title', 'like', $like)
+                    ->orWhere('body', 'like', $like)
+                    ->orWhere('category', 'like', $like);
             })
             ->orderByDesc('published_at')
             ->limit($limit)
