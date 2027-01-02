@@ -456,7 +456,7 @@ Lalu: nginx (bagian 7), cron (di bawah), super admin pertama (B4).
 Cron produksi (`sudo crontab -u www -e`):
 
 ```cron
-* * * * * cd /www/wwwroot/vbat && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /www/wwwroot/vbat && /www/server/php/83/bin/php artisan schedule:run >> /dev/null 2>&1
 30 2 * * * cd /www/wwwroot/vbat && BACKUP_DIR=/www/backup/vbat COPY_TO=<tujuan_salinan> scripts/backup.sh >> /www/backup/vbat/backup.log 2>&1
 ```
 
