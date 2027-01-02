@@ -173,3 +173,4 @@ Satu baris per masalah. Tingkat: **Tinggi** (uang, akses, data hilang, aplikasi 
 | 9 | H41 | Rendah | Keadaan kosong tidak di tengah | Diperbaiki di semua halaman |
 | 10 | H02, H07 | Rendah | Kartu tampak abu-abu dan gambar kelas hitam | Diperbaiki |
 | 11 | H05 | - | Toko Resmi dan event diskon kosong karena belum ada data asli | Menunggu daftar dari klien |
+| 12 | H22 | Sedang | Sampul kelas tidak pernah tampil di tab Belajar karena alamatnya dikirim tanpa nama server | Diperbaiki |
