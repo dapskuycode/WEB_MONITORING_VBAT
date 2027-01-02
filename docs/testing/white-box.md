@@ -34,7 +34,7 @@ Angka "sebelum" dari CI, sebelum tes di dokumen ini dibuat.
 | Lainnya (`Actions`, `Concerns`, `Console`, `Jobs`, `Notifications`, `Policies`, `Support`) | 108 | 110 | 98,2% |
 | **Total sebelum** | **11.156** | **13.439** | **83,0%** |
 
-**TOTAL SESUDAH: _diisi koordinator dari hasil ukur CI_**
+**TOTAL SESUDAH: 92,4% baris (12.440 dari 13.468) dan 74,7% metode (873 dari 1.168)**, CI run `53246302820`, 2 Januari 2027. Per bagian: API 93.5%, panel Livewire 90.6%, layanan 93.8%, model 81.1%.
 
 Berkas yang dikerjakan:
 

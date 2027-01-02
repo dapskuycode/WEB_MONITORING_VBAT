@@ -88,11 +88,11 @@ Bayar Virtual Account di `https://simulator.sandbox.midtrans.com/bca/va/index`. 
 - [ ] `[AUTO]` Batalkan (simulator/dashboard atau ganti pesanan), cari order di `/admin/transactions`, Detail: "Dibatalkan", checkout baru bisa dimulai. (UAT-SYS-04)
 - [ ] `[HP]` Di HP: status "Dibatalkan", akses tertutup, "Mulai lagi". (UAT-MOB-22)
 - [ ] `[HP]` `pembeli-va` mencoba membeli paket Android lagi: halaman bayar tidak dibuka, pesan "sudah memiliki". (UAT-MOB-24)
-- [ ] `[SEBAGIAN]` Server: paket dimiliki ditolak; checkout dua kali memberi order yang sama. `[DEV]` Bila dua order terbayar, refund satu: KTA tetap satu, akses tetap. (UAT-SYS-07)
+- [ ] `[AUTO]` Server: paket dimiliki ditolak; checkout dua kali memberi order yang sama. `[DEV]` Bila dua order terbayar, refund satu: KTA tetap satu, akses tetap. (UAT-SYS-07)
 - [ ] `[HP]` Riwayat transaksi: gulir ke halaman kedua (tanpa baris ganda), filter, lalu mode pesawat dan muat ulang: pesan dan coba lagi. (UAT-MOB-27)
-- [ ] `[BELUM]` `[DEV]` Refund penuh dan sebagian dari dashboard sandbox, cek kelas dan KTA di HP. (UAT-SYS-08)
-- [ ] `[BELUM]` `[DEV]` Kosongkan URL notifikasi, bayar, tutup aplikasi, tunggu 5 menit: tetap lunas lewat sinkronisasi. Kembalikan URL. (UAT-SYS-05)
-- [ ] `[BELUM]` `[DEV]` Pada transaksi lunas di Midtrans tetapi pending di admin, Detail lalu Sinkronkan dua kali: lunas, KTA tidak ganda. (UAT-WEB-15)
+- [ ] `[AUTO]` `[DEV]` Refund penuh dan sebagian dari dashboard sandbox, cek kelas dan KTA di HP. (UAT-SYS-08)
+- [ ] `[AUTO]` `[DEV]` Kosongkan URL notifikasi, bayar, tutup aplikasi, tunggu 5 menit: tetap lunas lewat sinkronisasi. Kembalikan URL. (UAT-SYS-05)
+- [ ] `[AUTO]` `[DEV]` Pada transaksi lunas di Midtrans tetapi pending di admin, Detail lalu Sinkronkan dua kali: lunas, KTA tidak ganda. (UAT-WEB-15)
 - [ ] `[AUTO]` `[DEV]` Webhook dengan nominal salah (422), tanda tangan salah (400), `status_code` selain 200 (diabaikan). (UAT-SYS-06)
 - [ ] `[BELUM]` `[DEV]` `payments:backfill-grants` hanya dengan persetujuan pemilik. Tanpa itu tulis `Dilewati`. (UAT-SYS-09)
 
@@ -154,7 +154,7 @@ Masuk dan kelas:
 - [ ] `[AUTO]` Tab Peserta & Akses: tanpa alasan ditolak; beri, perpanjang, cabut akses `siswa-a`; cek HP dan `/admin/audit`. (UAT-WEB-10)
 - [ ] `[AUTO]` Akses berakhir hari ini: setelah 23.59 materi terkunci dan notifikasi "Masa akses telah berakhir". Cek besok. (UAT-SYS-14)
 - [ ] `[HP]` Akses berbatas waktu yang lewat: materi terkunci, juga lewat tautan notifikasi; KTA dan sertifikat tetap. (UAT-MOB-26)
-- [ ] `[BELUM]` Unggah massal di `/admin/bulk-upload`: `impor-materi.csv`, `impor-materi-pdf.csv`, lalu semua berkas salah (lihat tabel di kit). Kasus ini tidak punya ID UAT.
+- [ ] `[AUTO]` Unggah massal di `/admin/bulk-upload`: `impor-materi.csv`, `impor-materi-pdf.csv`, lalu semua berkas salah (lihat tabel di kit). Kelas draf `UJI-IMPOR` sudah siap menerimanya. Tidak punya ID UAT.
 
 Paket, transaksi, KTA, sertifikat:
 
@@ -169,9 +169,9 @@ Pengguna:
 - [ ] `[AUTO]` `/admin/users`: ubah peran akun uji ke Instruktur lalu kembali (HP diminta masuk lagi), hapus, super admin tidak bisa menghapus diri sendiri. (UAT-WEB-19)
 - [ ] `[AUTO]` Edit pengguna, ganti sandinya: sesi HP dan web dicabut, sandi lama ditolak, audit tanpa sandi. (UAT-WEB-35)
 - [ ] `[HP]` Setelah sesi dicabut: satu halaman masuk, tidak bertumpuk, tanpa data lama; masuk lagi kembali ke halaman semula. (UAT-MOB-07)
-- [ ] `[SEBAGIAN]` Siswa di web: `/settings/profile` berakhir di `/student-app`; di HP ubah profil, hapus akun, daftar ulang; transaksi tetap di admin. Pakai akun yang punya transaksi. (UAT-WEB-32)
+- [ ] `[AUTO]` Siswa di web: `/settings/profile` berakhir di `/student-app`; di HP ubah profil, hapus akun, daftar ulang; transaksi tetap di admin. Pakai akun yang punya transaksi. (UAT-WEB-32)
 - [ ] `[HP]` Hapus akun di HP: sandi salah ditolak, sandi benar menjadi tamu; akun Google: tutup pemilih tidak menghapus. Pakai akun khusus. (UAT-MOB-11)
-- [ ] `[SEBAGIAN]` Akun terhapus tidak bisa masuk, data pribadi hilang, transaksi tercatat, email bebas dipakai. (UAT-SYS-18)
+- [ ] `[AUTO]` Akun terhapus tidak bisa masuk, data pribadi hilang, transaksi tercatat, email bebas dipakai. (UAT-SYS-18)
 
 Konten dan persetujuan:
 

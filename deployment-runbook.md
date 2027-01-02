@@ -161,7 +161,7 @@ Satu daftar untuk semua hal "saat deploy". Kerjakan dari atas ke bawah dan centa
    ```bash
    sudo -u www-data git fetch --tags origin
    sudo -u www-data git checkout <TAG_RILIS>
-   sudo -u www-data composer install --no-dev --optimize-autoloader --no-interaction
+   sudo env COMPOSER_ALLOW_SUPERUSER=1 /www/server/php/83/bin/php "$(command -v composer)" install --no-dev --optimize-autoloader --no-interaction && sudo chown -R www-data:www-data vendor public/flux && sudo chown -R www:www bootstrap/cache
    ```
 9. **Migrasi** (termasuk `users.password` boleh kosong untuk masuk dengan Google):
    ```bash
@@ -280,7 +280,7 @@ cd "$APP"
 # Staging: kode milik www-data (php-fpm berjalan sebagai www dan hanya menulis storage dan bootstrap/cache, milik www).
 sudo -u www-data git fetch --tags origin
 sudo -u www-data git checkout <TAG_RILIS>                    # tag dari main yang disetujui pemilik
-sudo -u www-data composer install --no-dev --optimize-autoloader --no-interaction    # terverifikasi 25-12-2026
+sudo env COMPOSER_ALLOW_SUPERUSER=1 /www/server/php/83/bin/php "$(command -v composer)" install --no-dev --optimize-autoloader --no-interaction && sudo chown -R www-data:www-data vendor public/flux && sudo chown -R www:www bootstrap/cache    # sebagai root: bootstrap/cache milik www, vendor milik www-data. Juga menyalin public/flux/*.js
 
 # 2. Database
 art migrate:status --pending         # harus persis migrasi di bagian 3 (atau lebih bila server tertinggal)
@@ -360,7 +360,7 @@ Kode dan database dikembalikan bersama. Jangan `migrate:rollback`.
 
 1. `art down --retry=60`
 2. **Jangan jalankan `backup.sh` lagi**: berkas hari ini akan tertimpa kondisi rusak. Pakai berkas `pra-deploy-*`.
-3. Kode: `sudo -u www-data git checkout <COMMIT_SEBELUMNYA>` (dicatat di A1), lalu `sudo -u www-data composer install --no-dev --optimize-autoloader --no-interaction`.
+3. Kode: `sudo -u www-data git checkout <COMMIT_SEBELUMNYA>` (dicatat di A1), lalu perintah composer di A3 langkah 1.
 4. Database, bila migrasi sudah jalan atau data rusak. Siapkan database kosong dengan nama sama, lalu pulihkan (kata sandi diminta interaktif, tidak di argumen):
    ```bash
    mysql -u <user_db> -p -e "DROP DATABASE <nama_db>; CREATE DATABASE <nama_db> CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"

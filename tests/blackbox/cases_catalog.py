@@ -44,7 +44,7 @@ def cases():
         (BVA, 'Cari teks kosong', 'Semua kosong, 200', lambda: search('', none)),
         (BVA, 'Cari 100 karakter', '200', lambda: search('a' * 100, lambda n: True)),
         (BVA, 'Cari 5.000 karakter', '200, tidak error', lambda: search('a' * 5000, lambda n: True)),
-        (EG, 'Cari tanda "%"', 'Tidak cocok dengan semua data', lambda: search('%', none)),
+        (EG, 'Cari "L%D" (tanda persen di tengah kata)', 'Tidak dianggap pengganti huruf', lambda: search('L%D', none)),
         (EG, 'Cari tanda "_"', 'Tidak cocok dengan semua data', lambda: search('_', none)),
         (EG, 'Cari kutip dan suntikan SQL', '200, kosong', lambda: search("' OR '1'='1", none)),
         (EG, 'Cari emoji', '200', lambda: search('\U0001f527', lambda n: True)),

@@ -8,6 +8,8 @@ Dokumen di folder ini:
 |---|---|
 | `README.md` | Strategi, cara menjalankan, peta regresi (dokumen ini) |
 | [uat-web.md](uat-web.md) | Kasus UAT web admin per peran (`UAT-WEB-xx`) dan alur sistem lintas aplikasi (`UAT-SYS-xx`) |
+| [black-box.md](black-box.md) | 366 kasus black box dengan teknik (kelas ekuivalen, batas nilai, tabel keputusan, transisi status, tebak kesalahan) dan hasil terakhirnya; dijalankan dengan `tests/blackbox/run.ps1` |
+| [white-box.md](white-box.md) | Coverage, jalur dasar fungsi penting, dan tes yang menutupnya (`tests/Feature/WhiteBox`); coverage diukur di CI dengan **Run workflow** |
 | [smoke-staging.md](smoke-staging.md) | Cek asap sesudah deploy (`SMK-xx`), dijalankan dengan `scripts/smoke-staging.sh` |
 | [panduan-uji-manual.md](panduan-uji-manual.md) | Urutan uji tangan per peran, dengan [data-isian.md](data-isian.md) (teks siap tempel) dan [kit/](kit/README.md) (berkas unggahan) |
 | `VBAT-MOBILE/docs/testing/uat-mobile.md` | Kasus layar HP (`UAT-MOB-xx`), di repo mobile |
@@ -57,7 +59,7 @@ git restore -- docs/lms/screenshots
 
 Larangan saat menjalankan tes: jangan `php artisan migrate` atau `db:seed` ke database lokal/server untuk keperluan tes, dan jangan `db:seed` tanpa `--class`.
 
-Jumlah tes per 24 Desember 2026: **1.041** (di Windows 1.039 lulus, 2 dilewati: satu butuh symlink dan jalan di Linux, satu butuh MySQL dan jalan di job `mysql`). Sebelum peta ini dibuat: 1.029.
+Jumlah tes per 2 Januari 2027: **1.312** (1.310 lulus, 2 dilewati: satu butuh symlink dan jalan di Linux, satu butuh MySQL dan jalan di job `mysql`), coverage 92,4% baris. Pada 24 Desember 2026: 1.041.
 
 ## 3. Peta regresi
 
