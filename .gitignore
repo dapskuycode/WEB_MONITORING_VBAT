@@ -34,3 +34,5 @@ AGENTS.md
 
 # Local design drafts
 /design-*.html
+# Copied from the package by composer (post-autoload-dump).
+/public/flux/*.js
