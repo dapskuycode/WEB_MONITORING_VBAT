@@ -83,6 +83,13 @@ class QuizManager extends Component
 
     public $materialFilter = '';
 
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['searchTerm', 'materialFilter'], true)) {
+            $this->resetPage();
+        }
+    }
+
     // ===== COMPUTED =====
     public function getQuizzesProperty()
     {

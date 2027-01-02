@@ -129,6 +129,13 @@ class FeedManager extends Component
         $this->resetFeedForm();
     }
 
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['activeTab', 'campaignSearch', 'sponsorFilter', 'placementFilter', 'statusFilter'], true)) {
+            $this->resetPage();
+        }
+    }
+
     public function render()
     {
         return view('livewire.feed-manager', [

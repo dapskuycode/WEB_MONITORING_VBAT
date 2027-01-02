@@ -38,6 +38,13 @@ class UserManager extends Component
 
     protected $queryString = ['search', 'roleFilter'];
 
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['search', 'roleFilter'], true)) {
+            $this->resetPage();
+        }
+    }
+
     public function openCreateModal(): void
     {
         $this->resetValidation();

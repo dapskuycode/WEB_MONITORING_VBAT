@@ -78,6 +78,7 @@ class GradeReview extends Component
     public function updatedFilter(): void
     {
         $this->resetPage();
+        $this->resetPage('subPage');
     }
 
     public function open(int $id): void
