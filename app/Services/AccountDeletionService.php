@@ -91,8 +91,8 @@ class AccountDeletionService
         if (Schema::hasTable('lms_offline_licenses')) {
             DB::table('lms_offline_licenses')
                 ->where('user_id', $user->id)
-                ->whereNull('revoked_at')
-                ->update(['revoked_at' => now()]);
+                ->where('status', 'active')
+                ->update(['status' => 'revoked', 'revoked_at' => now(), 'revoke_reason' => 'account_deleted']);
         }
         DB::table('lms_offline_devices')->where('user_id', $user->id)->delete();
         if (Schema::hasTable('lms_device_push_tokens')) {
