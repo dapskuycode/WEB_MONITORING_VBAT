@@ -30,7 +30,8 @@ new class extends Component
 
     public function loadDealAndProducts()
     {
-        $this->deal = BestDeal::with([
+        // The same program the app shows: an ended one would take the changes without any effect.
+        $this->deal = BestDeal::active()->with([
             'products' => function ($q) {
                 $q->orderBy('best_deal_products.order', 'asc');
             },
