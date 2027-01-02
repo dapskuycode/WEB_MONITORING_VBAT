@@ -5,6 +5,8 @@ on:
     branches:
       - '**'
   pull_request:
+  # A manual run also measures code coverage (white-box testing).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -110,3 +112,41 @@ jobs:
           tests/Feature/Api/GoogleLoginTest.php
           tests/Feature/Api/PrivacyBoundaryTest.php
           tests/Feature/Auth/RegistrationTest.php
+
+  # White-box measurement, only on a manual run because it doubles the test time.
+  coverage:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: pcov
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+
+      - name: Setup Application
+        run: composer setup
+
+      - name: Run all tests with coverage
+        run: php -d memory_limit=2G vendor/bin/phpunit --coverage-clover coverage.xml --coverage-text=coverage.txt --only-summary-for-coverage-text
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-coverage
+          path: |
+            coverage.xml
+            coverage.txt
+          retention-days: 30
