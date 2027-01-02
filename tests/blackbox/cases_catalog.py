@@ -22,7 +22,8 @@ def cases():
         return not bad, f'{len(bad)} produk berubah harga'
 
     def real_links():
-        rows = get('/shop/products').json['data']; bad = [p['name'] for p in rows if not re.search(r'^https://shopee\.co\.id/.+-i\.\d+\.\d+$', p.get('shopee_url') or '')]
+        page = r'^https://(shopee\.co\.id/.+-i\.\d+\.\d+|www\.tokopedia\.com/[\w-]+/[\w-]{12,})$'
+        rows = get('/shop/products').json['data']; bad = [p['name'] for p in rows if not re.search(page, p.get('shopee_url') or p.get('tokopedia_url') or '')]
         return rows and not bad, f'{len(rows)} produk, {len(bad)} tanpa tautan produk'
 
     def wishlist():
@@ -63,7 +64,7 @@ def cases():
         (EP, 'Produk yang sudah dihapus', 'Tidak tampil', hidden('/shop/products', 'Blower Quick 857D')),
         (EP, 'Mitra nonaktif di daftar mitra', 'Tidak tampil', hidden('/sponsors/partners', 'TITAN')),
         (DT, 'Harga produk tanpa event yang berjalan', 'Sama dengan harga dasar', no_event_price),
-        (EP, 'Tautan Shopee tiap produk', 'Menuju halaman produk, bukan beranda toko', real_links),
+        (EP, 'Tautan marketplace tiap produk', 'Menuju halaman produk, bukan beranda toko', real_links),
         (EP, 'Produk yang tidak ada', '404', lambda: http(get('/products/999999'), 404)),
         (ST, 'Event yang dinonaktifkan', 'Tidak tampil', hidden('/shop/events/active', 'Promo Awal Tahun 2027')),
         (ST, 'Banner yang sudah lewat tanggalnya', 'Tidak tampil', hidden('/banners/popup', 'Mega Promo Diskon Sparepart 2026')),
