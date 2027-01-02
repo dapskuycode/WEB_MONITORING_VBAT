@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AlumniShop;
+use App\Models\City;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AlumniShopApiController extends Controller
 {
@@ -18,7 +20,7 @@ class AlumniShopApiController extends Controller
             ->orderByDesc('verified_at');
 
         if ($request->filled('q')) {
-            $term = mb_substr($request->string('q')->trim()->toString(), 0, 100);
+            $term = addcslashes(mb_substr($request->string('q')->trim()->toString(), 0, 100), '\\%_');
             $query->where(function ($sub) use ($term) {
                 $sub->where('shop_name', 'like', "%{$term}%")
                     ->orWhere('address', 'like', "%{$term}%")
@@ -27,7 +29,7 @@ class AlumniShopApiController extends Controller
         }
 
         if ($request->filled('city') && $request->string('city')->toString() !== 'Semua') {
-            $city = $request->string('city')->trim()->toString();
+            $city = addcslashes($request->string('city')->trim()->toString(), '\\%_');
             $query->where('city_name', 'like', "%{$city}%");
         }
 
@@ -71,6 +73,10 @@ class AlumniShopApiController extends Controller
             'specialties.*' => ['string', 'max:40'],
             'is_public_opt_in' => ['required', 'boolean'],
         ]);
+
+        if (isset($validated['province_id'], $validated['city_id']) && ! City::whereKey($validated['city_id'])->where('province_id', $validated['province_id'])->exists()) {
+            throw ValidationException::withMessages(['city_id' => 'Kota/kabupaten tidak termasuk dalam provinsi yang dipilih.']);
+        }
 
         $user = $request->user();
         $existing = AlumniShop::where('user_id', $user->id)->first();
