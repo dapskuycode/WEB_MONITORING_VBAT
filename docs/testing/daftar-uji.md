@@ -172,5 +172,6 @@ Satu baris per masalah. Tingkat: **Tinggi** (uang, akses, data hilang, aplikasi 
 | 8 | H17 | Rendah | Halaman Pilih Paket Belajar polos | Diperbaiki: kartu bergambar, manfaat, dan lencana hemat |
 | 9 | H41 | Rendah | Keadaan kosong tidak di tengah | Diperbaiki di semua halaman |
 | 10 | H02, H07 | Rendah | Kartu tampak abu-abu dan gambar kelas hitam | Diperbaiki |
-| 11 | H05 | - | Toko Resmi dan event diskon kosong karena belum ada data asli | Menunggu daftar dari klien |
+| 11 | H05, H07 | - | Isi contoh di Pusat Informasi, toko BT-ACC kosong, Toko Resmi dan event diskon kosong | Diisi dari quantumtelecom.id dan toko resmi BT-ACC. Toko Resmi dan event diskon tetap kosong: tidak ada sumber asli |
 | 12 | H22 | Sedang | Sampul kelas tidak pernah tampil di tab Belajar karena alamatnya dikirim tanpa nama server | Diperbaiki |
+| 13 | H15 | Sedang | Pilihan video "Mati" tidak dibaca saat aplikasi dibuka, dan "Wi-Fi saja" tetap memutar lewat data seluler | Diperbaiki |
