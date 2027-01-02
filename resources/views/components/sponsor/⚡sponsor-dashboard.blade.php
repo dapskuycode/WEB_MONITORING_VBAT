@@ -363,7 +363,7 @@ new class extends Component
                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1a68f0] hover:bg-blue-600 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
             >
                 <i class="fas fa-plus text-xs"></i>
-                <span>+ Ajukan Kampanye</span>
+                <span>Ajukan Kampanye</span>
             </a>
         </div>
     </div>
