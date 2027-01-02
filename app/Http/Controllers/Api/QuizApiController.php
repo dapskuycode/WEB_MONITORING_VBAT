@@ -83,13 +83,13 @@ class QuizApiController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'max_attempts' => ['sometimes', 'integer', 'min:0', 'max:10'],
-            'passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'passing_score' => ['sometimes', 'integer', 'min:0', 'max:100'],
             'weight' => ['sometimes', 'numeric', 'min:0', 'max:100'],
             'time_limit_minutes' => ['nullable', 'integer', 'min:1', 'max:240'],
-            'is_active' => ['nullable', 'boolean'],
+            'is_active' => ['sometimes', 'boolean'],
             'grading_mode' => 'sometimes|in:auto,manual,hybrid', 'grading_policy' => 'sometimes|in:highest,latest,average',
             'shuffle_questions' => 'sometimes|boolean', 'shuffle_options' => 'sometimes|boolean', 'placement' => 'sometimes|nullable|in:after_material,end_of_module,end_of_course', 'is_required' => 'sometimes|boolean',
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
 
         $material = LearningMaterial::with('lesson')->findOrFail($validated['learning_material_id']);
@@ -114,16 +114,16 @@ class QuizApiController extends Controller
         abort_unless((bool) $request->user()?->canManageCourse(app(LmsGradingService::class)->courseIdForQuiz($quiz)), 403);
 
         $validated = $request->validate([
-            'title' => ['nullable', 'string', 'max:255'],
+            'title' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'max_attempts' => ['sometimes', 'integer', 'min:0', 'max:10'],
-            'passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'passing_score' => ['sometimes', 'integer', 'min:0', 'max:100'],
             'weight' => ['sometimes', 'numeric', 'min:0', 'max:100'],
             'time_limit_minutes' => ['nullable', 'integer', 'min:1', 'max:240'],
-            'is_active' => ['nullable', 'boolean'],
+            'is_active' => ['sometimes', 'boolean'],
             'grading_mode' => 'sometimes|in:auto,manual,hybrid', 'grading_policy' => 'sometimes|in:highest,latest,average',
             'shuffle_questions' => 'sometimes|boolean', 'shuffle_options' => 'sometimes|boolean', 'placement' => 'sometimes|nullable|in:after_material,end_of_module,end_of_course', 'is_required' => 'sometimes|boolean',
-            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
 
         app(QuizDefinitionService::class)->assertGradingModeAllows($validated['grading_mode'] ?? $quiz->grading_mode, $quiz->questions()->pluck('question_type'));
