@@ -13,12 +13,22 @@
         'free' => 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
     ];
 
+    // Real events of the app, counted per sponsor through the campaign or the product they belong to.
+    $sponsorEvents = \App\Models\CampaignLog::query()
+        ->leftJoin('campaigns', 'campaigns.id', '=', 'campaign_logs.campaign_id')
+        ->leftJoin('sponsor_products', 'sponsor_products.id', '=', 'campaign_logs.sponsor_product_id')
+        ->whereIn('campaign_logs.event_type', ['impression', 'view', 'click'])
+        ->selectRaw("coalesce(campaigns.sponsor_id, sponsor_products.sponsor_id) as owner_id, sum(case when campaign_logs.event_type = 'click' then 0 else 1 end) as views, sum(case when campaign_logs.event_type = 'click' then 1 else 0 end) as clicks")
+        ->groupBy('owner_id')
+        ->get()
+        ->keyBy('owner_id');
+
     $dbSponsors = \App\Models\Sponsor::with(['sponsorTier', 'campaigns', 'products'])
         ->withCount(['campaigns as live_campaigns_count' => fn ($q) => $q->active()])
         ->orderBy('weight', 'desc')
         ->orderBy('name')
         ->get()
-        ->map(function ($s) use ($tierColorMap) {
+        ->map(function ($s) use ($tierColorMap, $sponsorEvents) {
             $tierKey = strtolower($s->sponsorTier?->name ?? $s->tier ?? 'free');
             $activeCampCount = $s->live_campaigns_count;
             return [
@@ -29,8 +39,8 @@
                 'tier' => strtoupper($s->sponsorTier?->name ?? $s->tier ?? 'Standard'),
                 'tierColor' => $tierColorMap[$tierKey] ?? 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300',
                 'campaigns' => $activeCampCount,
-                'impressions' => number_format($s->weight * 1250) . ' Tayangan',
-                'clicks' => number_format($s->products->sum('sold_count') * 8 + ($s->weight * 45)) . ' Klik',
+                'impressions' => number_format((int) ($sponsorEvents[$s->id]->views ?? 0), 0, ',', '.') . ' Tayangan',
+                'clicks' => number_format((int) ($sponsorEvents[$s->id]->clicks ?? 0), 0, ',', '.') . ' Klik',
                 'website_url' => $s->website_url,
                 'marketplace_url' => $s->marketplace_url,
                 'contact_email' => $s->contact_email,
@@ -156,7 +166,7 @@
                             <th class="py-3 px-4 text-start font-medium">Nama Sponsor</th>
                             <th class="py-3 px-4 text-start font-medium">Tier</th>
                             <th class="py-3 px-4 text-start font-medium">Kampanye Aktif</th>
-                            <th class="py-3 px-4 text-start font-medium">Total Tayangan (Estimasi)</th>
+                            <th class="py-3 px-4 text-start font-medium">Total Tayangan</th>
                             <th class="py-3 px-4 text-start font-medium">Total Interaksi</th>
                             <th class="py-3 px-4 text-center font-medium">Action</th>
                         </tr>
