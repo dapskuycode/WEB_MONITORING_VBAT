@@ -1,0 +1,4 @@
+course_code,module_code,module_title,module_order,material_code,material_title,material_order,material_type,youtube_url,file_name,duration_seconds,is_required,is_preview,quiz_position,quiz_code,file_upload_id
+GANTI_KODE_KELAS,IMP-1,Modul Impor 1,20,IMP-1-11,Baris pertama,11,youtube_video,https://www.youtube.com/watch?v=8iQYY1_Heus,,,0,0,,,
+GANTI_KODE_KELAS,IMP-1,Modul Impor 1,20,IMP-1-11,Kode materi ganda,12,youtube_video,https://www.youtube.com/watch?v=8iQYY1_Heus,,,0,0,,,
+GANTI_KODE_KELAS,IMP-1,Modul Impor 1,20,IMP-1-13,Urutan ganda,11,youtube_video,https://www.youtube.com/watch?v=8iQYY1_Heus,,,0,0,,,
