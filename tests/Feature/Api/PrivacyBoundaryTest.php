@@ -78,10 +78,10 @@ class PrivacyBoundaryTest extends TestCase
 
     public function test_home_feed_picture_is_the_video_then_the_class_cover_then_nothing(): void
     {
-        $free = $this->material(Course::factory()->freeClass()->create(), ['youtube_video_id' => 'dQw4w9WgXcQ']);
+        $free = $this->material(Course::factory()->freeClass()->create(), ['youtube_video_id' => 'dQw4w9WgXcQ', 'thumbnail_path' => null]);
         $covered = Course::factory()->create(['thumbnail_path' => 'learning/covers/android.jpg']);
-        $paid = $this->material($covered, ['youtube_video_id' => 'SECRETvideo']);
-        $bare = $this->material(Course::factory()->create(['thumbnail_path' => null]), ['youtube_video_id' => 'SECRETvideo']);
+        $paid = $this->material($covered, ['youtube_video_id' => 'SECRETvideo', 'thumbnail_path' => null]);
+        $bare = $this->material(Course::factory()->create(['thumbnail_path' => null]), ['youtube_video_id' => 'SECRETvideo', 'thumbnail_path' => null]);
 
         $pictures = collect($this->getJson('/api/v1/feed/home?per_page=30')->assertOk()->json('data'))
             ->where('content_type', 'material')->pluck('thumbnail', 'id');
