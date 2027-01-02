@@ -188,6 +188,7 @@ class LmsOfflineService
                 abort(403, 'Hak akses kelas sudah berakhir atau dicabut.');
             }
 
+            abort_unless($material->pdf_upload_id !== null, 422, 'Materi ini tidak lagi berupa dokumen yang dapat diunduh.');
             $upload = $this->uploads->ready($material->pdf_upload_id);
             $expiresAt = $this->computeLicenseExpiry($user, $course);
 
