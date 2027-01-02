@@ -264,6 +264,13 @@ class QuizManager extends Component
         if (count($this->questionOptions) > 2) {
             unset($this->questionOptions[$index]);
             $this->questionOptions = array_values($this->questionOptions);
+            // The answer is stored as a position, so it moves along with the options after the removed one.
+            $answer = (int) $this->questionCorrectAnswer;
+            $this->questionCorrectAnswer = match (true) {
+                $this->questionCorrectAnswer === null || $answer === (int) $index => null,
+                $answer > (int) $index => $answer - 1,
+                default => $answer,
+            };
         }
     }
 
