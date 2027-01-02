@@ -36,8 +36,8 @@ $a = Import-Clixml "$env:USERPROFILE\.ssh\vbat-staging-uat-accounts.xml" | Where
 |---|---|---|
 | `admin` | SA | Super admin |
 | `instruktur` | IN | Instruktur |
-| `sponsor-a` | SP-A | Nusantara Sparepart, Gold |
-| `sponsor-b` | SP-B | Mitra Solder Jaya, Kontribusi |
+| `sponsor-a` | SP-A | Digital Ways, Gold |
+| `sponsor-b` | SP-B | Bplus Acc, Kontribusi |
 | `siswa-a` | S-A | Belum membeli, kelas gratis selesai |
 | `pembeli-va` | S-B (sedang belajar) | Android dibeli, ujian akhir menunggu dinilai |
 | `pembeli-qris` | S-B (selesai) | Bundle, Android selesai dan bersertifikat, Hardware Solution Android terbuka |
@@ -49,7 +49,7 @@ $a = Import-Clixml "$env:USERPROFILE\.ssh\vbat-staging-uat-accounts.xml" | Where
 - [ ] Akun `@example.com` tidak bisa menerima email. Untuk reset sandi, daftar akun dengan alamat Anda sendiri (`nama+uji1@domain`).
 - [ ] Siapkan HP kedua (atau kamera HP lain) untuk memindai QR.
 
-Data yang sengaja menunggu Anda: konter "Surabaya Gadget Clinic", kampanye "Garansi LCD 30 Hari" dan "Paket Flux Hemat", satu ujian untuk dinilai, satu alumni belum dikonfirmasi.
+Data yang sengaja menunggu Anda: konter "Surabaya Gadget Clinic", kampanye "Mikroskop trinokuler Digital Ways" dan "Lem gadget Digital Ways 50 ml", satu ujian untuk dinilai, satu alumni belum dikonfirmasi.
 
 Kelas: 1 Android, 2 iPhone, 7 gratis, 8 dan 9 Hardware Solution.
 
@@ -102,7 +102,7 @@ Bayar Virtual Account di `https://simulator.sandbox.midtrans.com/bca/va/index`. 
 
 Pakai akun yang baru membeli di sesi 3 atau `pembeli-va`.
 
-- [ ] `[HP]` Video: tidak bisa melompat atau mempercepat, lanjut dari posisi terakhir, selesai setelah sekitar 95%. Pakai materi "Video 1 Menit". (UAT-MOB-28)
+- [ ] `[HP]` Video: tidak bisa melompat atau mempercepat, lanjut dari posisi terakhir, selesai setelah sekitar 95%. Pakai materi "Video Singkat". (UAT-MOB-28)
 - [ ] `[HP]` Materi teks: tombol selesai aktif hanya setelah gulir sampai akhir. (UAT-MOB-29)
 - [ ] `[HP]` Kuis: jawab sebagian, tutup aplikasi, lanjutkan (jawaban dan tanda ragu ada), kirim. (UAT-MOB-30)
 - [ ] `[HP]` Tugas: simpan draf, unggah `jawaban-tugas.pdf`, coba `tugas-besar-21mb.pdf` dan `catatan.txt` (ditolak), kirim. Nilai menyusul di sesi 9 (dikembalikan, kirim ulang, dinilai). (UAT-MOB-31)
@@ -180,7 +180,7 @@ Konten dan persetujuan:
 - [ ] `[AUTO]` `/admin/info`, `/admin/legal`, `/admin/faqs`, `/admin/devices`, `/admin/official-store` (bagian 8-11); unggah `gambar-jenis-salah.gif` dan `gambar-besar.png` (ditolak). (UAT-WEB-23)
 - [ ] `[HP]` Toko Resmi membuka marketplace setelah konfirmasi, E-book hanya PDF kelas yang dimiliki, Pusat Informasi bisa dicari. (UAT-MOB-15)
 - [ ] `[AUTO]` `/admin/alumni-shops`: setujui "Surabaya Gadget Clinic", tolak konter uji Anda dengan alasan. Hanya yang disetujui ada di Direktori. (UAT-WEB-24)
-- [ ] `[AUTO]` `/admin/events` (bagian 7), `/admin/feed`, `/admin/best-deals`, `/admin/campaigns`: setujui "Garansi LCD 30 Hari", tolak "Paket Flux Hemat". (UAT-WEB-22)
+- [ ] `[AUTO]` `/admin/events` (bagian 7), `/admin/feed`, `/admin/best-deals`, `/admin/campaigns`: setujui "Mikroskop trinokuler Digital Ways", tolak "Lem gadget Digital Ways 50 ml". (UAT-WEB-22)
 - [ ] `[AUTO]` `/admin/best-deals`: tambah lalu keluarkan produk `sponsor-a`. (Penolakan lewat API untuk `sponsor-b` sudah lulus.) (UAT-WEB-29)
 - [ ] `[AUTO]` `/admin/sponsors`: ganti tier `sponsor-a` lalu kembalikan, logo PDF dan PNG besar ditolak, nonaktifkan `sponsor-b` (hilang dari aplikasi) lalu aktifkan. (UAT-WEB-26)
 - [ ] `[AUTO]` Beranda dan Belanja di HP, `/api/v1/sponsors/partners` 200, sponsor nonaktif berhenti tayang. (UAT-SYS-23)

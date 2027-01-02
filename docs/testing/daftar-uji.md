@@ -15,9 +15,9 @@ Kerjakan dari atas ke bawah. Kode `H` diuji di HP, kode `W` di browser. Kolom **
 |---|---|---|---|---|---|
 | H01 | Pembuka | Buka aplikasi, geser tiga halaman, tekan "Lanjutkan sebagai tamu", tutup, buka lagi | Tidak macet. Halaman pengenalan hanya muncul sekali | MOB-01 | |
 | H02 | Beranda | Gulir sampai bawah, tarik untuk memuat ulang, tekan banner dan satu kartu | Gambar dan teks utuh. Popup muncul sekali. Tiap kartu membuka halaman yang benar | MOB-12 | |
-| H03 | Pratinjau kelas berbayar | Di Beranda cari kartu "Ganti LCD iPhone 11 dengan Rapi", tekan | Video berputar 10 detik, berhenti, lalu menawarkan paket | MOB-12 | |
+| H03 | Pratinjau kelas berbayar | Di Beranda cari kartu "Melepas dan Memasang Konektor Fleksibel iPhone", tekan | Video berputar 10 detik, berhenti, lalu menawarkan paket | MOB-12 | |
 | H04 | Pencarian | Tekan kolom cari, ketik `LCD`, lalu `zzzz` | `LCD` memberi hasil. `zzzz` menampilkan "Tidak ada ... untuk" | MOB-13 | |
-| H05 | Belanja | Buka Best Deal, event diskon, satu brand, satu produk, lalu tombol Shopee/Tokopedia dan Toko Resmi | Harga memakai titik ribuan. Tautan toko terbuka setelah konfirmasi | MOB-15 | |
+| H05 | Belanja | Gulir sampai produk berulang, buka Best Deal, satu brand, satu produk, lalu tombol Shopee. Buka Toko Resmi | Produk terus berulang tanpa tulisan penutup. Halaman produk yang sama terbuka di Shopee. Toko Resmi menampilkan keadaan kosong di tengah (daftar produk asli belum ada) | MOB-15 | |
 | H06 | Kelas gratis | Belajar, Free Course, buka satu materi | Terbuka tanpa bayar. Kelas Android dan iPhone terkunci | MOB-13 | |
 | H07 | Informasi | Ganti kategori, cari satu kata, buka satu info, buka Direktori konter alumni | Isi sesuai kategori. Direktori hanya berisi konter yang disetujui | MOB-15 | |
 | H08 | Bayar sebagai tamu | Pilih paket, tekan "Bayar sekarang", masuk dengan `siswa-a` | Diminta masuk dulu, lalu kembali ke paket yang sama. Keluar lagi sesudahnya | MOB-17 | |
@@ -51,7 +51,7 @@ Pakai Virtual Account BCA atau BNI, bayar di `https://simulator.sandbox.midtrans
 
 | Kode | Fitur | Langkah | Hasil yang benar | UAT | Status |
 |---|---|---|---|---|---|
-| H22 | Video | Putar "Video 1 Menit", coba geser maju, keluar di tengah, buka lagi, tonton sampai habis | Tidak bisa dilompati atau dipercepat. Lanjut dari posisi terakhir. Selesai di sekitar 95% | MOB-28 | |
+| H22 | Video | Putar materi "Video Singkat", coba geser maju, keluar di tengah, buka lagi, tonton sampai habis | Tidak bisa dilompati atau dipercepat. Lanjut dari posisi terakhir. Selesai di sekitar 95% | MOB-28 | |
 | H23 | Materi teks | Buka materi teks, gulir sampai akhir, tandai selesai | Tombol selesai baru aktif di akhir | MOB-29 | |
 | H24 | PDF dan e-book | Buka satu modul PDF. Akun, E-book & modul | PDF terbaca. Rak hanya berisi kelas yang dimiliki | MOB-15 | |
 | H25 | Kuis | Jawab sebagian, tutup paksa aplikasi, buka lagi, kumpulkan | Jawaban masih ada. Nilai tampil | MOB-30 | |
@@ -120,7 +120,7 @@ Pakai Virtual Account BCA atau BNI, bayar di `https://simulator.sandbox.midtrans
 | W14 | Informasi dan isi lain | `/admin/info`, `/admin/legal`, `/admin/faqs`, `/admin/devices`, `/admin/official-store` (bagian 8-11) | Tersimpan dan tampil di HP. `gambar-besar.png` ditolak | WEB-23 | |
 | W15 | Konter alumni | `/admin/alumni-shops`: setujui "Surabaya Gadget Clinic", tolak konter H33 dengan alasan | Hanya yang disetujui ada di Direktori | WEB-24 | |
 | W16 | Event, Best Deal, banner | `/admin/events`, `/admin/best-deals`, `/admin/feed` (bagian 7) | Tampil di HP. Tanggal selesai sebelum mulai ditolak | WEB-22, WEB-29 | |
-| W17 | Persetujuan kampanye | `/admin/campaigns`: setujui "Garansi LCD 30 Hari", tolak "Paket Flux Hemat" | Yang disetujui tampil di HP | WEB-22 | |
+| W17 | Persetujuan kampanye | `/admin/campaigns`: setujui "Mikroskop trinokuler Digital Ways", tolak "Lem gadget Digital Ways 50 ml" | Yang disetujui tampil di HP | WEB-22 | |
 | W18 | Sponsor dan tier | `/admin/sponsors`: ganti tier `sponsor-a`, nonaktifkan `sponsor-b`, lalu kembalikan keduanya; ubah kuota benefit | Sponsor nonaktif hilang dari HP | WEB-26, WEB-34, SYS-23 | |
 | W19 | Kirim notifikasi | `/admin/notifications` (bagian 15): satu langsung, satu 5 menit lagi | Keduanya terkirim pada waktunya | WEB-20 | |
 | W20 | Pengaturan aplikasi | `/admin/rules`: versi minimum, pembayaran, WhatsApp VIP (bagian 18). **Kembalikan semuanya** | `abc` ditolak. Perubahan berlaku di HP | WEB-21 | |
@@ -162,5 +162,14 @@ Satu baris per masalah. Tingkat: **Tinggi** (uang, akses, data hilang, aplikasi 
 
 | No | Kode | Tingkat | Masalah | Status |
 |---|---|---|---|---|
-| 1 | H02 | Rendah | Pratinjau otomatis kartu kelas di Beranda mengirim alamat YouTube ke pemutar berkas video dan selalu gagal | Diperbaiki di kode, menunggu APK berikutnya |
-| 2 | H01 | Rendah | Gambar pengenalan berisi teks acak dan fitur yang tidak ada di aplikasi: "Belajar your titanium rim lighting detail", keranjang belanja, forum diskusi | Menunggu keputusan gambar pengganti |
+| 1 | H02 | Rendah | Kartu kelas di Beranda tidak memutar pratinjau otomatis | Diperbaiki: klip 10 detik tanpa suara berputar sendiri |
+| 2 | H01 | Rendah | Gambar pengenalan berisi teks acak dan berbentuk bulat | Diperbaiki: gambar baru tanpa teks, kotak bersudut membulat |
+| 3 | H02 | Sedang | Tombol X iklan pop-up ada di bawah kartu | Diperbaiki: pojok kanan atas |
+| 4 | H05 | Tinggi | Produk contoh dan tautan Shopee 404 | Diperbaiki: 11 produk, 8 sponsor, dan banner asli dari vbatponsel.id |
+| 5 | H02, H05 | Sedang | Tulisan "Kamu sudah lihat semuanya" dan "Kembali ke atas" | Diperbaiki: produk berulang tanpa ujung |
+| 6 | H07 | Rendah | Halaman Informasi kurang layak dipresentasikan | Diperbaiki: kartu unggulan dan gambar ilustrasi baru |
+| 7 | H02 | Rendah | Titik kuning di tab Akun | Diperbaiki: dihapus |
+| 8 | H17 | Rendah | Halaman Pilih Paket Belajar polos | Diperbaiki: kartu bergambar, manfaat, dan lencana hemat |
+| 9 | H41 | Rendah | Keadaan kosong tidak di tengah | Diperbaiki di semua halaman |
+| 10 | H02, H07 | Rendah | Kartu tampak abu-abu dan gambar kelas hitam | Diperbaiki |
+| 11 | H05 | - | Toko Resmi dan event diskon kosong karena belum ada data asli | Menunggu daftar dari klien |

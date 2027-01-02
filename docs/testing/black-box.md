@@ -2,13 +2,13 @@
 
 Dibuat otomatis oleh `tests/blackbox/run.py`; jangan disunting. Server diuji dari luar lewat HTTP, tanpa melihat kode atau database.
 
-Terakhir dijalankan 02-01-2027 11.31 WIB di `http://157.173.97.6:8088`: **366 dari 366 lulus**.
+Terakhir dijalankan 02-01-2027 16.50 WIB di `http://157.173.97.6:8088`: **367 dari 367 lulus**.
 
 | Bagian | Kasus | Lulus |
 |---|---|---|
 | Akun dan masuk | 35 | 35 |
 | Profil dan unggahan | 22 | 22 |
-| Katalog, pencarian, dan belanja | 41 | 41 |
+| Katalog, pencarian, dan belanja | 42 | 42 |
 | Pembayaran | 20 | 20 |
 | Hak akses | 41 | 41 |
 | Belajar, kuis, dan sertifikat | 38 | 38 |
@@ -88,8 +88,8 @@ Terakhir dijalankan 02-01-2027 11.31 WIB di `http://157.173.97.6:8088`: **366 da
 
 | ID | Teknik | Kasus | Hasil yang diharapkan | Hasil nyata | Status |
 |---|---|---|---|---|---|
-| BB-CATA-01 | Kelas ekuivalen | Cari "LCD" | Ada produk | HTTP 200 {'products': 3, 'courses': 1, 'partners': 3, 'info': 2} | LULUS |
-| BB-CATA-02 | Kelas ekuivalen | Cari huruf kecil "lcd" | Sama seperti huruf besar | {'products': 3, 'courses': 1, 'partners': 3, 'info': 2} | LULUS |
+| BB-CATA-01 | Kelas ekuivalen | Cari "LCD" | Ada produk | HTTP 200 {'products': 1, 'courses': 1, 'partners': 3, 'info': 2} | LULUS |
+| BB-CATA-02 | Kelas ekuivalen | Cari huruf kecil "lcd" | Sama seperti huruf besar | {'products': 1, 'courses': 1, 'partners': 3, 'info': 2} | LULUS |
 | BB-CATA-03 | Kelas ekuivalen | Cari kata yang tidak ada | Semua kosong, 200 | HTTP 200 {'products': 0, 'courses': 0, 'partners': 0, 'info': 0} | LULUS |
 | BB-CATA-04 | Batas nilai | Cari teks kosong | Semua kosong, 200 | HTTP 200 {'products': 0, 'courses': 0, 'partners': 0, 'info': 0} | LULUS |
 | BB-CATA-05 | Batas nilai | Cari 100 karakter | 200 | HTTP 200 {'products': 0, 'courses': 0, 'partners': 0, 'info': 0} | LULUS |
@@ -98,7 +98,7 @@ Terakhir dijalankan 02-01-2027 11.31 WIB di `http://157.173.97.6:8088`: **366 da
 | BB-CATA-08 | Tebak kesalahan | Cari tanda "_" | Tidak cocok dengan semua data | HTTP 200 {'products': 0, 'courses': 0, 'partners': 0, 'info': 0} | LULUS |
 | BB-CATA-09 | Tebak kesalahan | Cari kutip dan suntikan SQL | 200, kosong | HTTP 200 {'products': 0, 'courses': 0, 'partners': 0, 'info': 0} | LULUS |
 | BB-CATA-10 | Tebak kesalahan | Cari emoji | 200 | HTTP 200 {'products': 0, 'courses': 0, 'partners': 0, 'info': 0} | LULUS |
-| BB-CATA-11 | Batas nilai | Batas hasil 0, 1, 30, dan 31 | Paling banyak 30 per jenis | paling banyak 22 | LULUS |
+| BB-CATA-11 | Batas nilai | Batas hasil 0, 1, 30, dan 31 | Paling banyak 30 per jenis | paling banyak 11 | LULUS |
 | BB-CATA-12 | Kelas ekuivalen | Kelas yang tidak ada | 404 | HTTP 404 No query results for model [App\Models\Course] 999999 | LULUS |
 | BB-CATA-13 | Kelas ekuivalen | ID kelas berupa huruf | 404 | HTTP 404 No query results for model [App\Models\Course] abc | LULUS |
 | BB-CATA-14 | Transisi status | Kelas yang diarsipkan | 404 | HTTP 404 No query results for model [App\Models\Course] 3 | LULUS |
@@ -106,29 +106,30 @@ Terakhir dijalankan 02-01-2027 11.31 WIB di `http://157.173.97.6:8088`: **366 da
 | BB-CATA-16 | Tabel keputusan | Detail kelas berbayar sebagai tamu | Tanpa ID video, PDF, atau isi materi | bocor: tidak ada | LULUS |
 | BB-CATA-17 | Batas nilai | Kelas per halaman 0 | 200 atau 422, tidak error | HTTP 422  | LULUS |
 | BB-CATA-18 | Batas nilai | Kelas per halaman 1000 | 200 atau 422, tidak error | HTTP 422  | LULUS |
-| BB-CATA-19 | Kelas ekuivalen | Produk mitra nonaktif (TITAN) | Tidak tampil | tidak tampil | LULUS |
+| BB-CATA-19 | Kelas ekuivalen | Produk yang sudah dihapus | Tidak tampil | tidak tampil | LULUS |
 | BB-CATA-20 | Kelas ekuivalen | Mitra nonaktif di daftar mitra | Tidak tampil | tidak tampil | LULUS |
-| BB-CATA-21 | Tabel keputusan | Harga produk dalam event 15% | Rp45.000 menjadi Rp38.250 | Rp38250 | LULUS |
-| BB-CATA-22 | Kelas ekuivalen | Produk yang tidak ada | 404 | HTTP 404 No query results for model [App\Models\SponsorProduct] 999999 | LULUS |
-| BB-CATA-23 | Transisi status | Event yang sedang berjalan | Tampil | tampil | LULUS |
-| BB-CATA-24 | Transisi status | Banner yang sudah lewat tanggalnya | Tidak tampil | tidak tampil | LULUS |
-| BB-CATA-25 | Transisi status | Banner yang menunggu persetujuan | Tidak tampil | tidak tampil | LULUS |
-| BB-CATA-26 | Kelas ekuivalen | Banner beranda, kartu, toko, dan popup | Masing-masing ada isinya | semua terisi | LULUS |
-| BB-CATA-27 | Transisi status | Konter yang menunggu persetujuan | Tidak tampil | tidak tampil | LULUS |
-| BB-CATA-28 | Transisi status | Simpan lalu batalkan wishlist | Status berganti | True lalu False | LULUS |
-| BB-CATA-29 | Kelas ekuivalen | Wishlist produk yang tidak ada | 404 atau 422 | HTTP 422 product_id | LULUS |
-| BB-CATA-30 | Kelas ekuivalen | Wishlist tanpa masuk | 401 | HTTP 401 Unauthenticated. | LULUS |
-| BB-CATA-31 | Kelas ekuivalen | Jenis bookmark di luar pilihan | 422 | HTTP 422 bookmarkable_type | LULUS |
-| BB-CATA-32 | Kelas ekuivalen | Model HP untuk merek yang ada | 200 dan ada model | ada model | LULUS |
-| BB-CATA-33 | Kelas ekuivalen | Model HP untuk merek yang tidak ada | 404 | HTTP 404 Brand tidak ditemukan. | LULUS |
-| BB-CATA-34 | Kelas ekuivalen | Kota di Jawa Barat | 27 kabupaten/kota | 27 | LULUS |
-| BB-CATA-35 | Kelas ekuivalen | Info yang tidak ada | 404 | HTTP 404 Not found | LULUS |
-| BB-CATA-36 | Kelas ekuivalen | Syarat, privasi, tentang, persetujuan | Semua 200 | HTTP 200 x4 | LULUS |
-| BB-CATA-37 | Tabel keputusan | Inbox tamu | Tanpa pengumuman khusus pemilik Android | tidak tampil | LULUS |
-| BB-CATA-38 | Kelas ekuivalen | Verifikasi nomor sertifikat acak | 404 tanpa nama | HTTP 404 Certificate not found or not publicly verifiable | LULUS |
-| BB-CATA-39 | Transisi status | Halaman sertifikat yang dicabut | Tertulis dicabut | HTTP 200 | LULUS |
-| BB-CATA-40 | Kelas ekuivalen | Verifikasi KTA yang sah | Aktif, nama disamarkan | nama [UAT] B. | LULUS |
-| BB-CATA-41 | Kelas ekuivalen | Verifikasi KTA karangan | 404 | HTTP 404 Membership not found | LULUS |
+| BB-CATA-21 | Tabel keputusan | Harga produk tanpa event yang berjalan | Sama dengan harga dasar | 0 produk berubah harga | LULUS |
+| BB-CATA-22 | Kelas ekuivalen | Tautan Shopee tiap produk | Menuju halaman produk, bukan beranda toko | 11 produk, 0 tanpa tautan produk | LULUS |
+| BB-CATA-23 | Kelas ekuivalen | Produk yang tidak ada | 404 | HTTP 404 No query results for model [App\Models\SponsorProduct] 999999 | LULUS |
+| BB-CATA-24 | Transisi status | Event yang dinonaktifkan | Tidak tampil | tidak tampil | LULUS |
+| BB-CATA-25 | Transisi status | Banner yang sudah lewat tanggalnya | Tidak tampil | tidak tampil | LULUS |
+| BB-CATA-26 | Transisi status | Banner yang menunggu persetujuan | Tidak tampil | tidak tampil | LULUS |
+| BB-CATA-27 | Kelas ekuivalen | Banner beranda, kartu, toko, dan popup | Masing-masing ada isinya | semua terisi | LULUS |
+| BB-CATA-28 | Transisi status | Konter yang menunggu persetujuan | Tidak tampil | tidak tampil | LULUS |
+| BB-CATA-29 | Transisi status | Simpan lalu batalkan wishlist | Status berganti | True lalu False | LULUS |
+| BB-CATA-30 | Kelas ekuivalen | Wishlist produk yang tidak ada | 404 atau 422 | HTTP 422 product_id | LULUS |
+| BB-CATA-31 | Kelas ekuivalen | Wishlist tanpa masuk | 401 | HTTP 401 Unauthenticated. | LULUS |
+| BB-CATA-32 | Kelas ekuivalen | Jenis bookmark di luar pilihan | 422 | HTTP 422 bookmarkable_type | LULUS |
+| BB-CATA-33 | Kelas ekuivalen | Model HP untuk merek yang ada | 200 dan ada model | ada model | LULUS |
+| BB-CATA-34 | Kelas ekuivalen | Model HP untuk merek yang tidak ada | 404 | HTTP 404 Brand tidak ditemukan. | LULUS |
+| BB-CATA-35 | Kelas ekuivalen | Kota di Jawa Barat | 27 kabupaten/kota | 27 | LULUS |
+| BB-CATA-36 | Kelas ekuivalen | Info yang tidak ada | 404 | HTTP 404 Not found | LULUS |
+| BB-CATA-37 | Kelas ekuivalen | Syarat, privasi, tentang, persetujuan | Semua 200 | HTTP 200 x4 | LULUS |
+| BB-CATA-38 | Tabel keputusan | Inbox tamu | Tanpa pengumuman khusus pemilik Android | tidak tampil | LULUS |
+| BB-CATA-39 | Kelas ekuivalen | Verifikasi nomor sertifikat acak | 404 tanpa nama | HTTP 404 Certificate not found or not publicly verifiable | LULUS |
+| BB-CATA-40 | Transisi status | Halaman sertifikat yang dicabut | Tertulis dicabut | HTTP 200 | LULUS |
+| BB-CATA-41 | Kelas ekuivalen | Verifikasi KTA yang sah | Aktif, nama disamarkan | nama [UAT] B. | LULUS |
+| BB-CATA-42 | Kelas ekuivalen | Verifikasi KTA karangan | 404 | HTTP 404 Membership not found | LULUS |
 
 ## Pembayaran
 
@@ -429,6 +430,6 @@ Terakhir dijalankan 02-01-2027 11.31 WIB di `http://157.173.97.6:8088`: **366 da
 
 | ID | Teknik | Kasus | Hasil yang diharapkan | Hasil nyata | Status |
 |---|---|---|---|---|---|
-| BB-LOCK-01 | Batas nilai | 12 kali masuk dengan sandi salah dalam satu menit | 429 dengan Retry-After | HTTP [422, 429, 429] Terlalu banyak percobaan. Coba lagi dalam 56 detik. | LULUS |
+| BB-LOCK-01 | Batas nilai | 12 kali masuk dengan sandi salah dalam satu menit | 429 dengan Retry-After | HTTP [422, 429, 429] Terlalu banyak percobaan. Coba lagi dalam 57 detik. | LULUS |
 | BB-LOCK-02 | Tebak kesalahan | Pesan saat diblokir | Bahasa Indonesia | Terlalu banyak percobaan. Coba lagi dalam 56 detik. | LULUS |
 | BB-LOCK-03 | Tebak kesalahan | Halaman publik saat login diblokir | Tetap terbuka | HTTP 404 | LULUS |

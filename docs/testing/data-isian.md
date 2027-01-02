@@ -38,9 +38,9 @@ Kode materi dan judul unit wajib. Judul unit boleh sama dengan judul materi.
 |---|---|---|---|
 | `[UJI] Pengantar Keselamatan Kerja` | `UJI-M1-01` | `https://www.youtube.com/watch?v=8iQYY1_Heus` | Ya |
 | `[UJI] Memakai Multimeter` | `UJI-M1-02` | `https://www.youtube.com/watch?v=qPVh-qut-Wk` | Tidak |
-| `[UJI] Membaca Jalur Charging` | `UJI-M2-01` | `https://www.youtube.com/watch?v=Kbq-IDspY2I` | Tidak |
+| `[UJI] Membaca Jalur Charging` | `UJI-M2-01` | `https://www.youtube.com/watch?v=gKzgSziuCQg` | Tidak |
 
-Video pelajaran ini milik kanal lain, hanya untuk uji. Untuk uji "tonton sampai selesai" pakai materi "Video 1 Menit" yang sudah ada.
+Pakai video biasa, bukan Shorts: YouTube menempelkan tombol Shorts di atas pratinjau kartu Beranda. Untuk uji "tonton sampai selesai" pakai materi "Video Singkat" (sekitar 3 menit) yang sudah ada.
 
 ### Teks (`UJI-M1-03`, `[UJI] Catatan Keselamatan Baterai`)
 
@@ -216,7 +216,7 @@ Panel: `/admin/official-store`.
 | Harga | `95000` |
 | Label (badge) | `Baru` |
 | Deskripsi | `Kaos katun 24s warna biru, ukuran M sampai XL.` |
-| Tautan marketplace | `https://shopee.co.id/vbat-uji-kaos` |
+| Tautan marketplace | `https://shopee.co.id/brader_parts` |
 | Gambar | `kit/valid/produk-kaos-vbat.jpg` |
 | Urutan | `10` |
 
@@ -241,11 +241,11 @@ Panel: `/admin/sponsors`, tambah sponsor.
 | Tier | Bronze |
 | Logo | `kit/valid/logo-sponsor-2.png` |
 | Header | `kit/valid/header-sponsor-1600x400.jpg` |
-| Tautan marketplace | `https://shopee.co.id/vbat-uji-mitra` |
+| Tautan marketplace | `https://shopee.co.id/brader_parts` |
 | Email kontak | `kontak.uji@example.com` |
 | Email akun login | `sponsor.uji01@example.com` |
 
-Profil di `/sponsor/dashboard`: deskripsi `Penyedia flux dan timah untuk teknisi HP.` (maksimal 1000), website `https://shopee.co.id/vbat-uji-mitra`.
+Profil di `/sponsor/dashboard`: deskripsi `Penyedia flux dan timah untuk teknisi HP.` (maksimal 1000), website `https://shopee.co.id/brader_parts`.
 
 ## 13. Produk sponsor
 
@@ -257,14 +257,14 @@ Profil di `/sponsor/dashboard`: deskripsi `Penyedia flux dan timah untuk teknisi
 | Deskripsi | `Flux no-clean untuk reballing dan jumper. Sisa tipis, mudah dibersihkan.` |
 | Harga / harga diskon | `35000` / `29000` |
 | Gambar | `kit/valid/produk-flux.webp` |
-| Shopee | `https://shopee.co.id/vbat-uji-flux` |
+| Shopee | `https://shopee.co.id/brader_parts` |
 | Tokopedia | `https://www.tokopedia.com/vbat-uji/flux` |
 
 **Batas:** nama 255, harga 0 ke atas, diskon harus lebih kecil dari harga. Coba: diskon sama dengan harga, tautan `https://evilshopee.co.id/`, tambah produk melebihi kuota tier.
 
 ## 14. Kampanye per penempatan
 
-Panel sponsor: `/sponsor/campaigns/hero`, `/horizontal`, `/card`, `/popup`. Target URL semua: `https://shopee.co.id/vbat-uji-flux`. Tanggal: hari ini sampai 14 hari lagi. Thumbnail: `kit/valid/thumbnail-kampanye.jpg`.
+Panel sponsor: `/sponsor/campaigns/hero`, `/horizontal`, `/card`, `/popup`. Target URL semua: `https://shopee.co.id/brader_parts`. Tanggal: hari ini sampai 14 hari lagi. Thumbnail: `kit/valid/thumbnail-kampanye.jpg`.
 
 | Penempatan | Judul | Media | Deskripsi |
 |---|---|---|---|
