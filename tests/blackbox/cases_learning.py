@@ -13,7 +13,7 @@ def cases():
     low, high, al, other = student(pool, 'gagal'), student(pool, 'lulus'), app('alumni-c'), app('siswa-a')
     acts = lambda s, cid: [x for m in s.api('GET', f'/lms/courses/{cid}').json['data']['modules'] for x in m['activities']]
     free = acts(low, FREE); texts = [x['id'] for x in free if x.get('material_type') == 'text_content']; quiz = next(x['id'] for x in free if x['kind'] == 'quiz')
-    short = next(x['id'] for x in free if x['title'].startswith('Video 1 Menit')); pdf_id = next(x['id'] for x in acts(al, IPHONE) if x.get('material_type') == 'pdf_document')
+    short = next(x['id'] for x in free if x['title'].startswith('Video Singkat')); pdf_id = next(x['id'] for x in acts(al, IPHONE) if x.get('material_type') == 'pdf_document')
     st = {}
 
     def complete(s, mid, step, h=None):

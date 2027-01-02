@@ -11,6 +11,7 @@ API_WRITE = [('POST', p) for p in ('benefit-categories', 'best-deals', 'device-b
 
 
 def cases():
+    shown_ad = Sess().api('GET', '/banners/hero').json['data'][0]['id']
     who = {'tamu': None, 'siswa biasa': 'siswa-a', 'pembeli belum bayar': 'pembeli-pending', 'alumni aktif': 'alumni-c', 'pembeli bundle (Android tuntas)': 'pembeli-qris'}
     full = app('pembeli-qris')
     first = lambda cid: next(x for m in full.api('GET', f'/lms/courses/{cid}').json['data']['modules'] for x in m['activities'] if x['kind'] == 'material' and x['material_type'] == 'text_content')['id']
@@ -41,7 +42,7 @@ def cases():
     write = lambda key: lambda mp: (app(key) if key else Sess()).api(mp[0], '/admin/' + mp[1], {}).status
     no = lambda s: s in (403, 404)
     out += [
-        (DT, 'Siswa menyetujui kampanye yang benar-benar ada', '403', lambda: http(app('siswa-a').api('PUT', '/admin/campaigns/28', {'status': 'rejected'}), 403)),
+        (DT, 'Siswa menyetujui kampanye yang benar-benar ada', '403', lambda: http(app('siswa-a').api('PUT', f'/admin/campaigns/{shown_ad}', {'status': 'rejected'}), 403)),
         (DT, 'Sponsor mengubah tiernya sendiri', '403', lambda: http(app('sponsor-a').api('PUT', '/admin/sponsors/11/tier', {'tier': 'diamond'}), 403)),
         (DT, 'API baca admin tanpa token', 'Semua 401', lambda: sweep(API_READ, read(None), lambda s: s == 401)),
         (DT, 'API baca admin sebagai siswa', 'Semua 403', lambda: sweep(API_READ, read('siswa-a'), lambda s: s == 403)),

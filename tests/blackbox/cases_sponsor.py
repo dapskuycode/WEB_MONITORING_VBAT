@@ -2,6 +2,7 @@ from common import *
 
 
 def cases():
+    own_a = product_of(11)  # sponsor-a
     A, B, b = web('sponsor-a'), web('sponsor-b'), app('sponsor-b'); IMG = png(600, 600)
     OK = {'name': '', 'price': '50000', 'shopee_url': 'https://shopee.co.id/x'}
 
@@ -46,8 +47,8 @@ def cases():
         (EP, 'Tautan kampanye bukan URL', 'Ditolak', lambda: form_rejects(campaign(A, 'hero', 'hero-slider', target_url='bukan url'), 'target_url')),
         (EG, 'Tautan kampanye javascript:', 'Ditolak', lambda: form_rejects(campaign(A, 'hero', 'hero-slider', target_url='javascript:alert(1)'), 'target_url')),
         (EG, 'Gambar kampanye berupa HTML', 'Ditolak', lambda: form_rejects(campaign(A, 'hero', 'hero-slider', media=('a.png', b'<script>x</script>', 'image/png')), 'mediaFile')),
-        (EG, 'Sponsor B mengubah produk sponsor A lewat API', '403', lambda: http(b.api('PUT', '/products/36', {'price': 1}), 403)),
-        (EG, 'Sponsor B menghapus produk sponsor A lewat API', '403', lambda: http(b.api('DELETE', '/products/36'), 403)),
-        (EG, 'Sponsor B membuka produk sponsor A di panel', '404', lambda: (lambda c: (c.status in (403, 404), f'HTTP {c.status}'))(form(B, '/sponsor/products', 'sponsor-products', ('editProduct', 36)))),
+        (EG, 'Sponsor B mengubah produk sponsor A lewat API', '403', lambda: http(b.api('PUT', f'/products/{own_a}', {'price': 1}), 403)),
+        (EG, 'Sponsor B menghapus produk sponsor A lewat API', '403', lambda: http(b.api('DELETE', f'/products/{own_a}'), 403)),
+        (EG, 'Sponsor B membuka produk sponsor A di panel', '404', lambda: (lambda c: (c.status in (403, 404), f'HTTP {c.status}'))(form(B, '/sponsor/products', 'sponsor-products', ('editProduct', own_a)))),
         (EG, 'Sponsor B mengubah profil sponsor A', '403', lambda: http(b.api('PUT', '/sponsors/11', {'name': 'x'}), 403)),
     ]

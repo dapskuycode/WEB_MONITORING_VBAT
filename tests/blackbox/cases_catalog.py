@@ -17,17 +17,21 @@ def cases():
     hidden = lambda path, text: lambda: (text not in titles(path), 'tidak tampil' if text not in titles(path) else 'TAMPIL')
     shown = lambda path, text: lambda: (text in titles(path), 'tampil' if text in titles(path) else 'tidak tampil')
 
-    def event_price():
-        p = next(x for x in get('/shop/products').json['data'] if x['name'] == 'Flux NC-559 10cc'); n = int(float(p.get('discount_price') or p['price']))
-        return n == 38250, f'Rp{n}'
+    def no_event_price():
+        bad = [p['name'] for p in get('/shop/products').json['data'] if int(float(p.get('discount_price') or p['price'])) != int(float(p['price']))]
+        return not bad, f'{len(bad)} produk berubah harga'
+
+    def real_links():
+        rows = get('/shop/products').json['data']; bad = [p['name'] for p in rows if not re.search(r'^https://shopee\.co\.id/.+-i\.\d+\.\d+$', p.get('shopee_url') or '')]
+        return rows and not bad, f'{len(rows)} produk, {len(bad)} tanpa tautan produk'
 
     def wishlist():
-        r = [a.api('POST', '/wishlist/toggle', {'product_id': 37}) for _ in range(2)]; s = [x.json.get('is_wishlisted') for x in r]
+        first = get('/shop/products').json['data'][0]['id']; r = [a.api('POST', '/wishlist/toggle', {'product_id': first}) for _ in range(2)]; s = [x.json.get('is_wishlisted') for x in r]
         return all(x.status == 200 for x in r) and s[0] != s[1], f'{s[0]} lalu {s[1]}'
 
     def paid_leak():
-        r = get('/courses/1'); t = r.text; bad = [x for x in ('a_WlMRXBsNI', 'youtube_video_id":"', 'learning/pdfs', 'mode dioda mengukur') if x in t]
-        m = get('/learning-materials?per_page=100').text; bad += [x for x in ('a_WlMRXBsNI', '5jdrG8f2Q7o') if x in m]
+        r = get('/courses/1'); t = r.text; bad = [x for x in ('mjOSWGxr4-E', 'youtube_video_id":"', 'learning/pdfs', 'mode dioda mengukur') if x in t]
+        m = get('/learning-materials?per_page=100').text; bad += [x for x in ('mjOSWGxr4-E', '5jdrG8f2Q7o') if x in m]
         return r.status == 200 and not bad, f'bocor: {bad or "tidak ada"}'
 
     def pages(n):
@@ -56,13 +60,14 @@ def cases():
         (DT, 'Detail kelas berbayar sebagai tamu', 'Tanpa ID video, PDF, atau isi materi', paid_leak),
         (BVA, 'Kelas per halaman 0', '200 atau 422, tidak error', lambda: pages(0)),
         (BVA, 'Kelas per halaman 1000', '200 atau 422, tidak error', lambda: pages(1000)),
-        (EP, 'Produk mitra nonaktif (TITAN)', 'Tidak tampil', hidden('/shop/products', 'Blower Quick 857D')),
+        (EP, 'Produk yang sudah dihapus', 'Tidak tampil', hidden('/shop/products', 'Blower Quick 857D')),
         (EP, 'Mitra nonaktif di daftar mitra', 'Tidak tampil', hidden('/sponsors/partners', 'TITAN')),
-        (DT, 'Harga produk dalam event 15%', 'Rp45.000 menjadi Rp38.250', event_price),
+        (DT, 'Harga produk tanpa event yang berjalan', 'Sama dengan harga dasar', no_event_price),
+        (EP, 'Tautan Shopee tiap produk', 'Menuju halaman produk, bukan beranda toko', real_links),
         (EP, 'Produk yang tidak ada', '404', lambda: http(get('/products/999999'), 404)),
-        (ST, 'Event yang sedang berjalan', 'Tampil', shown('/shop/events/active', 'Promo Awal Tahun 2027')),
+        (ST, 'Event yang dinonaktifkan', 'Tidak tampil', hidden('/shop/events/active', 'Promo Awal Tahun 2027')),
         (ST, 'Banner yang sudah lewat tanggalnya', 'Tidak tampil', hidden('/banners/popup', 'Mega Promo Diskon Sparepart 2026')),
-        (ST, 'Banner yang menunggu persetujuan', 'Tidak tampil', hidden('/banners/hero', 'menunggu persetujuan')),
+        (ST, 'Banner yang menunggu persetujuan', 'Tidak tampil', hidden('/banners/hero', 'Mikroskop trinokuler Digital Ways')),
         (EP, 'Banner beranda, kartu, toko, dan popup', 'Masing-masing ada isinya', lambda: (all(get('/banners/' + b).json['data'] for b in ('hero', 'cards', 'shop-horizontal', 'popup')), 'semua terisi')),
         (ST, 'Konter yang menunggu persetujuan', 'Tidak tampil', hidden('/alumni/shops', 'Surabaya Gadget Clinic')),
         (ST, 'Simpan lalu batalkan wishlist', 'Status berganti', wishlist),

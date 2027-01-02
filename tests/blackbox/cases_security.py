@@ -2,6 +2,7 @@ from common import *
 
 
 def cases():
+    own_a = product_of(11)  # sponsor-a
     g, a, b = Sess(), app('siswa-a'), app('pembeli-qris')
     leak = lambda r: [x for x in ('Stack trace', '#0 ', '/www/wwwroot', 'vendor/laravel', 'SQLSTATE', 'Whoops') if x in r.text]
     raw = lambda m, p, body, ct='application/json': Sess().req(m, '/api/v1' + p, data=body, headers={'Content-Type': ct, 'Accept': 'application/json'})
@@ -49,7 +50,7 @@ def cases():
         (EG, 'Mengunduh sertifikat orang lain', '403 atau 404', cert_doc),
         (EG, 'Membaca percobaan kuis orang lain', '403 atau 404', lambda: http(a.api('GET', f"/lms/attempts/{b.api('GET', '/lms/quizzes/7').json['data']['attempt']['id']}"), 403, 404)),
         (EG, 'Menandai notifikasi yang bukan miliknya', '403 atau 404', lambda: http(a.api('POST', '/user/notifications/999999/read'), 403, 404)),
-        (EG, 'Siswa mengubah produk sponsor', '403', lambda: http(a.api('PUT', '/products/36', {'price': 1}), 403)),
+        (EG, 'Siswa mengubah produk sponsor', '403', lambda: http(a.api('PUT', f'/products/{own_a}', {'price': 1}), 403)),
         (EG, 'Siswa mengubah kelas', '403', lambda: http(a.api('PUT', '/courses/1', {'title': 'x'}), 403)),
         (EP, 'Tajuk keamanan halaman masuk', 'Lengkap', headers),
         (EP, 'Kuki sesi', 'HttpOnly dan SameSite', cookie_flags),

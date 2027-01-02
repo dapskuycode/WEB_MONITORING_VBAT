@@ -55,3 +55,8 @@ def form_rejects(c, field):
 def form_accepts(c, field):
     """The field itself is accepted. Another field is left wrong on purpose, so nothing is stored."""
     return c.status == 200 and field not in c.errors and bool(c.errors), f'galat hanya: {",".join(c.errors) or "tidak ada"}'
+
+
+def product_of(sponsor_id):
+    """Any product this sponsor shows now; the catalog on staging changes."""
+    return next(p['id'] for p in Sess().api('GET', '/shop/products').json['data'] if p['sponsor']['id'] == sponsor_id)
