@@ -113,7 +113,7 @@ class LearningMaterialApiController extends Controller
     public function show(int $id, Request $request): JsonResponse
     {
         $material = LearningMaterial::with('lesson.course')->findOrFail($id);
-        $user = auth('sanctum')->user(); // a public route: only this guard reads the token of the app
+        $user = $request->user('sanctum'); // a public route: only this guard reads the token of the app
         if ($user?->isSuperAdmin()) {
             return response()->json(['success' => true, 'data' => [
                 ...$material->toArray(), 'thumbnail_url' => $material->thumbnail_url, 'embed_url' => $material->embed_url,
