@@ -283,8 +283,9 @@ class QuizManager extends Component
 
     public function editQuestion($id)
     {
-        $question = QuizQuestion::with('quiz')->findOrFail($id);
-        abort_unless($question->quiz && (bool) auth()->user()?->canManageCourse(app(LmsGradingService::class)->courseIdForQuiz($question->quiz)), 403);
+        $quiz = Quiz::whereHas('questions', fn ($query) => $query->whereKey($id))->firstOrFail();
+        abort_unless((bool) auth()->user()?->canManageCourse(app(LmsGradingService::class)->courseIdForQuiz($quiz)), 403);
+        $question = QuizQuestion::findOrFail($id);
         $this->selectedQuestionId = $question->id;
         $this->questionText = $question->question_text;
         $normalized = app(QuizDefinitionService::class)->question($question->only(['question_type', 'question_text', 'options', 'correct_answer', 'points', 'sort_order', 'answer_aliases', 'rubric']));
