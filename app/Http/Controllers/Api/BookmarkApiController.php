@@ -89,6 +89,8 @@ class BookmarkApiController extends Controller
             ]);
         }
 
+        $bookmarkableType::findOrFail($bookmarkableId);
+
         $bookmark = LearningBookmark::create([
             'user_id' => $userId,
             'bookmarkable_type' => $bookmarkableType,
