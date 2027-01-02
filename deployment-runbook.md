@@ -20,7 +20,7 @@ Semua perintah dijalankan di server sebagai root atau user dengan `sudo`. Artisa
 export APP=/www/wwwroot/vbat-staging
 export BACKUP_DIR=/www/backup/vbat-staging
 cd "$APP"
-art() { sudo -u www php artisan "$@"; }   # PHP aaPanel biasanya perlu path penuh, mis. /www/server/php/83/bin/php  (staging 25-12-2026: `php` = /usr/bin/php 8.3.6)
+art() { sudo -u www /www/server/php/83/bin/php artisan "$@"; }   # PHP aaPanel 8.3 (sama dengan php-fpm web, punya curl). Jangan /usr/bin/php: PHP CLI Ubuntu tanpa curl, panggilan ke Google timeout.
 ```
 
 Larangan:
@@ -309,7 +309,7 @@ Setelah `art up`: lanjutkan di A0 langkah 13. Aset (`public/build`) sudah ada di
 Cron staging (sekali; periksa dengan `sudo crontab -u www -l`):
 
 ```cron
-* * * * * cd /www/wwwroot/vbat-staging && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /www/wwwroot/vbat-staging && /www/server/php/83/bin/php artisan schedule:run >> /dev/null 2>&1
 30 2 * * * cd /www/wwwroot/vbat-staging && BACKUP_DIR=/www/backup/vbat-staging scripts/backup.sh >> /www/backup/vbat-staging/backup.log 2>&1
 ```
 
