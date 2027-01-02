@@ -326,7 +326,7 @@ class LmsAssignmentService
                 if (isset($data['expected_version']) && (int) $data['expected_version'] !== (int) $draft->version) {
                     abort(409, 'Draft telah berubah di perangkat lain. Muat ulang sebelum menyimpan.');
                 }
-                $draft->text_body = $data['text_body'] ?? $draft->text_body;
+                $draft->text_body = array_key_exists('text_body', $data) ? (string) $data['text_body'] : $draft->text_body;
                 $draft->upload_ids = $uploadIds;
                 $draft->version = (int) $draft->version + 1;
                 $draft->save();
