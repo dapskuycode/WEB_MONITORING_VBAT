@@ -322,6 +322,9 @@ class AuthApiController extends Controller
             ], 422);
         }
 
+        // A right code is no guess: counting it would refuse the new password after a few typing errors.
+        RateLimiter::decrement('password-reset-user:'.$user->id, self::RESET_CODE_MINUTES * 60);
+
         return response()->json([
             'success' => true,
             'message' => 'Kode verifikasi valid.',
