@@ -147,6 +147,7 @@ class UserManager extends Component
                 $user->signOutEverywhere($user->is($actor) ? session()->getId() : null);
             } elseif ($roleChanged) {
                 $user->tokens()->delete();
+                $user->revokeOfflineLicenses();
             }
 
             AdminAuditLog::create([

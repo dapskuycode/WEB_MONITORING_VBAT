@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\WhiteBox;
 
+use App\Livewire\Admin\UserManager;
 use App\Models\Entitlement;
 use App\Models\LearningMaterial;
 use App\Models\LmsUpload;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class OfflineLearningTest extends TestCase
@@ -240,6 +242,22 @@ class OfflineLearningTest extends TestCase
         $this->getJson('/api/v1/lms/offline/licenses')->assertOk()->assertJsonPath('data.licenses.0.status', 'revoked');
         $this->get("/api/v1/lms/offline/licenses/{$id}/file", ['X-LMS-Device-Id' => self::DEVICE])->assertForbidden();
         $this->issue()->assertCreated();
+    }
+
+    public function test_the_users_page_revokes_the_licences_like_the_api_does(): void
+    {
+        foreach ([['role' => 'technician'], ['password' => 'Sandi-Baru1', 'password_confirmation' => 'Sandi-Baru1']] as $n => $change) {
+            $this->actingAs($this->student->fresh(), 'sanctum');
+            $id = $this->license();
+            $this->actingAs($this->admin());
+            $page = Livewire::test(UserManager::class)->call('openEditModal', $this->student->id);
+            foreach ($change as $field => $value) {
+                $page->set($field, $value);
+            }
+            $page->call('save')->assertHasNoErrors();
+
+            $this->assertSame('revoked', DB::table('lms_offline_licenses')->where('id', $id)->value('status'), "change {$n}");
+        }
     }
 
     public function test_a_push_token_is_revoked_for_the_own_device_only(): void

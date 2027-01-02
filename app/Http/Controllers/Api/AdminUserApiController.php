@@ -13,7 +13,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 
 class AdminUserApiController extends Controller
 {
@@ -267,13 +266,7 @@ class AdminUserApiController extends Controller
     private function revokeUserSessions(User $user): void
     {
         $user->tokens()->delete();
-
-        if (Schema::hasTable('lms_offline_licenses')) {
-            DB::table('lms_offline_licenses')
-                ->where('user_id', $user->id)
-                ->where('status', 'active')
-                ->update(['status' => 'revoked', 'revoked_at' => now(), 'revoke_reason' => 'admin_revoked']);
-        }
+        $user->revokeOfflineLicenses();
     }
 
     private function serializeUser(User $user): array

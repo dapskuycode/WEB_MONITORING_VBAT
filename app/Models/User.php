@@ -74,6 +74,13 @@ class User extends Authenticatable implements PasskeyUser
         });
     }
 
+    /** Documents saved on a phone stop opening there; the owner can save them again after signing in. */
+    public function revokeOfflineLicenses(): void
+    {
+        DB::table('lms_offline_licenses')->where('user_id', $this->id)->where('status', 'active')
+            ->update(['status' => 'revoked', 'revoked_at' => now(), 'revoke_reason' => 'admin_revoked']);
+    }
+
     /**
      * After a password is set: every other device signs in again, and a reset code or link sent earlier can no longer undo it.
      * Called by each path that sets a password, not by a model event, because a login also rewrites the hash when it rehashes.
@@ -86,6 +93,7 @@ class User extends Authenticatable implements PasskeyUser
         DB::table('password_reset_tokens')->where('email', $this->email)->delete();
         // A phone of an earlier holder must stop receiving this account's messages.
         DB::table('lms_device_push_tokens')->where('user_id', $this->id)->delete();
+        $this->revokeOfflineLicenses();
         $fill = ['remember_token' => Str::random(60)];
         if (! $this->isStaff()) {
             // App users cannot add these on the web any more; whatever exists came from before and may not be the owner's.
