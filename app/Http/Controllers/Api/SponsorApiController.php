@@ -42,7 +42,7 @@ class SponsorApiController extends Controller
             $query->where('name', 'like', '%'.addcslashes($request->string('search')->toString(), '\\%_').'%');
         }
 
-        $perPage = min((int) $request->input('per_page', 20), 100);
+        $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
         $sponsors = $query->orderByDesc('weight')->orderByDesc('created_at')
             ->paginate($perPage);
 
@@ -521,7 +521,7 @@ class SponsorApiController extends Controller
         ];
 
         // Paginated products for this sponsor
-        $perPage = min((int) request('per_page', 20), 100);
+        $perPage = min(max((int) request('per_page', 20), 1), 100);
         $products = SponsorProduct::with('sponsor')
             ->where('sponsor_id', $sponsor->id)
             ->where('is_active', true)

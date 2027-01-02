@@ -50,7 +50,7 @@ class SponsorProductApiController extends Controller
             $query->where('is_featured', $request->boolean('is_featured'));
         }
 
-        $perPage = min((int) $request->input('per_page', 20), 100);
+        $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
         $products = $query->orderBy('order')->orderByDesc('created_at')->paginate($perPage);
         $activeEvents = ProductPricingService::activeEvents();
 

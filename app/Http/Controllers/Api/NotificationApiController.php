@@ -62,7 +62,7 @@ class NotificationApiController extends Controller
     public function listUserNotifications(Request $request): JsonResponse
     {
         $user = $request->user();
-        $perPage = (int) $request->input('per_page', 20);
+        $perPage = min(max((int) $request->input('per_page', 20), 1), 100);
 
         $result = $this->notificationService->listForRecipient(
             'user',

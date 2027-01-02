@@ -43,7 +43,7 @@ class AdminApiController extends Controller
             adminId: $adminId,
             unreadOnly: $request->boolean('unread_only'),
             type: $request->query('type'),
-            perPage: min((int) $request->query('per_page', 20), 100),
+            perPage: min(max((int) $request->query('per_page', 20), 1), 100),
         );
 
         return response()->json([
@@ -443,7 +443,7 @@ class AdminApiController extends Controller
             ->when($request->query('actor_id'), fn ($q) => $q->where('actor_id', $request->query('actor_id')))
             ->orderByDesc('created_at');
 
-        $perPage = min((int) $request->query('per_page', 20), 100);
+        $perPage = min(max((int) $request->query('per_page', 20), 1), 100);
         $logs = $query->paginate($perPage);
 
         return response()->json([

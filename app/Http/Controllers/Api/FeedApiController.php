@@ -20,7 +20,7 @@ class FeedApiController extends Controller
     public function shop(Request $request): JsonResponse
     {
         $cursor = $request->query('cursor');
-        $perPage = min((int) $request->query('per_page', 20), 50);
+        $perPage = min(max((int) $request->query('per_page', 20), 1), 50);
 
         $result = $this->feedService->getShopFeed($cursor, $perPage);
 
@@ -39,7 +39,7 @@ class FeedApiController extends Controller
     public function home(Request $request): JsonResponse
     {
         $cursor = $request->query('cursor');
-        $perPage = min((int) $request->query('per_page', 20), 50);
+        $perPage = min(max((int) $request->query('per_page', 20), 1), 50);
 
         $result = $this->feedService->getHomeFeed($cursor, $perPage);
 
