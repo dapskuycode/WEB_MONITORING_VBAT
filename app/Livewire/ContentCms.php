@@ -178,7 +178,7 @@ class ContentCms extends Component
 
     public function newCourse(): void
     {
-        $this->reset('selectedCourseId', 'courseRevision', 'courseTitle', 'courseSlug', 'courseCode', 'courseType', 'coursePrerequisiteId', 'courseDescription', 'courseStatus', 'courseCover', 'courseCoverPath', 'selectedLessonId', 'selectedMaterialId');
+        $this->reset('selectedCourseId', 'courseRevision', 'courseTitle', 'courseSlug', 'courseCode', 'courseType', 'coursePrerequisiteId', 'courseInstructorId', 'courseDescription', 'courseStatus', 'courseCover', 'courseCoverPath', 'selectedLessonId', 'selectedMaterialId');
         $this->activeTab = 'courses';
         $this->resetValidation();
     }
