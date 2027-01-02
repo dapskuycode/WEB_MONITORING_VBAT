@@ -95,10 +95,10 @@ class PaymentSyncTest extends TestCase
         $this->assertSame('pending', $recent->fresh()->status);
     }
 
-    public function test_command_only_checks_open_transactions_between_2_minutes_and_48_hours_old(): void
+    public function test_command_skips_orders_that_are_too_new_closed_or_denied_more_than_48_hours_ago(): void
     {
         $this->pending(1, 'TOO-NEW');
-        $this->pending(48 * 60 + 1, 'TOO-OLD');
+        $this->pending(48 * 60 + 1, 'DENIED-LONG-AGO')->update(['status' => 'cancelled']);
         $this->pending(10, 'CLOSED')->update(['status' => 'expired']);
         $this->pending(10, 'DUE');
         $this->fakeStatus($this->statusPayload('pending'));
@@ -107,6 +107,16 @@ class PaymentSyncTest extends TestCase
 
         Http::assertSentCount(1);
         Http::assertSent(fn (Request $request) => str_contains($request->url(), '/DUE/'));
+    }
+
+    public function test_an_order_left_pending_by_a_long_outage_is_still_closed(): void
+    {
+        $forgotten = $this->pending(24 * 24 * 60, 'VBAT-20261127-SYNC0003');
+        $this->fakeStatus(['status_code' => '404']);
+
+        $this->artisan('payments:sync-pending')->assertSuccessful();
+
+        $this->assertSame('expired', $forgotten->fresh()->status);
     }
 
     public function test_command_runs_every_five_minutes_without_overlap(): void

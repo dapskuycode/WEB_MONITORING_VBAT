@@ -215,9 +215,11 @@ Artisan::command('accounts:erase-self-deleted {--force : Erase the data; this ca
 Artisan::command('payments:sync-pending', function () {
     $checked = 0;
     $failures = 0;
-    // A denied attempt closes the order here, but the buyer can still pay on the same Midtrans page.
-    PaymentTransaction::whereIn('status', ['pending', 'cancelled'])
-        ->whereBetween('created_at', [now()->subHours(48), now()->subMinutes(2)])
+    // A pending order has no age limit: after an outage of days it must still be closed, or the buyer sees it as waiting forever.
+    // A denied attempt closes the order here, but the buyer can still pay on the same Midtrans page for a while.
+    PaymentTransaction::where('created_at', '<=', now()->subMinutes(2))
+        ->where(fn ($q) => $q->where('status', 'pending')
+            ->orWhere(fn ($q) => $q->where('status', 'cancelled')->where('created_at', '>=', now()->subHours(48))))
         ->chunkById(100, function ($transactions) use (&$checked, &$failures) {
             foreach ($transactions as $transaction) {
                 $checked++;
