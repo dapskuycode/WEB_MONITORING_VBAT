@@ -33,8 +33,8 @@ class SponsorProductApiController extends Controller
 
         if ($request->has('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%'.$request->input('search').'%')
-                    ->orWhere('description', 'like', '%'.$request->input('search').'%');
+                $q->where('name', 'like', '%'.addcslashes($request->string('search')->toString(), '\\%_').'%')
+                    ->orWhere('description', 'like', '%'.addcslashes($request->string('search')->toString(), '\\%_').'%');
             });
         }
 

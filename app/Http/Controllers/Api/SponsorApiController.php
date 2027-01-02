@@ -39,7 +39,7 @@ class SponsorApiController extends Controller
 
         // Search by name
         if ($request->has('search')) {
-            $query->where('name', 'like', '%'.$request->input('search').'%');
+            $query->where('name', 'like', '%'.addcslashes($request->string('search')->toString(), '\\%_').'%');
         }
 
         $perPage = min((int) $request->input('per_page', 20), 100);

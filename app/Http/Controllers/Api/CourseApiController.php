@@ -58,7 +58,7 @@ class CourseApiController extends Controller
         }
 
         if (! empty($validated['search'])) {
-            $search = '%'.$validated['search'].'%';
+            $search = '%'.addcslashes($validated['search'], '\\%_').'%';
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', $search)
                     ->orWhere('description', 'like', $search);
@@ -106,7 +106,7 @@ class CourseApiController extends Controller
             ->orderBy('created_at', 'desc');
 
         if (! empty($validated['search'])) {
-            $search = '%'.$validated['search'].'%';
+            $search = '%'.addcslashes($validated['search'], '\\%_').'%';
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', $search)
                     ->orWhere('description', 'like', $search);
