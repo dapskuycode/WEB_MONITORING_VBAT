@@ -9,6 +9,7 @@ use App\Services\LmsGradingService;
 use App\Services\LmsQuizPlacementService;
 use App\Services\QuizDefinitionService;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -42,6 +43,7 @@ class QuizManager extends Component
     public $activeTab = 'quizzes'; // 'quizzes', 'questions'
 
     // Quiz properties
+    #[Locked]
     public $selectedQuizId = null;
 
     public $quizTitle = '';
@@ -61,8 +63,10 @@ class QuizManager extends Component
     public $quizSortOrder = 0;
 
     // Question properties
+    #[Locked]
     public $managingQuizId = null;
 
+    #[Locked]
     public $selectedQuestionId = null;
 
     public $questionText = '';
@@ -265,7 +269,8 @@ class QuizManager extends Component
 
     public function editQuestion($id)
     {
-        $question = QuizQuestion::findOrFail($id);
+        $question = QuizQuestion::with('quiz')->findOrFail($id);
+        abort_unless($question->quiz && (bool) auth()->user()?->canManageCourse(app(LmsGradingService::class)->courseIdForQuiz($question->quiz)), 403);
         $this->selectedQuestionId = $question->id;
         $this->questionText = $question->question_text;
         $normalized = app(QuizDefinitionService::class)->question($question->only(['question_type', 'question_text', 'options', 'correct_answer', 'points', 'sort_order', 'answer_aliases', 'rubric']));
