@@ -30,6 +30,8 @@ return [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),
         'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+        // Empty: APP_URL + /api/v1/webhooks/midtrans.
+        'notification_url' => env('MIDTRANS_NOTIFICATION_URL'),
     ],
 
     'vbat_app' => [

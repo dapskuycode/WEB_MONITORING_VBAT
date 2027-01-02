@@ -127,7 +127,12 @@ class MidtransService
 
         try {
             $response = Http::withBasicAuth($this->serverKey, '')
-                ->withHeaders(['Accept' => 'application/json', 'Content-Type' => 'application/json'])
+                ->withHeaders([
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                    // Per-order webhook URL, so payments settle at once without a dashboard setting.
+                    'X-Override-Notification' => (string) (config('services.midtrans.notification_url') ?: rtrim((string) config('app.url'), '/').'/api/v1/webhooks/midtrans'),
+                ])
                 ->post($this->snapUrl, $payload);
         } catch (ConnectionException) {
             $transaction->update(['status' => 'failed']);
